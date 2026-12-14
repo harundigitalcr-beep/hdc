@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>৮ম শ্রেণী বিজ্ঞান: মানব মস্তিষ্কের ৩ডি সিমুলেশন</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri for clean Bengali typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050811;
+            font-family: 'Hind Siliguri', sans-serif;
+            color: #f8fafc;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Strict 16:9 Responsive Stage Container */
+        #stage-wrapper {
+            position: relative;
+            width: min(100vw, calc(100vh * (16 / 9)));
+            height: min(100vh, calc(100vw * (9 / 16)));
+            aspect-ratio: 16 / 9;
+            background: radial-gradient(circle at 50% 45%, #162238 0%, #090e1a 70%, #050811 100%);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(56, 189, 248, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #canvas-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* Custom Scrollbar for info panel */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.7);
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        /* 3D Projected Labels */
+        .brain-label {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: clamp(9px, 0.85vw, 13px);
+            font-weight: 600;
+            white-space: nowrap;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #e0f2fe;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .brain-label:hover, .brain-label.active {
+            background: rgba(2, 132, 199, 0.92);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            transform: translate(-50%, -50%) scale(1.08);
+            z-index: 15;
+        }
+        .brain-label .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 5px;
+            background: rgba(51, 65, 85, 0.9);
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Responsive typography scaling inside 16:9 stage */
+        .title-text { font-size: clamp(12px, 1.35vw, 22px); }
+        .subtitle-text { font-size: clamp(9px, 0.8vw, 13px); }
+        .ui-text-sm { font-size: clamp(9px, 0.82vw, 13px); }
+        .ui-text-xs { font-size: clamp(8px, 0.72vw, 11.5px); }
+        .ui-heading { font-size: clamp(11px, 1.1vw, 18px); }
+    </style>
+</head>
+<body>
+
+    <!-- 16:9 Responsive Main Viewport Container -->
+    <div id="stage-wrapper">
+        
+        <!-- 3D WebGL Canvas -->
+        <div id="canvas-container"></div>
+
+        <!-- 3D Projected HTML Labels Layer -->
+        <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+        <!-- Top Header Banner -->
+        <header class="relative z-20 flex items-center justify-between px-[1.5%] py-[0.9%] glass-panel border-b border-sky-500/20">
+            <div class="flex items-center gap-2.5">
+                <div class="w-[2.2vw] h-[2.2vw] min-w-[24px] min-h-[24px] max-w-[36px] max-h-[36px] rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30">
+                    <svg class="w-3/5 h-3/5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="title-text font-bold leading-tight bg-gradient-to-r from-sky-300 via-white to-indigo-200 bg-clip-text text-transparent">
+                        ৮ম শ্রেণী বিজ্ঞান: মানব মস্তিষ্কের ৩ডি (3D) সিমুলেশন
+                    </h1>
+                    <p class="subtitle-text text-slate-300 leading-none mt-0.5">
+                        অধ্যায়: সমন্বয় ও নিঃসরণ • কেন্দ্রীয় স্নায়ুতন্ত্রের প্রধান চালক
+                    </p>
+                </div>
+            </div>
+
+            <!-- Top Action Controls -->
+            <div class="flex items-center gap-[0.6vw]">
+                <button id="btn-cranium" class="ui-text-xs px-[0.8vw] py-[0.4vw] rounded-lg bg-slate-800/90 hover:bg-sky-600/80 border border-slate-600/60 hover:border-sky-400 text-slate-200 font-medium transition flex items-center gap-1.5 shadow">
+                    <span id="cranium-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span>করোটি ও মেনিনজেস</span>
+                </button>
+                <button id="btn-labels" class="ui-text-xs px-[0.8vw] py-[0.4vw] rounded-lg bg-sky-600/80 hover:bg-sky-500 border border-sky-400/70 text-white font-medium transition shadow">
+                    নামফলক: চালু
+                </button>
+                <button id="btn-autorotate" class="ui-text-xs px-[0.8vw] py-[0.4vw] rounded-lg bg-slate-800/90 hover:bg-indigo-600/80 border border-slate-600/60 text-slate-200 font-medium transition shadow">
+                    অটো রোটেশন: বন্ধ
+                </button>
+                <button id="btn-reset" class="ui-text-xs px-[0.8vw] py-[0.4vw] rounded-lg bg-slate-800/90 hover:bg-emerald-600/80 border border-slate-600/60 text-slate-200 font-medium transition shadow" title="ক্যামেরা রিসেট করুন">
+                    রিসেট ভিউ
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Overlay (Left Menu + Center 3D + Right Info Card) -->
+        <div class="relative flex-1 flex justify-between items-stretch px-[1.5%] py-[1.2%] pointer-events-none z-20 overflow-hidden">
+            
+            <!-- Left Navigation Panel: Brain Parts & Exploded Slider -->
+            <aside class="w-[22%] max-w-[280px] flex flex-col justify-between gap-[0.8vw] pointer-events-auto">
+                
+                <!-- Parts Selector -->
+                <div class="glass-panel rounded-2xl p-[0.9vw] flex flex-col gap-[0.45vw] shadow-xl overflow-y-auto custom-scroll">
+                    <div class="flex items-center justify-between border-b border-slate-700/70 pb-1">
+                        <span class="ui-text-sm font-bold text-sky-300">মস্তিষ্কের অংশসমূহ</span>
+                        <span class="ui-text-xs text-slate-400">ক্লিক করে দেখুন</span>
+                    </div>
+
+                    <button data-part="overview" class="part-btn active text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-sky-600/30 border border-sky-400/60 text-white transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                        <span class="ui-text-sm font-semibold truncate">সামগ্রিক মস্তিষ্ক (Overview)</span>
+                    </button>
+
+                    <button data-part="cerebrum" class="part-btn text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-slate-800/60 hover:bg-slate-700/70 border border-slate-700/60 text-slate-200 transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span>
+                        <div class="truncate">
+                            <div class="ui-text-sm font-semibold leading-tight truncate">১. অগ্র মস্তিষ্ক (গুরুমস্তিষ্ক)</div>
+                            <div class="ui-text-xs text-slate-400 leading-tight">সেরিব্রাম ও হেমিস্ফিয়ার</div>
+                        </div>
+                    </button>
+
+                    <button data-part="thalamus" class="part-btn text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-slate-800/60 hover:bg-slate-700/70 border border-slate-700/60 text-slate-200 transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                        <div class="truncate">
+                            <div class="ui-text-sm font-semibold leading-tight truncate">থ্যালামাস ও হাইপোথ্যালামাস</div>
+                            <div class="ui-text-xs text-slate-400 leading-tight">অগ্র মস্তিষ্কের নিচের অংশ</div>
+                        </div>
+                    </button>
+
+                    <button data-part="midbrain" class="part-btn text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-slate-800/60 hover:bg-slate-700/70 border border-slate-700/60 text-slate-200 transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                        <div class="truncate">
+                            <div class="ui-text-sm font-semibold leading-tight truncate">২. মধ্য মস্তিষ্ক (Midbrain)</div>
+                            <div class="ui-text-xs text-slate-400 leading-tight">গুরুমস্তিষ্ক ও পনসের মাঝে</div>
+                        </div>
+                    </button>
+
+                    <button data-part="cerebellum" class="part-btn text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-slate-800/60 hover:bg-slate-700/70 border border-slate-700/60 text-slate-200 transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shrink-0"></span>
+                        <div class="truncate">
+                            <div class="ui-text-sm font-semibold leading-tight truncate">৩. সেরিবেলাম (পশ্চাৎ)</div>
+                            <div class="ui-text-xs text-slate-400 leading-tight">লঘুমস্তিষ্কের প্রধান অংশ</div>
+                        </div>
+                    </button>
+
+                    <button data-part="pons" class="part-btn text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-slate-800/60 hover:bg-slate-700/70 border border-slate-700/60 text-slate-200 transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                        <div class="truncate">
+                            <div class="ui-text-sm font-semibold leading-tight truncate">পনস (পশ্চাৎ মস্তিষ্ক)</div>
+                            <div class="ui-text-xs text-slate-400 leading-tight">মস্তিষ্কের যোজক অংশ</div>
+                        </div>
+                    </button>
+
+                    <button data-part="medulla" class="part-btn text-left px-[0.7vw] py-[0.45vw] rounded-xl bg-slate-800/60 hover:bg-slate-700/70 border border-slate-700/60 text-slate-200 transition flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0"></span>
+                        <div class="truncate">
+                            <div class="ui-text-sm font-semibold leading-tight truncate">মেডুলা অবলংগাটা</div>
+                            <div class="ui-text-xs text-slate-400 leading-tight">পশ্চাৎ মস্তিষ্কের নিচের অংশ</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Exploded View / Sagittal Cutaway Control -->
+                <div class="glass-panel rounded-2xl p-[0.8vw] shadow-xl">
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="explode-slider" class="ui-text-xs font-bold text-amber-300 flex items-center gap-1">
+                            <span>লম্বচ্ছেদ / অংশ আলাদা করুন</span>
+                        </label>
+                        <span id="explode-val" class="ui-text-xs font-mono text-sky-300">০%</span>
+                    </div>
+                    <input id="explode-slider" type="range" min="0" max="100" value="0" class="w-full">
+                    <p class="ui-text-xs text-slate-400 mt-1 leading-tight">
+                        স্লাইডার টেনে ডান ও বাম হেমিস্ফিয়ার আলাদা করে ভেতরের গঠন দেখুন।
+                    </p>
+                </div>
+            </aside>
+
+            <!-- Center Hint Overlay (Bottom of 3D Stage) -->
+            <div class="flex flex-col justify-end items-center pb-1 pointer-events-none">
+                <div id="signal-toast" class="opacity-0 transition-opacity duration-300 mb-2 px-3 py-1 rounded-full bg-sky-950/90 border border-sky-400/60 text-sky-200 ui-text-xs font-medium shadow-lg">
+                    স্নায়ু সংকেত প্রবাহিত হচ্ছে...
+                </div>
+                <div class="px-3 py-1 rounded-full bg-slate-900/70 border border-slate-700/50 text-slate-300 ui-text-xs backdrop-blur-sm">
+                    মাউস/টাচ দিয়ে ৩৬০° ঘোরান • স্ক্রল/পিঞ্চ করে জুম করুন • যেকোনো অংশে ক্লিক করুন
+                </div>
+            </div>
+
+            <!-- Right Educational Information Card -->
+            <aside class="w-[27%] max-w-[350px] glass-panel rounded-2xl p-[1vw] flex flex-col justify-between shadow-2xl pointer-events-auto overflow-hidden">
+                <div id="info-content" class="overflow-y-auto custom-scroll pr-1 flex-1 flex flex-col gap-[0.65vw]">
+                    <!-- Dynamically populated by JS -->
+                </div>
+
+                <!-- Quick Textbook Fact Badge -->
+                <div class="mt-2 pt-2 border-t border-slate-700/70 flex items-center justify-between ui-text-xs text-slate-400">
+                    <span>পাঠ্যবই রেফারেন্স: ৮ম শ্রেণী বিজ্ঞান</span>
+                    <span class="text-sky-400 font-semibold">কেন্দ্রীয় স্নায়ুতন্ত্র</span>
+                </div>
+            </aside>
+
+        </div>
+
+        <!-- Bottom Functional Neural Signal Test Bar -->
+        <footer class="relative z-20 px-[1.5%] py-[0.75%] glass-panel border-t border-sky-500/20 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="ui-text-sm font-bold text-emerald-300">স্নায়ু সংকেত পরীক্ষা (কাজ অনুযায়ী ক্লিক করুন):</span>
+            </div>
+
+            <div class="flex items-center gap-[0.5vw] flex-wrap justify-end">
+                <button data-signal="cerebrum" class="signal-btn ui-text-xs px-[0.75vw] py-[0.35vw] rounded-lg bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 font-medium transition">
+                    🧠 চিন্তা, স্মৃতি ও বুদ্ধি
+                </button>
+                <button data-signal="thalamus" class="signal-btn ui-text-xs px-[0.75vw] py-[0.35vw] rounded-lg bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-medium transition">
+                    🌡️ ক্রোধ, নিদ্রা ও তাপমাত্রা
+                </button>
+                <button data-signal="midbrain" class="signal-btn ui-text-xs px-[0.75vw] py-[0.35vw] rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-400/50 text-emerald-200 font-medium transition">
+                    👁️ দৃষ্টি ও শ্রবণ প্রতিবর্ত
+                </button>
+                <button data-signal="cerebellum" class="signal-btn ui-text-xs px-[0.75vw] py-[0.35vw] rounded-lg bg-violet-500/20 hover:bg-violet-500/40 border border-violet-400/50 text-violet-200 font-medium transition">
+                    ⚖️ দেহের ভারসাম্য ও চলাফেরা
+                </button>
+                <button data-signal="medulla" class="signal-btn ui-text-xs px-[0.75vw] py-[0.35vw] rounded-lg bg-orange-500/20 hover:bg-orange-500/40 border border-orange-400/50 text-orange-200 font-medium transition">
+                    ❤️ হৃৎস্পন্দন ও শ্বসন (অনৈচ্ছিক)
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        /**
+         * ৮ম শ্রেণী বিজ্ঞান বইয়ের তথ্যভিত্তিক ডেটাবেস
+         */
+        const BRAIN_DATA = {
+            overview: {
+                title: "মানব মস্তিষ্ক (Human Brain)",
+                subtitle: "সমগ্র স্নায়ুতন্ত্রের প্রধান চালক",
+                badgeColor: "bg-sky-500/20 text-sky-300 border-sky-400/40",
+                location: "মানুষের মস্তিষ্ক মাথার শক্ত করোটির (Cranium) ভেতরে সুরক্ষিত থাকে এবং 'মেনিনজেস' (Meninges) নামক পর্দা দ্বারা আবৃত থাকে।",
+                structure: "কেন্দ্রীয় স্নায়ুতন্ত্র গঠিত হয় মস্তিষ্ক ও মেরুরজ্জু নিয়ে। মানব মস্তিষ্ককে প্রধানত ৩টি অংশে ভাগ করা হয়:\n১. অগ্র মস্তিষ্ক বা গুরুমস্তিষ্ক (Cerebrum)\n২. মধ্য মস্তিষ্ক (Midbrain)\n৩. পশ্চাৎ বা লঘুমস্তিষ্ক (Hindbrain - সেরিবেলাম, পনস ও মেডুলা অবলংগাটা)",
+                functions: [
+                    "দেহের সকল ঐচ্ছিক ও অনৈচ্ছিক কার্যাবলি নিয়ন্ত্রণ ও সমন্বয় করা।",
+                    "চিন্তা-চেতনা, স্মৃতি, বুদ্ধি, আবেগ ও দেহের ভারসাম্য রক্ষা করা।",
+                    "স্নায়ু তাড়নার মাধ্যমে বিভিন্ন অঙ্গের মধ্যে সংযোগ স্থাপন করা।"
+                ],
+                camPos: { x: 4.2, y: 1.8, z: 5.2 },
+                targetPos: { x: 0, y: 0, z: 0 }
+            },
+            cerebrum: {
+                title: "অগ্র মস্তিষ্ক বা গুরুমস্তিষ্ক (Cerebrum)",
+                subtitle: "মস্তিষ্কের সবচেয়ে বড় ও প্রধান অংশ",
+                badgeColor: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+                location: "মস্তিষ্কের উপরের ও সামনের অধিকাংশ স্থান জুড়ে এটি বিস্তৃত। এটি ডান ও বাম দুটি 'সেরিব্রাল হেমিস্ফিয়ার'-এ বিভক্ত।",
+                structure: "এর বাইরের স্তর ঢেউ তোলা ও ধূসর রঙের হওয়ায় একে 'ধূসর পদার্থ' (Gray Matter) এবং ভেতরের সাদা স্তরকে 'শ্বেত পদার্থ' (White Matter) বলে।",
+                functions: [
+                    "চিন্তা-চেতনা, স্মৃতি, জ্ঞান, বুদ্ধি ও বিবেক নিয়ন্ত্রণ করে।",
+                    "দর্শন, শ্রবণ, ঘ্রাণ ও বাকশক্তি পরিচালনা করে।",
+                    "দেহের বিভিন্ন ঐচ্ছিক পেশি চালনা ও নিয়ন্ত্রণ করে।"
+                ],
+                camPos: { x: 2.5, y: 2.6, z: 4.5 },
+                targetPos: { x: 0, y: 0.45, z: 0.1 }
+            },
+            thalamus: {
+                title: "থ্যালামাস ও হাইপোথ্যালামাস",
+                subtitle: "অগ্র মস্তিষ্কের নিচের অভ্যন্তরীণ অংশ",
+                badgeColor: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+                location: "গুরুমস্তিষ্কের নিচের অংশে এবং মধ্য মস্তিষ্কের ঠিক উপরে মস্তিষ্কের কেন্দ্রে অবস্থিত। (লম্বচ্ছেদ স্লাইডার বাড়িয়ে স্পষ্ট দেখুন)",
+                structure: "এটি ধূসর পদার্থে গঠিত দুটি ডিম্বাকার অংশ (থ্যালামাস) এবং এর ঠিক নিচে অবস্থিত ক্ষুদ্র অংশ (হাইপোথ্যালামাস) নিয়ে গঠিত।",
+                functions: [
+                    "ক্রোধ, লজ্জা, আনন্দ ও দুঃখের মতো আবেগ নিয়ন্ত্রণ করে।",
+                    "গরম-শীত অনুভূতি ও দেহের তাপমাত্রা নিয়ন্ত্রণে সাহায্য করে।",
+                    "নিদ্রা (ঘুম), ক্ষুধা ও তৃষ্ণা নিয়ন্ত্রণ করে।"
+                ],
+                camPos: { x: 3.4, y: 0.6, z: 2.6 },
+                targetPos: { x: 0, y: -0.05, z: 0.15 }
+            },
+            midbrain: {
+                title: "মধ্য মস্তিষ্ক (Midbrain)",
+                subtitle: "অগ্র ও পশ্চাৎ মস্তিষ্কের সংযোগস্থল",
+                badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+                location: "গুরুমস্তিষ্ক (সেরিব্রাম) ও পনস-এর মাঝখানে এটি অবস্থিত।",
+                structure: "এটি স্নায়ুতন্তু নির্মিত একটি ছোট নলাকার অংশ যা অগ্র মস্তিষ্ককে পশ্চাৎ মস্তিষ্কের সাথে যুক্ত রাখে।",
+                functions: [
+                    "দৃষ্টিশক্তির প্রতিবর্ত কাজের (যেমন—আলোতে চোখের মণি ছোট-বড় হওয়া) সাথে সম্পর্কযুক্ত।",
+                    "শ্রবণশক্তির প্রতিবর্ত কাজের (যেমন—শব্দের দিকে মাথা ঘোরানো) সাথে জড়িত।"
+                ],
+                camPos: { x: 3.2, y: 0.1, z: 2.8 },
+                targetPos: { x: 0, y: -0.35, z: -0.05 }
+            },
+            cerebellum: {
+                title: "সেরিবেলাম (Cerebellum)",
+                subtitle: "পশ্চাৎ বা লঘুমস্তিষ্কের প্রধান অংশ",
+                badgeColor: "bg-violet-500/20 text-violet-300 border-violet-400/40",
+                location: "গুরুমস্তিষ্কের নিচে ও পেছনে এবং পনসের বিপরীত দিকে অনেকটা ঝুলন্ত অবস্থায় থাকে।",
+                structure: "এটি আকারে গুরুমস্তিষ্কের চেয়ে ছোট এবং এর বাইরের অংশে সূক্ষ্ম সমান্তরাল খাঁজ বা ভাঁজ থাকে।",
+                functions: [
+                    "দেহের ভারসাম্য (Balance) বজায় রাখা এর প্রধান কাজ।",
+                    "চলাফেরা ও দেহের ভঙ্গি সুশৃঙ্খলভাবে নিয়ন্ত্রণ করে।",
+                    "কথা বলার সময় পেশির সমন্বয় সাধনে সাহায্য করে।"
+                ],
+                camPos: { x: 2.8, y: -0.6, z: -3.5 },
+                targetPos: { x: 0, y: -0.65, z: -0.85 }
+            },
+            pons: {
+                title: "পনস (Pons)",
+                subtitle: "মস্তিষ্কের যোজক (পশ্চাৎ মস্তিষ্ক)",
+                badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-400/40",
+                location: "লঘুমস্তিষ্কের (সেরিবেলাম) সামনে ও নিচে এবং মেডুলা অবলংগাটার উপরে অবস্থিত।",
+                structure: "এটি স্নায়ুতন্তু নির্মিত একটি স্ফীত অংশ, যাকে 'মস্তিষ্কের যোজক' বলা হয়।",
+                functions: [
+                    "গুরুমস্তিষ্ক, লঘুমস্তিষ্ক ও মধ্যমস্তিষ্ককে মেডুলা অবলংগাটার সাথে যুক্ত করে।",
+                    "মস্তিষ্কের বিভিন্ন অংশের মধ্যে স্নায়ু সংকেত আদান-প্রদানে সেতু হিসেবে কাজ করে।"
+                ],
+                camPos: { x: 3.1, y: -0.7, z: 2.6 },
+                targetPos: { x: 0, y: -0.72, z: 0.08 }
+            },
+            medulla: {
+                title: "মেডুলা অবলংগাটা (Medulla Oblongata)",
+                subtitle: "মস্তিষ্কের সবচেয়ে নিচের অংশ",
+                badgeColor: "bg-orange-500/20 text-orange-300 border-orange-400/40",
+                location: "মস্তিষ্কের নিচের অংশ; এটি পনসের নিচ থেকে শুরু হয়ে নিচের দিকে মেরুরজ্জু (Spinal Cord) পর্যন্ত বিস্তৃত।",
+                structure: "এটি অনেকটা দণ্ডাকার বা শঙ্কু আকৃতির, যা মস্তিষ্ককে মেরুরজ্জুর সাথে সরাসরি যুক্ত করে।",
+                functions: [
+                    "হৃৎস্পন্দন (Heartbeat) নিয়ন্ত্রণ করে।",
+                    "শ্বসন প্রক্রিয়া (শ্বাস-প্রশ্বাস) পরিচালনা করে।",
+                    "খাদ্য গলাধঃকরণ, হাঁচি, কাশি ও বমির মতো গুরুত্বপূর্ণ অনৈচ্ছিক কাজ নিয়ন্ত্রণ করে।"
+                ],
+                camPos: { x: 3.0, y: -1.3, z: 2.7 },
+                targetPos: { x: 0, y: -1.35, z: -0.15 }
+            }
+        };
+
+        // Global Three.js Variables
+        let scene, camera, renderer, controls;
+        let brainGroup, craniumMesh;
+        let partsMap = {}; // Stores 3D meshes by part key
+        let labelAnchors = []; // Stores 3D anchor points for HTML overlay labels
+        let signalParticles = []; // Active animated neural impulse particles
+        let ambientNeurons; // Background subtle neural dust
+
+        // State Variables
+        let selectedPart = 'overview';
+        let explodeAmount = 0; // 0 to 1
+        let showCranium = false;
+        let showLabels = true;
+        let isAnimatingCamera = false;
+        let targetCamPos = new THREE.Vector3(4.2, 1.8, 5.2);
+        let targetLookAt = new THREE.Vector3(0, 0, 0);
+
+        // DOM Elements
+        const stageWrapper = document.getElementById('stage-wrapper');
+        const canvasContainer = document.getElementById('canvas-container');
+        const labelsLayer = document.getElementById('labels-layer');
+        const infoContent = document.getElementById('info-content');
+        const explodeSlider = document.getElementById('explode-slider');
+        const explodeVal = document.getElementById('explode-val');
+        const signalToast = document.getElementById('signal-toast');
+
+        /**
+         * Initialize 3D Scene, Lighting, Procedural Brain, and Controls
+         */
+        function init() {
+            // 1. Scene Setup
+            scene = new THREE.Scene();
+
+            // 2. Camera Setup (16:9 aspect ratio)
+            const width = canvasContainer.clientWidth || 1280;
+            const height = canvasContainer.clientHeight || 720;
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+            camera.position.set(4.2, 1.8, 5.2);
+
+            // 3. Renderer Setup
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            canvasContainer.appendChild(renderer.domElement);
+
+            // 4. OrbitControls Setup
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.minDistance = 2.4;
+            controls.maxDistance = 10.5;
+            controls.enablePan = true;
+            controls.autoRotate = false;
+            controls.autoRotateSpeed = 1.2;
+
+            // Cancel smooth camera transition if user manually grabs controls
+            controls.addEventListener('start', () => {
+                isAnimatingCamera = false;
+            });
+
+            // 5. Studio Three-Point Lighting for Organic Depth
+            setupLights();
+
+            // 6. Build Procedurally Sculpted 3D Brain
+            buildBrainModel();
+
+            // 7. Build Ambient Floating Neural Particles
+            buildAmbientParticles();
+
+            // 8. Initialize UI & Events
+            updateInfoPanel('overview');
+            setupEventListeners();
+
+            // Handle Resize cleanly
+            window.addEventListener('resize', onWindowResize);
+            onWindowResize();
+        }
+
+        function setupLights() {
+            const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+            keyLight.position.set(5, 7, 6);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+            rimLight.position.set(-6, 3, -5);
+            scene.add(rimLight);
+
+            const bottomFill = new THREE.DirectionalLight(0xf472b6, 0.45);
+            bottomFill.position.set(0, -6, 2);
+            scene.add(bottomFill);
+        }
+
+        /**
+         * Procedural Organic Folds (Gyri/Sulci) Helper
+         */
+        function applyBrainFolds(geometry, freqX, freqY, freqZ, amp, isCerebellum = false) {
+            const pos = geometry.attributes.position;
+            const v = new THREE.Vector3();
+            for (let i = 0; i < pos.count; i++) {
+                v.fromBufferAttribute(pos, i);
+                if (isCerebellum) {
+                    // Fine horizontal ridges (folia) for Cerebellum
+                    const ridge = Math.sin(v.y * 28.0) * 0.035 + Math.cos(v.x * 10.0) * 0.015;
+                    v.multiplyScalar(1 + ridge);
+                } else {
+                    // Winding cortical gyri folds for Cerebrum
+                    const n1 = Math.sin(v.x * freqX + Math.cos(v.y * freqY) * 1.6);
+                    const n2 = Math.cos(v.y * freqY + Math.sin(v.z * freqZ) * 1.6);
+                    const n3 = Math.sin(v.z * freqZ + Math.cos(v.x * freqX) * 1.4);
+                    const fold = (n1 * n2 + n3 * 0.5) * amp;
+                    v.multiplyScalar(1 + fold);
+                }
+                pos.setXYZ(i, v.x, v.y, v.z);
+            }
+            geometry.computeVertexNormals();
+        }
+
+        /**
+         * Construct Anatomically Accurate 3D Human Brain
+         */
+        function buildBrainModel() {
+            brainGroup = new THREE.Group();
+            scene.add(brainGroup);
+
+            // --- 1. CEREBRUM (অগ্র মস্তিষ্ক বা গুরুমস্তিষ্ক - Left & Right Hemispheres) ---
+            const cerebrumGroup = new THREE.Group();
+            const cerebrumMat = new THREE.MeshStandardMaterial({
+                color: 0xf48fb1, // Cortical pinkish-gray matter tone
+                roughness: 0.48,
+                metalness: 0.08,
+                transparent: true,
+                opacity: 1.0
+            });
+
+            // Helper to sculpt one cerebral hemisphere
+            function createHemisphere(side) { // side: -1 for Left, +1 for Right
+                const geo = new THREE.SphereGeometry(1.38, 64, 48);
+                const pos = geo.attributes.position;
+                const v = new THREE.Vector3();
+
+                for (let i = 0; i < pos.count; i++) {
+                    v.fromBufferAttribute(pos, i);
+
+                    // Flatten medial longitudinal fissure (inner wall between hemispheres)
+                    if (side === 1 && v.x < 0) v.x *= 0.08;
+                    if (side === -1 && v.x > 0) v.x *= 0.08;
+
+                    // Elongate front-to-back (Z-axis: +Z is Anterior/Front, -Z is Posterior/Back)
+                    v.z *= 1.32;
+                    v.y *= 0.94;
+                    v.x *= 0.86;
+
+                    // Taper frontal lobe slightly and carve temporal lobe indentation
+                    if (v.z > 0.3) {
+                        v.x *= 1.0 - (v.z - 0.3) * 0.14;
+                        v.y *= 1.0 - (v.z - 0.3) * 0.08;
+                    }
+                    // Carve space underneath back for Cerebellum
+                    if (v.z < -0.1 && v.y < 0) {
+                        v.y *= 0.52;
+                    }
+                    // Flatten base slightly
+                    if (v.y < -0.55) {
+                        v.y = -0.55 + (v.y + 0.55) * 0.35;
+                    }
+
+                    pos.setXYZ(i, v.x, v.y, v.z);
+                }
+
+                // Apply gyri/sulci brain folds
+                applyBrainFolds(geo, 8.5, 9.5, 8.5, 0.042, false);
+
+                const mesh = new THREE.Mesh(geo, cerebrumMat);
+                mesh.position.set(side * 0.04, 0.45, 0.08);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.userData = { partKey: 'cerebrum', basePos: mesh.position.clone(), side: side };
+                return mesh;
+            }
+
+            const leftHemi = createHemisphere(-1);
+            const rightHemi = createHemisphere(1);
+            cerebrumGroup.add(leftHemi, rightHemi);
+            brainGroup.add(cerebrumGroup);
+            partsMap['cerebrum'] = { group: cerebrumGroup, meshes: [leftHemi, rightHemi], material: cerebrumMat, baseColor: 0xf48fb1 };
+
+            // --- 2. THALAMUS & HYPOTHALAMUS (থ্যালামাস ও হাইপোথ্যালামাস) ---
+            const thalamusGroup = new THREE.Group();
+            const thalamusMat = new THREE.MeshStandardMaterial({
+                color: 0xfbbf24, // Warm amber gold
+                roughness: 0.35,
+                metalness: 0.12,
+                transparent: true,
+                opacity: 1.0
+            });
+
+            // Thalamus (paired egg-shaped structure)
+            const thalGeo = new THREE.SphereGeometry(0.32, 32, 24);
+            thalGeo.scale(0.85, 0.75, 1.25);
+            const thalMesh = new THREE.Mesh(thalGeo, thalamusMat);
+            thalMesh.position.set(0, 0.05, 0.12);
+            thalMesh.userData = { partKey: 'thalamus' };
+
+            // Hypothalamus (funnel-like lower extension + pituitary gland)
+            const hypoGeo = new THREE.ConeGeometry(0.18, 0.34, 24);
+            hypoGeo.rotateX(Math.PI);
+            const hypoMesh = new THREE.Mesh(hypoGeo, thalamusMat);
+            hypoMesh.position.set(0, -0.18, 0.25);
+            hypoMesh.userData = { partKey: 'thalamus' };
+
+            thalamusGroup.add(thalMesh, hypoMesh);
+            brainGroup.add(thalamusGroup);
+            partsMap['thalamus'] = { group: thalamusGroup, meshes: [thalMesh, hypoMesh], material: thalamusMat, baseColor: 0xfbbf24 };
+
+            // --- 3. MIDBRAIN (মধ্য মস্তিষ্ক) ---
+            const midbrainGroup = new THREE.Group();
+            const midbrainMat = new THREE.MeshStandardMaterial({
+                color: 0x34d399, // Emerald green
+                roughness: 0.4,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 1.0
+            });
+
+            const midGeo = new THREE.CylinderGeometry(0.24, 0.22, 0.42, 28);
+            midGeo.rotateX(0.28);
+            const midMesh = new THREE.Mesh(midGeo, midbrainMat);
+            midMesh.position.set(0, -0.32, -0.02);
+            midMesh.userData = { partKey: 'midbrain' };
+
+            midbrainGroup.add(midMesh);
+            brainGroup.add(midbrainGroup);
+            partsMap['midbrain'] = { group: midbrainGroup, meshes: [midMesh], material: midbrainMat, baseColor: 0x34d399 };
+
+            // --- 4. CEREBELLUM (সেরিবেলাম - পশ্চাৎ বা লঘুমস্তিষ্ক) ---
+            const cerebellumGroup = new THREE.Group();
+            const cerebellumMat = new THREE.MeshStandardMaterial({
+                color: 0xa78bfa, // Soft violet
+                roughness: 0.5,
+                metalness: 0.08,
+                transparent: true,
+                opacity: 1.0
+            });
+
+            const cerebGeo = new THREE.SphereGeometry(0.68, 48, 36);
+            cerebGeo.scale(1.25, 0.72, 0.88);
+            applyBrainFolds(cerebGeo, 0, 0, 0, 0, true);
+            const cerebMesh = new THREE.Mesh(cerebGeo, cerebellumMat);
+            cerebMesh.position.set(0, -0.62, -0.82);
+            cerebMesh.castShadow = true;
+            cerebMesh.userData = { partKey: 'cerebellum', basePos: cerebMesh.position.clone() };
+
+            cerebellumGroup.add(cerebMesh);
+            brainGroup.add(cerebellumGroup);
+            partsMap['cerebellum'] = { group: cerebellumGroup, meshes: [cerebMesh], material: cerebellumMat, baseColor: 0xa78bfa };
+
+            // --- 5. PONS (পনস - মস্তিষ্কের যোজক) ---
+            const ponsGroup = new THREE.Group();
+            const ponsMat = new THREE.MeshStandardMaterial({
+                color: 0x22d3ee, // Bright cyan
+                roughness: 0.38,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 1.0
+            });
+
+            const ponsGeo = new THREE.SphereGeometry(0.34, 32, 24);
+            ponsGeo.scale(1.05, 0.85, 0.95);
+            const ponsMesh = new THREE.Mesh(ponsGeo, ponsMat);
+            ponsMesh.position.set(0, -0.68, 0.06);
+            ponsMesh.userData = { partKey: 'pons' };
+
+            ponsGroup.add(ponsMesh);
+            brainGroup.add(ponsGroup);
+            partsMap['pons'] = { group: ponsGroup, meshes: [ponsMesh], material: ponsMat, baseColor: 0x22d3ee };
+
+            // --- 6. MEDULLA OBLONGATA (মেডুলা অবলংগাটা) ---
+            const medullaGroup = new THREE.Group();
+            const medullaMat = new THREE.MeshStandardMaterial({
+                color: 0xfb923c, // Warm orange
+                roughness: 0.42,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 1.0
+            });
+
+            const medGeo = new THREE.CylinderGeometry(0.24, 0.14, 0.88, 28);
+            medGeo.rotateX(0.22);
+            const medMesh = new THREE.Mesh(medGeo, medullaMat);
+            medMesh.position.set(0, -1.25, -0.12);
+            medMesh.userData = { partKey: 'medulla' };
+
+            medullaGroup.add(medMesh);
+            brainGroup.add(medullaGroup);
+            partsMap['medulla'] = { group: medullaGroup, meshes: [medMesh], material: medullaMat, baseColor: 0xfb923c };
+
+            // --- 7. CRANIUM & MENINGES (করোটি ও মেনিনজেস - Translucent Protective Shell) ---
+            const craniumGeo = new THREE.SphereGeometry(1.75, 48, 36);
+            const cPos = craniumGeo.attributes.position;
+            const cv = new THREE.Vector3();
+            for (let i = 0; i < cPos.count; i++) {
+                cv.fromBufferAttribute(cPos, i);
+                cv.z *= 1.26;
+                cv.x *= 0.88;
+                cv.y *= 1.04;
+                if (cv.y < -0.65) {
+                    cv.x *= 0.72;
+                    cv.z *= 0.82;
+                }
+                cPos.setXYZ(i, cv.x, cv.y, cv.z);
+            }
+            craniumGeo.computeVertexNormals();
+
+            const craniumMat = new THREE.MeshPhysicalMaterial({
+                color: 0xe0f2fe,
+                roughness: 0.15,
+                metalness: 0.05,
+                transparent: true,
+                opacity: 0.22,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
+            craniumMesh = new THREE.Mesh(craniumGeo, craniumMat);
+            craniumMesh.position.set(0, 0.18, 0.02);
+            craniumMesh.visible = false;
+            brainGroup.add(craniumMesh);
+
+            // --- Create 3D Projected HTML Labels ---
+            create3DLabels();
+        }
+
+        /**
+         * Create HTML Overlay Badges Anchored to 3D Brain Coordinates
+         */
+        function create3DLabels() {
+            const labelConfigs = [
+                { key: 'cerebrum', text: 'অগ্র মস্তিষ্ক (গুরুমস্তিষ্ক)', color: '#fb7185', pos: new THREE.Vector3(0.65, 1.35, 0.45) },
+                { key: 'thalamus', text: 'থ্যালামাস ও হাইপোথ্যালামাস', color: '#fbbf24', pos: new THREE.Vector3(0, 0.02, 0.35) },
+                { key: 'midbrain', text: 'মধ্য মস্তিষ্ক', color: '#34d399', pos: new THREE.Vector3(0, -0.32, 0.22) },
+                { key: 'cerebellum', text: 'সেরিবেলাম (পশ্চাৎ)', color: '#a78bfa', pos: new THREE.Vector3(0, -0.68, -1.35) },
+                { key: 'pons', text: 'পনস', color: '#22d3ee', pos: new THREE.Vector3(0, -0.68, 0.42) },
+                { key: 'medulla', text: 'মেডুলা অবলংগাটা', color: '#fb923c', pos: new THREE.Vector3(0, -1.32, 0.12) }
+            ];
+
+            labelsLayer.innerHTML = '';
+            labelAnchors = [];
+
+            labelConfigs.forEach(cfg => {
+                const el = document.createElement('div');
+                el.className = 'brain-label';
+                el.innerHTML = `<span class="dot" style="background:${cfg.color}"></span><span>${cfg.text}</span>`;
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectBrainPart(cfg.key);
+                });
+                labelsLayer.appendChild(el);
+                labelAnchors.push({ key: cfg.key, basePos: cfg.pos, element: el });
+            });
+        }
+
+        /**
+         * Subtle Background Neural Starfield
+         */
+        function buildAmbientParticles() {
+            const count = 140;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 16;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({
+                color: 0x38bdf8,
+                size: 0.045,
+                transparent: true,
+                opacity: 0.45
+            });
+            ambientNeurons = new THREE.Points(geo, mat);
+            scene.add(ambientNeurons);
+        }
+
+        /**
+         * Select a Brain Part: Update UI, Highlight 3D Mesh, Smoothly Move Camera
+         */
+        function selectBrainPart(partKey) {
+            selectedPart = partKey;
+            const data = BRAIN_DATA[partKey];
+            if (!data) return;
+
+            // 1. Update Left Menu Button Active States
+            document.querySelectorAll('.part-btn').forEach(btn => {
+                if (btn.dataset.part === partKey) {
+                    btn.classList.add('active', 'bg-sky-600/30', 'border-sky-400/60', 'text-white');
+                    btn.classList.remove('bg-slate-800/60', 'border-slate-700/60', 'text-slate-200');
+                } else {
+                    btn.classList.remove('active', 'bg-sky-600/30', 'border-sky-400/60', 'text-white');
+                    btn.classList.add('bg-slate-800/60', 'border-slate-700/60', 'text-slate-200');
+                }
+            });
+
+            // 2. Update 3D Labels Active State
+            labelAnchors.forEach(item => {
+                if (item.key === partKey) item.element.classList.add('active');
+                else item.element.classList.remove('active');
+            });
+
+            // 3. Highlight Selected 3D Part & Dim Others Slightly
+            Object.keys(partsMap).forEach(key => {
+                const part = partsMap[key];
+                if (partKey === 'overview') {
+                    part.material.opacity = 1.0;
+                    part.material.emissive.setHex(0x000000);
+                } else if (key === partKey) {
+                    part.material.opacity = 1.0;
+                    part.material.emissive.setHex(part.baseColor);
+                    part.material.emissiveIntensity = 0.28;
+                } else {
+                    // Make outer cerebrum semi-transparent if inspecting internal parts
+                    part.material.opacity = (key === 'cerebrum') ? 0.25 : 0.45;
+                    part.material.emissive.setHex(0x000000);
+                }
+            });
+
+            // Auto-open exploded view slightly if inspecting Thalamus/Midbrain when slider is 0
+            if ((partKey === 'thalamus' || partKey === 'midbrain') && explodeAmount < 0.35) {
+                setExplodeLevel(45);
+                explodeSlider.value = 45;
+            }
+
+            // 4. Smooth Camera Focus
+            targetCamPos.set(data.camPos.x, data.camPos.y, data.camPos.z);
+            targetLookAt.set(data.targetPos.x, data.targetPos.y, data.targetPos.z);
+            isAnimatingCamera = true;
+
+            // 5. Update Right Educational Panel
+            updateInfoPanel(partKey);
+        }
+
+        /**
+         * Update Right Panel Bengali Educational Card
+         */
+        function updateInfoPanel(partKey) {
+            const d = BRAIN_DATA[partKey];
+            const funcsHTML = d.functions.map(fn => `
+                <li class="flex items-start gap-1.5">
+                    <span class="text-sky-400 font-bold mt-0.5">•</span>
+                    <span>${fn}</span>
+                </li>
+            `).join('');
+
+            infoContent.innerHTML = `
+                <div>
+                    <span class="inline-block px-2 py-0.5 rounded-md border ${d.badgeColor} ui-text-xs font-semibold mb-1">
+                        ${d.subtitle}
+                    </span>
+                    <h2 class="ui-heading font-bold text-white leading-snug">${d.title}</h2>
+                </div>
+
+                <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/60">
+                    <div class="ui-text-xs font-bold text-sky-300 mb-0.5">📍 অবস্থান (Location):</div>
+                    <p class="ui-text-sm text-slate-200 leading-relaxed">${d.location}</p>
+                </div>
+
+                <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/60">
+                    <div class="ui-text-xs font-bold text-amber-300 mb-0.5">🧬 গঠন (Structure):</div>
+                    <p class="ui-text-sm text-slate-200 leading-relaxed whitespace-pre-line">${d.structure}</p>
+                </div>
+
+                <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/60">
+                    <div class="ui-text-xs font-bold text-emerald-300 mb-1">⚡ প্রধান কাজ (Functions):</div>
+                    <ul class="ui-text-sm text-slate-200 space-y-1 leading-relaxed">
+                        ${funcsHTML}
+                    </ul>
+                </div>
+            `;
+        }
+
+        /**
+         * Exploded View / Sagittal Cutaway Separation
+         */
+        function setExplodeLevel(percent) {
+            explodeAmount = percent / 100;
+            // Convert digits to Bengali numerals
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            const bnPercent = String(percent).replace(/\d/g, d => bnDigits[d]) + '%';
+            explodeVal.textContent = bnPercent;
+
+            // Separate Left & Right Cerebral Hemispheres outward
+            const cerebMeshes = partsMap['cerebrum'].meshes;
+            cerebMeshes.forEach(mesh => {
+                const side = mesh.userData.side;
+                mesh.position.x = mesh.userData.basePos.x + side * explodeAmount * 1.15;
+                mesh.position.y = mesh.userData.basePos.y + explodeAmount * 0.22;
+            });
+
+            // Pull Cerebellum slightly backward
+            const cerebMesh = partsMap['cerebellum'].meshes[0];
+            cerebMesh.position.z = cerebMesh.userData.basePos.z - explodeAmount * 0.55;
+        }
+
+        /**
+         * Trigger Glowing Neural Impulse Animation for Functional Testing
+         */
+        function triggerNeuralSignal(partKey, labelText) {
+            selectBrainPart(partKey);
+
+            // Show toast notification
+            signalToast.textContent = `⚡ স্নায়ু সংকেত সক্রিয়: ${labelText}`;
+            signalToast.style.opacity = '1';
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                signalToast.style.opacity = '0';
+            }, 3200);
+
+            // Spawn 28 glowing neural signal particles traveling from Medulla/Spinal Cord to target region
+            const targetObj = partsMap[partKey].meshes[0];
+            const targetCenter = targetObj.position.clone();
+
+            for (let i = 0; i < 28; i++) {
+                const pGeo = new THREE.SphereGeometry(0.055, 12, 12);
+                const pMat = new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.95
+                });
+                const pMesh = new THREE.Mesh(pGeo, pMat);
+
+                // Start from bottom of Medulla (Spinal Cord entry)
+                const startPos = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.2,
+                    -1.75,
+                    -0.18 + (Math.random() - 0.5) * 0.2
+                );
+                // End point scattered inside target brain region
+                const endPos = targetCenter.clone().add(new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.85,
+                    (Math.random() - 0.5) * 0.65,
+                    (Math.random() - 0.5) * 0.85
+                ));
+
+                pMesh.position.copy(startPos);
+                brainGroup.add(pMesh);
+
+                signalParticles.push({
+                    mesh: pMesh,
+                    start: startPos,
+                    end: endPos,
+                    progress: -i * 0.035, // Staggered wave
+                    speed: 0.022 + Math.random() * 0.01
+                });
+            }
+        }
+
+        /**
+         * Setup All UI Button & Canvas Raycast Event Listeners
+         */
+        function setupEventListeners() {
+            // Left Menu Part Buttons
+            document.querySelectorAll('.part-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectBrainPart(btn.dataset.part);
+                });
+            });
+
+            // Exploded View Slider
+            explodeSlider.addEventListener('input', (e) => {
+                setExplodeLevel(parseInt(e.target.value, 10));
+            });
+
+            // Cranium & Meninges Toggle
+            const btnCranium = document.getElementById('btn-cranium');
+            const craniumDot = document.getElementById('cranium-dot');
+            btnCranium.addEventListener('click', () => {
+                showCranium = !showCranium;
+                craniumMesh.visible = showCranium;
+                if (showCranium) {
+                    btnCranium.classList.add('bg-sky-600/80', 'border-sky-400', 'text-white');
+                    craniumDot.classList.replace('bg-slate-400', 'bg-emerald-400');
+                } else {
+                    btnCranium.classList.remove('bg-sky-600/80', 'border-sky-400', 'text-white');
+                    craniumDot.classList.replace('bg-emerald-400', 'bg-slate-400');
+                }
+            });
+
+            // Labels Toggle
+            const btnLabels = document.getElementById('btn-labels');
+            btnLabels.addEventListener('click', () => {
+                showLabels = !showLabels;
+                labelsLayer.style.display = showLabels ? 'block' : 'none';
+                btnLabels.textContent = showLabels ? 'নামফলক: চালু' : 'নামফলক: বন্ধ';
+                btnLabels.classList.toggle('bg-sky-600/80', showLabels);
+                btnLabels.classList.toggle('bg-slate-800/90', !showLabels);
+            });
+
+            // Auto-Rotate Toggle
+            const btnAutoRotate = document.getElementById('btn-autorotate');
+            btnAutoRotate.addEventListener('click', () => {
+                controls.autoRotate = !controls.autoRotate;
+                btnAutoRotate.textContent = controls.autoRotate ? 'অটো রোটেশন: চালু' : 'অটো রোটেশন: বন্ধ';
+                btnAutoRotate.classList.toggle('bg-indigo-600/80', controls.autoRotate);
+                btnAutoRotate.classList.toggle('bg-slate-800/90', !controls.autoRotate);
+            });
+
+            // Reset View Button
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                setExplodeLevel(0);
+                explodeSlider.value = 0;
+                selectBrainPart('overview');
+            });
+
+            // Bottom Functional Signal Buttons
+            document.querySelectorAll('.signal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    triggerNeuralSignal(btn.dataset.signal, btn.textContent.trim());
+                });
+            });
+
+            // Raycasting for Direct Click on 3D Brain Meshes
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2();
+            let downPos = { x: 0, y: 0 };
+
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+            });
+
+            renderer.domElement.addEventListener('pointerup', (e) => {
+                // Only trigger click if pointer didn't drag/orbit significantly
+                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                if (dist > 6) return;
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+                const clickableMeshes = [];
+                Object.values(partsMap).forEach(p => clickableMeshes.push(...p.meshes));
+
+                const intersects = raycaster.intersectObjects(clickableMeshes, false);
+                if (intersects.length > 0) {
+                    const hitKey = intersects[0].object.userData.partKey;
+                    if (hitKey) selectBrainPart(hitKey);
+                }
+            });
+        }
+
+        /**
+         * Update 2D Screen Positions of 3D Labels
+         */
+        function updateLabelsProjection() {
+            if (!showLabels) return;
+            const width = canvasContainer.clientWidth;
+            const height = canvasContainer.clientHeight;
+
+            labelAnchors.forEach(item => {
+                const worldPos = item.basePos.clone();
+                // Adjust label anchor slightly when exploded view is active
+                if (item.key === 'cerebrum') {
+                    worldPos.x += explodeAmount * 1.15;
+                    worldPos.y += explodeAmount * 0.22;
+                } else if (item.key === 'cerebellum') {
+                    worldPos.z -= explodeAmount * 0.55;
+                }
+
+                worldPos.applyMatrix4(brainGroup.matrixWorld);
+                const projected = worldPos.clone().project(camera);
+
+                // Hide label if behind camera
+                if (projected.z > 1) {
+                    item.element.style.opacity = '0';
+                    item.element.style.pointerEvents = 'none';
+                    return;
+                }
+
+                const x = (projected.x * 0.5 + 0.5) * width;
+                const y = (-(projected.y * 0.5) + 0.5) * height;
+
+                item.element.style.left = `${x}px`;
+                item.element.style.top = `${y}px`;
+                item.element.style.opacity = '1';
+                item.element.style.pointerEvents = 'auto';
+            });
+        }
+
+        /**
+         * Handle Responsive Window Resize inside 16:9 Stage
+         */
+        function onWindowResize() {
+            const width = canvasContainer.clientWidth;
+            const height = canvasContainer.clientHeight;
+            if (!width || !height) return;
+
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        /**
+         * Main Animation Loop (Started on window.onload)
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Subtle breathing/alive motion for the brain
+            const time = performance.now() * 0.0015;
+            if (brainGroup) {
+                brainGroup.position.y = Math.sin(time) * 0.03;
+            }
+            if (ambientNeurons) {
+                ambientNeurons.rotation.y += 0.0008;
+            }
+
+            // Smooth Camera Focus Interpolation
+            if (isAnimatingCamera) {
+                camera.position.lerp(targetCamPos, 0.06);
+                controls.target.lerp(targetLookAt, 0.06);
+                if (camera.position.distanceTo(targetCamPos) < 0.03 && controls.target.distanceTo(targetLookAt) < 0.03) {
+                    isAnimatingCamera = false;
+                }
+            }
+
+            // Animate Active Neural Signal Impulses
+            for (let i = signalParticles.length - 1; i >= 0; i--) {
+                const sp = signalParticles[i];
+                sp.progress += sp.speed;
+
+                if (sp.progress < 0) {
+                    sp.mesh.visible = false;
+                } else if (sp.progress <= 1) {
+                    sp.mesh.visible = true;
+                    sp.mesh.position.lerpVectors(sp.start, sp.end, sp.progress);
+                    // Pulse scale
+                    const s = Math.sin(sp.progress * Math.PI) * 1.4;
+                    sp.mesh.scale.setScalar(Math.max(0.2, s));
+                } else {
+                    brainGroup.remove(sp.mesh);
+                    sp.mesh.geometry.dispose();
+                    sp.mesh.material.dispose();
+                    signalParticles.splice(i, 1);
+                }
+            }
+
+            controls.update();
+            updateLabelsProjection();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            init();
+            animate();
+        };
+    </script>
+</body>
+</html>

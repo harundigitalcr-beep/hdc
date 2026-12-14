@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>কোষ বিভাজন (Cell Division) - ৮ম শ্রেণি 3D সিমুলেশন</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali for crisp smartboard readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #050811;
+      color: #f8fafc;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Strict 16:9 Responsive Smartboard Container */
+    #smartboard-stage {
+      width: 100vw;
+      height: 56.25vw; /* 16:9 ratio based on width */
+      max-height: 100vh;
+      max-width: 177.78vh; /* 16:9 ratio based on height */
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 38% 48%, #0f1c38 0%, #070d1d 65%, #03060f 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+    }
+
+    /* When in native fullscreen, fill seamlessly while keeping 16:9 layout clean */
+    :fullscreen #smartboard-stage,
+    :-webkit-full-screen #smartboard-stage {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Custom Scrollbar for Teacher Notes */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.75);
+    }
+
+    /* Range Slider Styling for Smartboard Touch */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #0f172a;
+      margin-top: -8px;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* 3D Floating Label Styling */
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      background: rgba(9, 15, 32, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #f0f9ff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: clamp(11px, 0.95vw, 15px);
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.2s ease;
+      z-index: 15;
+    }
+    .label-3d::before {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      margin-right: 6px;
+      box-shadow: 0 0 6px #38bdf8;
+    }
+
+    /* Glass panel effect */
+    .glass-panel {
+      background: rgba(11, 19, 38, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    /* Pulse indicator for active stage */
+    @keyframes softGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 22px rgba(56, 189, 248, 0.7); }
+    }
+    .active-glow {
+      animation: softGlow 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main 16:9 Smartboard Simulation Container -->
+  <div id="smartboard-stage">
+
+    <!-- TOP HEADER BAR -->
+    <header class="w-full px-4 py-2 bg-slate-950/90 border-b border-sky-500/25 flex items-center justify-between gap-2 z-30 shrink-0">
+      <!-- Brand / Class Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="8" cy="12" r="5" />
+            <circle cx="16" cy="12" r="5" />
+            <path d="M12 7v10" stroke-dasharray="2 2" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base lg:text-lg font-bold text-white leading-tight tracking-wide truncate">
+            কোষ বিভাজন <span class="text-sky-400 font-semibold">(Cell Division)</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 leading-none">৮ম শ্রেণি • সাধারণ বিজ্ঞান • স্মার্টবোর্ড 3D ল্যাব</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs (Syllabus Modules) -->
+      <nav id="main-tabs" class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700/70 overflow-x-auto">
+        <button data-tab="overview" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-500 text-slate-950 shadow">
+          সামগ্রিক ধারণা
+        </button>
+        <button data-tab="amitosis" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          ১. অ্যামাইটোসিস
+        </button>
+        <button data-tab="mitosis" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          ২. মাইটোসিস
+        </button>
+        <button data-tab="meiosis" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          ৩. মিয়োসিস
+        </button>
+        <button data-tab="compare" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          পার্থক্য ও কুইজ
+        </button>
+      </nav>
+
+      <!-- Smartboard Right Utility Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Toggle 3D Labels -->
+        <button id="toggle-labels-btn" title="3D লেবেল চালু/বন্ধ" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400" id="label-dot"></span>
+          <span class="hidden md:inline">লেবেল</span>
+        </button>
+
+        <!-- Toggle Teacher Notes Panel -->
+        <button id="toggle-notes-btn" title="শিক্ষক নোটস প্যানেল" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-indigo-500/40 text-indigo-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="hidden sm:inline">নোটস</span>
+        </button>
+
+        <!-- FULLSCREEN BUTTON (Critical for Smartboard) -->
+        <button id="fullscreen-btn" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-500/25 transition active:scale-95">
+          <svg id="fs-enter-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+          </svg>
+          <svg id="fs-exit-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+          </svg>
+          <span id="fs-btn-text">পূর্ণস্ক্রিন</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE AREA (3D Viewport + Side Teacher Lecture Panel) -->
+    <div class="relative flex-1 w-full h-full flex overflow-hidden">
+
+      <!-- 3D CANVAS CONTAINER -->
+      <div id="canvas-wrapper" class="relative flex-1 h-full overflow-hidden">
+        <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+        <!-- Dynamic 3D Labels Overlay Layer -->
+        <div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Top-Left Live HUD Status Badge -->
+        <div id="hud-status-card" class="absolute top-3 left-3 glass-panel rounded-2xl px-3.5 py-2.5 max-w-[330px] sm:max-w-md z-20 pointer-events-auto shadow-xl">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="hud-mode-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              সামগ্রিক ধারণা
+            </span>
+            <span id="hud-chromo-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              ক্রোমোজোম: 2n
+            </span>
+          </div>
+          <h2 id="hud-stage-title" class="text-base sm:text-lg font-bold text-white leading-snug">
+            কোষ বিভাজনের ৩টি প্রধান প্রক্রিয়া
+          </h2>
+          <p id="hud-stage-subtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
+            বাম থেকে ডানে: অ্যামাইটোসিস, মাইটোসিস (2n→2n) এবং মিয়োসিস (2n→n) বিভাজনের তুলনামূলক 3D মডেল।
+          </p>
+        </div>
+
+        <!-- Mitosis Cell Type Switcher (Animal vs Plant Cell) - Visible in Mitosis Tab -->
+        <div id="cell-type-switcher" class="hidden absolute top-3 right-3 glass-panel rounded-2xl p-1.5 z-20 flex items-center gap-1 shadow-xl">
+          <button id="btn-animal-cell" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition">
+            প্রাণিকোষ (Animal)
+          </button>
+          <button id="btn-plant-cell" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+            উদ্ভিদকোষ (Plant)
+          </button>
+        </div>
+
+        <!-- Bottom-Left Camera & Interaction Helper -->
+        <div class="absolute bottom-3 left-3 flex items-center gap-2 z-20">
+          <button id="reset-cam-btn" class="glass-panel hover:bg-slate-800/90 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-lg">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.65-3.65L20 7M20 15a9 9 0 01-14.65 3.65L4 17" />
+            </svg>
+            ক্যামেরা রিসেট
+          </button>
+          <span class="hidden lg:inline-block text-[11px] text-slate-400 bg-slate-950/70 px-2.5 py-1.5 rounded-xl border border-slate-800">
+            🖱️ ড্র্যাগ করে ঘোরান • স্ক্রল/পিঞ্চ করে জুম করুন
+          </span>
+        </div>
+
+        <!-- OVERLAY MODAL FOR COMPARISON TABLE & INTERACTIVE QUIZ (Tab 5) -->
+        <div id="compare-quiz-overlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md z-30 p-4 sm:p-6 overflow-y-auto custom-scroll">
+          <div class="max-w-5xl mx-auto h-full flex flex-col justify-between gap-4">
+            <!-- Sub-toggle inside Comparison & Quiz -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <h2 class="text-lg sm:text-2xl font-bold text-sky-400">মাইটোসিস ও মিয়োসিসের তুলনা এবং শ্রেণি মূল্যায়ন</h2>
+                <p class="text-xs sm:text-sm text-slate-400">পাঠ্যবইয়ের মূল পার্থক্যসমূহ এবং শিক্ষার্থীদের তাৎক্ষণিক কুইজ</p>
+              </div>
+              <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-700">
+                <button id="subtab-table-btn" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition">
+                  পার্থক্য ছক
+                </button>
+                <button id="subtab-quiz-btn" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+                  শ্রেণি কুইজ (৫টি প্রশ্ন)
+                </button>
+              </div>
+            </div>
+
+            <!-- Comparison Table Content -->
+            <div id="comparison-table-view" class="flex-1 flex flex-col justify-center">
+              <div class="overflow-hidden rounded-2xl border border-sky-500/30 bg-slate-900/80 shadow-2xl">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-gradient-to-r from-sky-900/80 to-indigo-900/80 text-sky-200 text-sm sm:text-base">
+                      <th class="p-3.5 sm:p-4 border-b border-slate-700">তুলনার বিষয়</th>
+                      <th class="p-3.5 sm:p-4 border-b border-slate-700 text-emerald-300">মাইটোসিস (সমীকরণিক বিভাজন)</th>
+                      <th class="p-3.5 sm:p-4 border-b border-slate-700 text-amber-300">মিয়োসিস (হ্রাসমূলক বিভাজন)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 text-xs sm:text-base">
+                    <tr class="hover:bg-slate-800/50">
+                      <td class="p-3.5 sm:p-4 font-bold text-slate-200">১. কোথায় ঘটে</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">জীবের <span class="text-emerald-300 font-semibold">দেহকোষে</span> ঘটে।</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">জননকোষ সৃষ্টির সময় <span class="text-amber-300 font-semibold">জনন মাতৃকোষে</span> ঘটে।</td>
+                    </tr>
+                    <tr class="hover:bg-slate-800/50">
+                      <td class="p-3.5 sm:p-4 font-bold text-slate-200">২. বিভাজনের সংখ্যা</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">নিউক্লিয়াস ও সাইটোপ্লাজম <span class="font-semibold text-white">একবার</span> বিভক্ত হয়।</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">পরপর <span class="font-semibold text-white">দুবার</span> বিভক্ত হয় (মিয়োসিস-১ ও মিয়োসিস-২)।</td>
+                    </tr>
+                    <tr class="hover:bg-slate-800/50">
+                      <td class="p-3.5 sm:p-4 font-bold text-slate-200">৩. অপত্য কোষের সংখ্যা</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">একটি মাতৃকোষ থেকে <span class="text-emerald-300 font-bold">২টি</span> অপত্য কোষ সৃষ্টি হয়।</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">একটি মাতৃকোষ থেকে <span class="text-amber-300 font-bold">৪টি</span> অপত্য কোষ সৃষ্টি হয়।</td>
+                    </tr>
+                    <tr class="hover:bg-slate-800/50">
+                      <td class="p-3.5 sm:p-4 font-bold text-slate-200">৪. ক্রোমোজোম সংখ্যা</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">মাতৃকোষের <span class="text-emerald-300 font-bold">সমান (2n → 2n)</span> থাকে।</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">মাতৃকোষের <span class="text-amber-300 font-bold">অর্ধেক (2n → n)</span> হয়ে যায়।</td>
+                    </tr>
+                    <tr class="hover:bg-slate-800/50">
+                      <td class="p-3.5 sm:p-4 font-bold text-slate-200">৫. প্রধান কাজ</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">জীবের দৈহিক বৃদ্ধি, অঙ্গের বিকাশ ও ক্ষয়পূরণ করা।</td>
+                      <td class="p-3.5 sm:p-4 text-slate-300">জননকোষ (গ্যামিট) সৃষ্টি ও প্রজাতির ক্রোমোজোম সংখ্যা ধ্রুবক রাখা।</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Interactive Smartboard Quiz Content -->
+            <div id="quiz-view" class="hidden flex-1 flex flex-col justify-center">
+              <div class="bg-slate-900/90 border border-indigo-500/35 rounded-2xl p-5 sm:p-6 shadow-2xl max-w-3xl w-full mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                  <span id="quiz-progress-text" class="text-xs sm:text-sm font-bold text-indigo-300 bg-indigo-500/20 px-3 py-1 rounded-full">
+                    প্রশ্ন ১ / ৫
+                  </span>
+                  <span id="quiz-score-text" class="text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/20 px-3 py-1 rounded-full">
+                    স্কোর: ০
+                  </span>
+                </div>
+                <h3 id="quiz-question" class="text-base sm:text-xl font-bold text-white mb-4 leading-relaxed">
+                  প্রশ্ন লোড হচ্ছে...
+                </h3>
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                  <!-- Options injected by JS -->
+                </div>
+                <div id="quiz-feedback" class="hidden p-3 rounded-xl text-sm font-medium mb-4"></div>
+                <div class="flex justify-end gap-3">
+                  <button id="quiz-restart-btn" class="hidden px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold">
+                    আবার শুরু করুন
+                  </button>
+                  <button id="quiz-next-btn" class="hidden px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold">
+                    পরবর্তী প্রশ্ন →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: COLLAPSIBLE TEACHER LECTURE NOTES PANEL -->
+      <aside id="teacher-notes-panel" class="w-80 lg:w-96 h-full bg-slate-950/92 border-l border-sky-500/25 flex flex-col z-20 shrink-0 transition-all duration-300">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+            <h3 class="font-bold text-sm sm:text-base text-sky-300">শিক্ষক নোটস ও পাঠ্যবই সামারি</h3>
+          </div>
+          <button id="close-notes-btn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800" title="প্যানেল লুকান">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Scrollable Dynamic Bengali Lecture Content -->
+        <div id="notes-content" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3.5 text-xs sm:text-sm leading-relaxed">
+          <!-- Populated dynamically per tab & stage -->
+        </div>
+
+        <!-- Quick Stage Jump Chips inside Notes -->
+        <div id="stage-chips-container" class="p-3 border-t border-slate-800 bg-slate-900/70">
+          <p class="text-[11px] font-semibold text-slate-400 mb-2">ধাপ নির্বাচন করুন (সরাসরি জাম্প):</p>
+          <div id="stage-chips" class="flex flex-wrap gap-1.5">
+            <!-- Stage buttons injected dynamically -->
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- BOTTOM SMARTBOARD TIMELINE & PLAYBACK CONTROLS -->
+    <footer id="playback-footer" class="w-full px-4 py-2.5 bg-slate-950/95 border-t border-sky-500/25 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 z-30 shrink-0">
+      <!-- Play / Pause & Step Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="prev-step-btn" title="পূর্ববর্তী ধাপ" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button id="play-pause-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-sky-500/25 transition active:scale-95">
+          <svg id="play-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pause-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+          <span id="play-pause-text">বিরতি</span>
+        </button>
+
+        <button id="next-step-btn" title="পরবর্তী ধাপ" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Progress Scrubber & Stage Tick Marks -->
+      <div class="flex-1 flex flex-col justify-center min-w-[180px] px-2">
+        <div class="flex justify-between text-[11px] font-semibold text-slate-400 mb-1">
+          <span id="timeline-left-label">অগ্রগতি: ০%</span>
+          <span id="timeline-center-label" class="text-sky-300 font-bold">সামগ্রিক তুলনা</span>
+          <span id="timeline-right-label">গতি: 1.0x</span>
+        </div>
+        <input id="timeline-slider" type="range" min="0" max="1000" value="0" class="w-full" />
+      </div>
+
+      <!-- Animation Speed Selector -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-xs text-slate-400 hidden md:inline">গতি:</span>
+        <button data-speed="0.5" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">0.5x</button>
+        <button data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">1x</button>
+        <button data-speed="1.6" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">1.5x</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- FULL APPLICATION SCRIPT -->
+  <script>
+    /**
+     * =========================================================================
+     * ৮ম শ্রেণি বিজ্ঞান: কোষ বিভাজন 3D ইন্টারঅ্যাক্টিভ সিমুলেশন
+     * Built for 16:9 Classroom Smartboards with Three.js
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. CURRICULUM DATA & STAGE DEFINITIONS (BENGALI)
+    // -------------------------------------------------------------------------
+    const CURRICULUM = {
+      overview: {
+        badge: "সামগ্রিক ধারণা",
+        chromo: "৩ প্রকার বিভাজন",
+        title: "কোষ বিভাজন কী ও এর প্রকারভেদ",
+        subtitle: "বাম থেকে ডানে: অ্যামাইটোসিস, মাইটোসিস (2n→2n) এবং মিয়োসিস (2n→n) বিভাজনের 3D তুলনা।",
+        stages: [
+          { name: "তুলনামূলক দৃশ্য", range: [0, 1] }
+        ],
+        notesHTML: `
+          <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+            <h4 class="font-bold text-sky-300 text-sm mb-1">📌 কোষ বিভাজন কী?</h4>
+            <p class="text-slate-200">যে জৈবিক প্রক্রিয়ায় একটি <strong>মাতৃকোষ</strong> বিভক্ত হয়ে নতুন <strong>অপত্য কোষ</strong> সৃষ্টি করে, তাকে কোষ বিভাজন বলে। জীবের বৃদ্ধি, ক্ষয়পূরণ ও বংশবিস্তারের জন্য এটি অপরিহার্য।</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <h4 class="font-bold text-emerald-300 text-sm mb-1.5">🧬 কোষ বিভাজনের ৩টি প্রকারভেদ:</h4>
+            <ul class="space-y-2 text-slate-300">
+              <li><strong class="text-white">১. অ্যামাইটোসিস:</strong> সরাসরি বিভাজন (ব্যাকটেরিয়া, অ্যামিবা, ইস্ট)।</li>
+              <li><strong class="text-white">২. মাইটোসিস:</strong> সমীকরণিক বিভাজন (দেহকোষে ঘটে, 2n → 2n)।</li>
+              <li><strong class="text-white">৩. মিয়োসিস:</strong> হ্রাসমূলক বিভাজন (জনন মাতৃকোষে ঘটে, 2n → n)।</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
+            💡 <strong>শ্রেণিকক্ষ নির্দেশনা:</strong> উপরের ট্যাবগুলো থেকে প্রতিটি কোষ বিভাজনের বিস্তারিত 3D ধাপসমূহ আলাদাভাবে প্রদর্শন করুন।
+          </div>
+        `
+      },
+
+      amitosis: {
+        badge: "১. অ্যামাইটোসিস",
+        chromo: "সরাসরি বিভাজন",
+        title: "অ্যামাইটোসিস (Amitosis)",
+        subtitle: "কোনো জটিল ধাপ ছাড়াই নিউক্লিয়াস ও সাইটোপ্লাজম সরাসরি বিভক্ত হয়ে ২টি অপত্য কোষ সৃষ্টি করে।",
+        stages: [
+          { name: "১. মাতৃকোষ", range: [0.0, 0.25], desc: "এককোষী জীবের (যেমন: অ্যামিবা বা ইস্ট) গোলাকার মাতৃকোষ ও সুগঠিত নিউক্লিয়াস।" },
+          { name: "২. নিউক্লিয়াস লম্বা হওয়া", range: [0.25, 0.50], desc: "নিউক্লিয়াসটি আকারে বড় ও লম্বা হতে শুরু করে।" },
+          { name: "৩. ডাম্বেল আকৃতি", range: [0.50, 0.80], desc: "মাতৃকোষ ও নিউক্লিয়াসের মাঝখানটি সংকুচিত হয়ে ডাম্বেল (Dumbbell) আকৃতি ধারণ করে।" },
+          { name: "৪. ২টি অপত্য কোষ", range: [0.80, 1.0], desc: "মাঝ বরাবর বিচ্ছিন্ন হয়ে সরাসরি ২টি নতুন অপত্য কোষ সৃষ্টি হয়।" }
+        ],
+        notesHTML: `
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <h4 class="font-bold text-emerald-300 text-sm mb-1">🔹 অ্যামাইটোসিস (সরাসরি বিভাজন)</h4>
+            <p class="text-slate-200">এই প্রক্রিয়ায় নিউক্লিয়াস ও সাইটোপ্লাজম কোনো জটিল মাধ্যমিক পর্যায় ছাড়াই সরাসরি মাঝ বরাবর বিভক্ত হয়।</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <h4 class="font-bold text-sky-300 text-sm mb-1">✨ প্রধান বৈশিষ্ট্য:</h4>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+              <li>ক্রোমোজোম বা স্পিন্ডল যন্ত্র গঠিত হয় না।</li>
+              <li>কোষের মাঝখানটি সরু হয়ে <strong>ডাম্বেল আকৃতি</strong> ধারণ করে।</li>
+              <li>নিউক্লিয়াস ও সাইটোপ্লাজম প্রায় একই সাথে বিভক্ত হয়ে ২টি অপত্য কোষ তৈরি করে।</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+            <h4 class="font-bold text-indigo-300 text-sm mb-1">🎯 কাজ ও গুরুত্ব:</h4>
+            <p class="text-slate-200"><strong>এককোষী জীব</strong> যেমন— ব্যাকটেরিয়া, ইস্ট, অ্যামিবা ইত্যাদি এই পদ্ধতিতে দ্রুত বংশবৃদ্ধি করে।</p>
+          </div>
+        `
+      },
+
+      mitosis: {
+        badge: "২. মাইটোসিস",
+        chromo: "2n → 2n (সমান)",
+        title: "মাইটোসিস (সমীকরণিক বিভাজন)",
+        subtitle: "দেহকোষে ঘটে; মাতৃকোষের সমান ক্রোমোজোমবিশিষ্ট ২টি অপত্য কোষ সৃষ্টি হয়।",
+        stages: [
+          { name: "১. মাতৃকোষ (ইন্টারফেজ)", range: [0.0, 0.14], desc: "বিভাজনের প্রস্তুতিমূলক অবস্থা; নিউক্লিয়ার মেমব্রেন ও নিউক্লিওলাস স্পষ্ট।" },
+          { name: "২. প্রোফেজ", range: [0.14, 0.30], desc: "ক্রোমোজোমগুলো পানি বিয়োজন করে খাটো ও মোটা হয়; নিউক্লিয়ার মেমব্রেন বিলুপ্ত হতে থাকে।" },
+          { name: "৩. প্রো-মেটাফেজ", range: [0.30, 0.45], desc: "স্পিন্ডল যন্ত্রের সৃষ্টি হয় এবং ক্রোমোজোমগুলো স্পিন্ডল তন্তুর সাথে যুক্ত হতে থাকে।" },
+          { name: "৪. মেটাফেজ", range: [0.45, 0.60], desc: "সব ক্রোমোজোম কোষের ঠিক মাঝখানে অর্থাৎ বিষুবীয় অঞ্চলে অবস্থান নেয়।" },
+          { name: "৫. অ্যানাফেজ", range: [0.60, 0.76], desc: "সেন্ট্রোমিয়ার বিভক্ত হয়ে অপত্য ক্রোমোজোমগুলো দুই বিপরীত মেরুর দিকে ধাবিত হয়।" },
+          { name: "৬. টেলোফেজ", range: [0.76, 0.89], desc: "দুই মেরুতে ক্রোমোজোম পৌঁছে যায়; নিউক্লিয়ার মেমব্রেন ও নিউক্লিওলাস পুনরায় গঠিত হয়।" },
+          { name: "৭. সাইটোকাইনেসিস", range: [0.89, 1.0], desc: "সাইটোপ্লাজম বিভক্ত হয়ে ২টি সমগুণসম্পন্ন (2n) অপত্য কোষ সৃষ্টি হয়।" }
+        ],
+        notesHTML: `
+          <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+            <h4 class="font-bold text-sky-300 text-sm mb-1">🔹 মাইটোসিস (সমীকরণিক বিভাজন)</h4>
+            <p class="text-slate-200">যে বিভাজনে একটি মাতৃকোষ একবার বিভক্ত হয়ে মাতৃকোষের সমান ক্রোমোজোমবিশিষ্ট <strong>২টি অপত্য কোষ</strong> সৃষ্টি করে।</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <h4 class="font-bold text-emerald-300 text-sm mb-1">✨ প্রধান বৈশিষ্ট্য:</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-300">
+              <li>জীবের <strong>দেহকোষে</strong> ঘটে।</li>
+              <li>ক্রোমোজোম সংখ্যা অপরিবর্তিত থাকে (<strong>2n → 2n</strong>)।</li>
+              <li><strong>ক্যারিওকাইনেসিস</strong> (৫টি ধাপ: প্রোফেজ, প্রো-মেটাফেজ, মেটাফেজ, অ্যানাফেজ, টেলোফেজ) ও <strong>সাইটোকাইনেসিস</strong> ঘটে।</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <h4 class="font-bold text-amber-300 text-sm mb-1">🎯 কাজ ও গুরুত্ব:</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-200">
+              <li>জীবের <strong>দৈহিক বৃদ্ধি</strong> ও অঙ্গপ্রত্যঙ্গের বিকাশ ঘটায়।</li>
+              <li>ক্ষতস্থান বা ক্ষতিগ্রস্ত টিস্যু <strong>পুনর্গঠন (ক্ষয়পূরণ)</strong> করে।</li>
+              <li>অপত্য কোষে গুণাগুণ ও ক্রোমোজোম সংখ্যা ঠিক রাখে।</li>
+            </ul>
+          </div>
+        `
+      },
+
+      meiosis: {
+        badge: "৩. মিয়োসিস",
+        chromo: "2n → n (অর্ধেক)",
+        title: "মিয়োসিস (হ্রাসমূলক বিভাজন)",
+        subtitle: "জনন মাতৃকোষে ঘটে; পরপর দুবার বিভাজিত হয়ে অর্ধেক ক্রোমোজোমবিশিষ্ট ৪টি অপত্য কোষ সৃষ্টি করে।",
+        stages: [
+          { name: "১. জনন মাতৃকোষ (2n)", range: [0.0, 0.20], desc: "ডিপ্লয়েড (2n) জনন মাতৃকোষ; সমসংস্থ ক্রোমোজোম জোড়া বাঁধার প্রস্তুতি নেয়।" },
+          { name: "২. মিয়োসিস-১ (ক্রসিং ওভার)", range: [0.20, 0.45], desc: "সমসংস্থ ক্রোমোজোম জোড় বাঁধে ও ক্রসিং ওভার ঘটে; ক্রোমোজোম সংখ্যা অর্ধেক হয়ে মেরুতে যায়।" },
+          { name: "৩. ১ম বিভাজন শেষে ২টি কোষ (n)", range: [0.45, 0.62], desc: "মিয়োসিস-১ শেষে অর্ধেক ক্রোমোজোমবিশিষ্ট (হ্যাপ্লয়েড, n) ২টি কোষ তৈরি হয়।" },
+          { name: "৪. মিয়োসিস-২ বিভাজন", range: [0.62, 0.84], desc: "কোষ দুটি পুনরায় মাইটোসিসের অনুরূপ সমীকরণিক বিভাজনে অংশ নেয়।" },
+          { name: "৫. ৪টি হ্যাপ্লয়েড অপত্য কোষ (n)", range: [0.84, 1.0], desc: "চূড়ান্তভাবে ৪টি হ্যাপ্লয়েড (n) গ্যামিট (শুক্রাণু বা ডিম্বাণু) সৃষ্টি হয়।" }
+        ],
+        notesHTML: `
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <h4 class="font-bold text-amber-300 text-sm mb-1">🔹 মিয়োসিস (হ্রাসমূলক বিভাজন)</h4>
+            <p class="text-slate-200">জননকোষ সৃষ্টির সময় জনন মাতৃকোষ পরপর দুবার বিভক্ত হয়ে মাতৃকোষের <strong>অর্ধেক সংখ্যক ক্রোমোজোমবিশিষ্ট ৪টি অপত্য কোষ</strong> সৃষ্টি করে।</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <h4 class="font-bold text-sky-300 text-sm mb-1">✨ প্রধান বৈশিষ্ট্য:</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-300">
+              <li>জনন মাতৃকোষে ঘটে (যেমন: পরাগধানী, ডিম্বাশয়, শুক্রাশয়)।</li>
+              <li>বিভাজন পরপর <strong>দুবার</strong> ঘটে (মিয়োসিস-১ ও মিয়োসিস-২)।</li>
+              <li>ক্রোমোজোম সংখ্যা <strong>অর্ধেক (2n → n)</strong> হয়ে যায়।</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <h4 class="font-bold text-emerald-300 text-sm mb-1">🎯 কাজ ও গুরুত্ব:</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-200">
+              <li>যৌন জননক্ষম জীবের <strong>গ্যামিট (শুক্রাণু ও ডিম্বাণু)</strong> সৃষ্টি করে।</li>
+              <li>নিষেকের পর (n + n = 2n) প্রজাতির ক্রোমোজোম সংখ্যা বংশপরম্পরায় <strong>ধ্রুবক</strong> রাখে।</li>
+              <li>ক্রসিং ওভারের মাধ্যমে জীবে <strong>বৈচিত্র্য</strong> সৃষ্টি করে।</li>
+            </ul>
+          </div>
+        `
+      }
+    };
+
+    // Quiz Questions in Bengali (Class 8 Standard)
+    const QUIZ_DATA = [
+      {
+        q: "১. কোন কোষ বিভাজনে মাতৃকোষের মাঝখানটি সরু হয়ে ডাম্বেল আকৃতি ধারণ করে?",
+        options: ["মাইটোসিস", "মিয়োসিস", "অ্যামাইটোসিস", "ক্যারিওকাইনেসিস"],
+        answer: 2,
+        explanation: "সঠিক উত্তর: অ্যামাইটোসিস। এককোষী জীবে নিউক্লিয়াস ও সাইটোপ্লাজম সরাসরি ডাম্বেল আকৃতি ধারণ করে বিভক্ত হয়।"
+      },
+      {
+        q: "২. মাইটোসিস কোষ বিভাজনের কোন ধাপে ক্রোমোজোমগুলো কোষের বিষুবীয় অঞ্চলে অবস্থান নেয়?",
+        options: ["প্রোফেজ", "মেটাফেজ", "অ্যানাফেজ", "টেলোফেজ"],
+        answer: 1,
+        explanation: "সঠিক উত্তর: মেটাফেজ। এই ধাপে ক্রোমোজোমগুলো সবচেয়ে খাটো ও মোটা দেখায় এবং বিষুবীয় অঞ্চলে সাজানো থাকে।"
+      },
+      {
+        q: "৩. মিয়োসিস কোষ বিভাজনের ফলে একটি জনন মাতৃকোষ থেকে কয়টি অপত্য কোষ সৃষ্টি হয়?",
+        options: ["২টি", "৩টি", "৪টি", "৮টি"],
+        answer: 2,
+        explanation: "সঠিক উত্তর: ৪টি। মিয়োসিসে কোষ পরপর দুবার বিভক্ত হয়ে অর্ধেক ক্রোমোজোমবিশিষ্ট (n) ৪টি অপত্য কোষ তৈরি করে।"
+      },
+      {
+        q: "৪. মানুষের দেহকোষে ক্রোমোজোম সংখ্যা ৪৬টি হলে, মাইটোসিস বিভাজনের পর প্রতিটি অপত্য কোষে কয়টি ক্রোমোজোম থাকবে?",
+        options: ["২৩টি", "৪৬টি", "৯২টি", "১২টি"],
+        answer: 1,
+        explanation: "সঠিক উত্তর: ৪৬টি। মাইটোসিস একটি সমীকরণিক বিভাজন (2n → 2n), তাই ক্রোমোজোম সংখ্যা সমান থাকে।"
+      },
+      {
+        q: "৫. প্রজাতির ক্রোমোজোম সংখ্যা বংশপরম্পরায় ধ্রুবক রাখতে কোন বিভাজন প্রধান ভূমিকা রাখে?",
+        options: ["অ্যামাইটোসিস", "মাইটোসিস", "মিয়োসিস", "সাইটোকাইনেসিস"],
+        answer: 2,
+        explanation: "সঠিক উত্তর: মিয়োসিস। মিয়োসিসে হ্যাপ্লয়েড (n) গ্যামিট তৈরি হয় বলেই নিষেকের পর পুনরায় ডিপ্লয়েড (2n) অবস্থা ফিরে আসে।"
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const state = {
+      activeTab: 'overview',     // 'overview' | 'amitosis' | 'mitosis' | 'meiosis' | 'compare'
+      cellType: 'animal',        // 'animal' | 'plant' (for Mitosis)
+      progress: 0.0,             // 0.0 to 1.0 timeline scrubber
+      isPlaying: true,
+      speed: 1.0,
+      showLabels: true,
+      showNotes: true,
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. THREE.JS SCENE SETUP & PROCEDURAL 3D CELL BUILDERS
+    // -------------------------------------------------------------------------
+    let scene, camera, renderer, controls;
+    let activeGroup = new THREE.Group();
+    let particleSystem;
+    let dynamicLabels = []; // { element, worldPos: THREE.Vector3, visible: boolean }
+    let clock = new THREE.Clock();
+
+    function initThreeJS() {
+      const container = document.getElementById('three-container');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x060b19, 0.022);
+
+      const width = container.clientWidth || 1280;
+      const height = container.clientHeight || 720;
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 200);
+      camera.position.set(0, 1.5, 13.5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls for mouse & smartboard touch gestures
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 5;
+      controls.maxDistance = 26;
+      controls.maxPolarAngle = Math.PI * 0.85;
+
+      // Studio / Classroom 3-Point Lighting
+      const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.75);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+      keyLight.position.set(8, 12, 10);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
+      fillLight.position.set(-10, -5, 8);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.PointLight(0x818cf8, 1.1, 30);
+      rimLight.position.set(0, 6, -9);
+      scene.add(rimLight);
+
+      // Subtle floating microscopic ambient particles in background
+      createAmbientParticles();
+
+      scene.add(activeGroup);
+      rebuildSceneObjects();
+    }
+
+    function createAmbientParticles() {
+      const count = 140;
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 34;
+        positions[i + 1] = (Math.random() - 0.5) * 20;
+        positions[i + 2] = (Math.random() - 0.5) * 22 - 4;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({
+        color: 0x38bdf8,
+        size: 0.09,
+        transparent: true,
+        opacity: 0.35
+      });
+      particleSystem = new THREE.Points(geo, mat);
+      scene.add(particleSystem);
+    }
+
+    // Helper: Clear current 3D models & HTML floating labels
+    function clearActiveScene() {
+      while (activeGroup.children.length > 0) {
+        const obj = activeGroup.children[0];
+        activeGroup.remove(obj);
+      }
+      const labelsLayer = document.getElementById('labels-layer');
+      labelsLayer.innerHTML = '';
+      dynamicLabels = [];
+    }
+
+    // Helper: Register a 3D floating Bengali label
+    function addFloatingLabel(text, x, y, z) {
+      const el = document.createElement('div');
+      el.className = 'label-3d';
+      el.textContent = text;
+      document.getElementById('labels-layer').appendChild(el);
+      const item = { element: el, pos: new THREE.Vector3(x, y, z), visible: true };
+      dynamicLabels.push(item);
+      return item;
+    }
+
+    // Helper: Build a detailed 3D X-shaped Chromosome or Single Chromatid
+    function createChromosome3D(colorHex, isSingleChromatid = false, scale = 1.0) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.3,
+        metalness: 0.15,
+        emissive: colorHex,
+        emissiveIntensity: 0.22
+      });
+
+      const armGeo = new THREE.CylinderGeometry(0.11 * scale, 0.11 * scale, 1.15 * scale, 16);
+      // Add rounded caps via spheres
+      const capGeo = new THREE.SphereGeometry(0.11 * scale, 14, 14);
+
+      function buildArm(angleZ) {
+        const armGroup = new THREE.Group();
+        const cyl = new THREE.Mesh(armGeo, mat);
+        const topCap = new THREE.Mesh(capGeo, mat);
+        topCap.position.y = 0.575 * scale;
+        const botCap = new THREE.Mesh(capGeo, mat);
+        botCap.position.y = -0.575 * scale;
+        armGroup.add(cyl, topCap, botCap);
+        armGroup.rotation.z = angleZ;
+        return armGroup;
+      }
+
+      if (isSingleChromatid) {
+        group.add(buildArm(0));
+      } else {
+        group.add(buildArm(0.32));
+        group.add(buildArm(-0.32));
+      }
+
+      // Centromere (bright glowing bead at center)
+      const centroGeo = new THREE.SphereGeometry(0.14 * scale, 16, 16);
+      const centroMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xfef08a,
+        emissiveIntensity: 0.8
+      });
+      const centromere = new THREE.Mesh(centroGeo, centroMat);
+      group.add(centromere);
+
+      return group;
+    }
+
+    // Helper: Build Translucent Glowing Cell Membrane Sphere
+    function createCellMembrane(radius, colorHex, opacity = 0.24) {
+      const geo = new THREE.SphereGeometry(radius, 48, 48);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: opacity,
+        roughness: 0.15,
+        metalness: 0.05,
+        transmission: 0.35,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+
+      // Subtle wireframe rim for crisp classroom visibility
+      const rimGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(radius * 1.003, 3));
+      const rimMat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.14
+      });
+      const rim = new THREE.LineSegments(rimGeo, rimMat);
+      mesh.add(rim);
+
+      return mesh;
+    }
+
+    // Helper: Build Centriole Pair (for Animal Cell)
+    function createCentriolePair() {
+      const group = new THREE.Group();
+      const geo = new THREE.CylinderGeometry(0.12, 0.12, 0.45, 14);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.5
+      });
+      const c1 = new THREE.Mesh(geo, mat);
+      const c2 = new THREE.Mesh(geo, mat);
+      c2.rotation.z = Math.PI / 2;
+      c2.position.set(0.18, 0.12, 0);
+      group.add(c1, c2);
+      return group;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. SCENE CONTROLLERS FOR EACH SYLLABUS MODULE
+    // -------------------------------------------------------------------------
+    let sceneObjects = {};
+
+    function rebuildSceneObjects() {
+      clearActiveScene();
+      sceneObjects = {};
+
+      if (state.activeTab === 'overview') {
+        buildOverviewScene();
+      } else if (state.activeTab === 'amitosis') {
+        buildAmitosisScene();
+      } else if (state.activeTab === 'mitosis') {
+        buildMitosisScene();
+      } else if (state.activeTab === 'meiosis') {
+        buildMeiosisScene();
+      }
+      updateSimulationFrame();
+    }
+
+    // --- MODULE 1: OVERVIEW (3 TYPES SIDE BY SIDE) ---
+    function buildOverviewScene() {
+      // Left: Amitosis (Dumbbell splitting)
+      const amiGroup = new THREE.Group();
+      amiGroup.position.set(-4.6, 0, 0);
+      const amiLeft = createCellMembrane(1.35, 0x10b981, 0.3);
+      amiLeft.position.x = -0.75;
+      const amiRight = createCellMembrane(1.35, 0x10b981, 0.3);
+      amiRight.position.x = 0.75;
+      const nucL = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 24), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.5 }));
+      nucL.position.x = -0.75;
+      const nucR = nucL.clone();
+      nucR.position.x = 0.75;
+      amiGroup.add(amiLeft, amiRight, nucL, nucR);
+      activeGroup.add(amiGroup);
+
+      // Center: Mitosis (2n -> 2n, 2 identical cells)
+      const mitGroup = new THREE.Group();
+      mitGroup.position.set(0, 0, 0);
+      const mitParent = createCellMembrane(1.5, 0x38bdf8, 0.25);
+      mitParent.position.y = 1.4;
+      const pCh1 = createChromosome3D(0xf43f5e, false, 0.55);
+      pCh1.position.set(-0.3, 1.4, 0);
+      const pCh2 = createChromosome3D(0x38bdf8, false, 0.55);
+      pCh2.position.set(0.3, 1.4, 0);
+
+      const mitChild1 = createCellMembrane(1.15, 0x38bdf8, 0.28);
+      mitChild1.position.set(-1.1, -1.35, 0);
+      const mitChild2 = createCellMembrane(1.15, 0x38bdf8, 0.28);
+      mitChild2.position.set(1.1, -1.35, 0);
+
+      [mitChild1, mitChild2].forEach(c => {
+        const c1 = createChromosome3D(0xf43f5e, true, 0.45);
+        c1.position.x = -0.22;
+        const c2 = createChromosome3D(0x38bdf8, true, 0.45);
+        c2.position.x = 0.22;
+        c.add(c1, c2);
+      });
+      mitGroup.add(mitParent, pCh1, pCh2, mitChild1, mitChild2);
+      activeGroup.add(mitGroup);
+
+      // Right: Meiosis (2n -> n, 4 haploid cells)
+      const meiGroup = new THREE.Group();
+      meiGroup.position.set(4.7, 0, 0);
+      const meiParent = createCellMembrane(1.45, 0xf59e0b, 0.25);
+      meiParent.position.y = 1.45;
+      const mCh1 = createChromosome3D(0xf59e0b, false, 0.5);
+      mCh1.position.set(-0.28, 1.45, 0);
+      const mCh2 = createChromosome3D(0xa855f7, false, 0.5);
+      mCh2.position.set(0.28, 1.45, 0);
+
+      const offsets = [[-1.1, -0.75], [1.1, -0.75], [-1.1, -2.35], [1.1, -2.35]];
+      offsets.forEach((off, idx) => {
+        const child = createCellMembrane(0.75, 0xf59e0b, 0.3);
+        child.position.set(off[0], off[1], 0);
+        const single = createChromosome3D(idx % 2 === 0 ? 0xf59e0b : 0xa855f7, true, 0.38);
+        child.add(single);
+        meiGroup.add(child);
+      });
+      meiGroup.add(meiParent, mCh1, mCh2);
+      activeGroup.add(meiGroup);
+
+      sceneObjects = { amiGroup, mitGroup, meiGroup };
+
+      addFloatingLabel("১. অ্যামাইটোসিস (সরাসরি ২টি)", -4.6, 2.1, 0);
+      addFloatingLabel("২. মাইটোসিস (2n → 2n, ২টি)", 0, 3.25, 0);
+      addFloatingLabel("৩. মিয়োসিস (2n → n, ৪টি)", 4.7, 3.25, 0);
+    }
+
+    // --- MODULE 2: AMITOSIS (DIRECT DUMBBELL DIVISION) ---
+    function buildAmitosisScene() {
+      const leftCell = createCellMembrane(2.2, 0x10b981, 0.28);
+      const rightCell = createCellMembrane(2.2, 0x10b981, 0.28);
+
+      // Cytoplasm bridge (dumbbell neck)
+      const bridgeGeo = new THREE.CylinderGeometry(1.1, 1.1, 2.2, 32, 1, true);
+      bridgeGeo.rotateZ(Math.PI / 2);
+      const bridgeMat = new THREE.MeshPhysicalMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
+
+      // Left & Right Nucleus halves
+      const nucMat = new THREE.MeshStandardMaterial({
+        color: 0x34d399,
+        emissive: 0x059669,
+        emissiveIntensity: 0.55,
+        roughness: 0.25
+      });
+      const leftNuc = new THREE.Mesh(new THREE.SphereGeometry(0.78, 32, 32), nucMat);
+      const rightNuc = new THREE.Mesh(new THREE.SphereGeometry(0.78, 32, 32), nucMat);
+
+      // Scattered chromatin granules inside nucleus
+      const granules = new THREE.Group();
+      for (let i = 0; i < 18; i++) {
+        const g = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        g.position.set((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 1.1);
+        granules.add(g);
+      }
+
+      activeGroup.add(leftCell, rightCell, bridge, leftNuc, rightNuc, granules);
+      sceneObjects = { leftCell, rightCell, bridge, leftNuc, rightNuc, granules };
+
+      const lblNuc = addFloatingLabel("নিউক্লিয়াস (সরাসরি বিভক্ত হচ্ছে)", 0, 1.35, 0);
+      const lblCyto = addFloatingLabel("সাইটোপ্লাজম (ডাম্বেল আকৃতি)", 0, -2.55, 0);
+      const lblD1 = addFloatingLabel("অপত্য কোষ-১", -2.6, 2.2, 0);
+      const lblD2 = addFloatingLabel("অপত্য কোষ-২", 2.6, 2.2, 0);
+      sceneObjects.labels = { lblNuc, lblCyto, lblD1, lblD2 };
+    }
+
+    // --- MODULE 3: MITOSIS (ANIMAL & PLANT CELL, ALL 7 STAGES) ---
+    function buildMitosisScene() {
+      const isPlant = state.cellType === 'plant';
+
+      // Outer Cell Boundary (2 halves that separate during Cytokinesis)
+      let leftHalf, rightHalf, cellPlate;
+
+      if (isPlant) {
+        // Rigid Hexagonal/Box-like Plant Cell Wall + Inner Plasma Membrane
+        const wallMat = new THREE.MeshPhysicalMaterial({
+          color: 0x22c55e,
+          transparent: true,
+          opacity: 0.25,
+          roughness: 0.3,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const wireMat = new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.55 });
+
+        const boxGeo = new THREE.BoxGeometry(5.6, 4.4, 4.4);
+        leftHalf = new THREE.Mesh(boxGeo, wallMat);
+        leftHalf.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), wireMat));
+        rightHalf = new THREE.Group(); // Plant cell wall doesn't pinch; instead forms Cell Plate
+
+        // Cell Plate (কোষপ্লেট) in middle during Telophase/Cytokinesis
+        const plateGeo = new THREE.BoxGeometry(0.16, 4.2, 4.2);
+        const plateMat = new THREE.MeshStandardMaterial({
+          color: 0x4ade80,
+          emissive: 0x16a34a,
+          emissiveIntensity: 0.6,
+          transparent: true,
+          opacity: 0.85
+        });
+        cellPlate = new THREE.Mesh(plateGeo, plateMat);
+        cellPlate.scale.set(1, 0.01, 0.01);
+        activeGroup.add(leftHalf, cellPlate);
+      } else {
+        // Animal Cell: Flexible Spherical Membrane that pinches & splits into 2
+        leftHalf = createCellMembrane(2.65, 0x38bdf8, 0.24);
+        rightHalf = createCellMembrane(2.65, 0x38bdf8, 0.24);
+        activeGroup.add(leftHalf, rightHalf);
+      }
+
+      // Nuclear Envelopes (Parent center, plus Left & Right reforming nuclei)
+      const nucEnvMat = new THREE.MeshPhysicalMaterial({
+        color: 0x818cf8,
+        transparent: true,
+        opacity: 0.35,
+        roughness: 0.2,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const parentNuc = new THREE.Mesh(new THREE.SphereGeometry(1.45, 32, 32), nucEnvMat);
+      const leftNuc = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 28), nucEnvMat.clone());
+      const rightNuc = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 28), nucEnvMat.clone());
+      activeGroup.add(parentNuc, leftNuc, rightNuc);
+
+      // Centrioles (Only in Animal Cells; Plant cells have polar caps)
+      const leftCentriole = createCentriolePair();
+      const rightCentriole = createCentriolePair();
+      if (isPlant) {
+        leftCentriole.visible = false;
+        rightCentriole.visible = false;
+      }
+      activeGroup.add(leftCentriole, rightCentriole);
+
+      // Spindle Fibers (স্পিন্ডল তন্তু)
+      const spindleGroup = new THREE.Group();
+      const fiberMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 });
+      const fiberLines = [];
+      for (let i = 0; i < 14; i++) {
+        const angle = (i / 14) * Math.PI * 2;
+        const spreadY = Math.cos(angle) * 1.4;
+        const spreadZ = Math.sin(angle) * 1.4;
+        const pts = [
+          new THREE.Vector3(-2.1, 0, 0),
+          new THREE.Vector3(0, spreadY, spreadZ),
+          new THREE.Vector3(2.1, 0, 0)
+        ];
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const line = new THREE.Line(geo, fiberMat);
+        spindleGroup.add(line);
+        fiberLines.push({ line, spreadY, spreadZ });
+      }
+      activeGroup.add(spindleGroup);
+
+      // 4 Pairs of Sister Chromatids (2n = 4 chromosomes -> splits into 4 left + 4 right chromatids)
+      const chromoColors = [0xf43f5e, 0x38bdf8, 0xf59e0b, 0xa855f7];
+      const equatY = [1.05, 0.35, -0.35, -1.05];
+      const chromoPairs = [];
+
+      for (let i = 0; i < 4; i++) {
+        const leftChromatid = createChromosome3D(chromoColors[i], true, 0.72);
+        const rightChromatid = createChromosome3D(chromoColors[i], true, 0.72);
+        activeGroup.add(leftChromatid, rightChromatid);
+        chromoPairs.push({
+          left: leftChromatid,
+          right: rightChromatid,
+          baseY: equatY[i],
+          baseZ: (i % 2 === 0 ? 0.25 : -0.25)
+        });
+      }
+
+      sceneObjects = {
+        isPlant,
+        leftHalf,
+        rightHalf,
+        cellPlate,
+        parentNuc,
+        leftNuc,
+        rightNuc,
+        leftCentriole,
+        rightCentriole,
+        spindleGroup,
+        fiberLines,
+        chromoPairs
+      };
+
+      const lblNuc = addFloatingLabel("নিউক্লিয়ার মেমব্রেন", 0, 1.75, 0);
+      const lblSpindle = addFloatingLabel("স্পিন্ডল তন্তু", -1.2, 1.5, 0.5);
+      const lblChromo = addFloatingLabel("ক্রোমোজোম (বিষুবীয় অঞ্চল)", 0, -1.65, 0);
+      const lblPole = addFloatingLabel(isPlant ? "মেরু অঞ্চল (উদ্ভিদকোষ)" : "সেন্ট্রিওল (মেরু)", -2.2, 0.55, 0);
+      const lblPlate = addFloatingLabel("কোষপ্লেট (Cell Plate)", 0, 2.35, 0);
+      sceneObjects.labels = { lblNuc, lblSpindle, lblChromo, lblPole, lblPlate };
+    }
+
+    // --- MODULE 4: MEIOSIS (REDUCTIONAL DIVISION: 2n -> 4 HAPLOID n CELLS) ---
+    function buildMeiosisScene() {
+      // Main parent cell (Meiosis I)
+      const parentLeft = createCellMembrane(2.6, 0xf59e0b, 0.24);
+      const parentRight = createCellMembrane(2.6, 0xf59e0b, 0.24);
+
+      // 4 Final Haploid Cells (Meiosis II)
+      const finalCells = [];
+      const finalColors = [0xf59e0b, 0xfb923c, 0xa855f7, 0xc084fc];
+      for (let i = 0; i < 4; i++) {
+        const c = createCellMembrane(1.25, finalColors[i], 0.3);
+        const nuc = new THREE.Mesh(
+          new THREE.SphereGeometry(0.68, 24, 24),
+          new THREE.MeshPhysicalMaterial({ color: 0xfde68a, transparent: true, opacity: 0.35, depthWrite: false })
+        );
+        c.add(nuc);
+        activeGroup.add(c);
+        finalCells.push(c);
+      }
+
+      // 2 Homologous Chromosome Pairs (2n = 4 total; reduces to n = 2 per cell)
+      // Pair 1: Gold (Maternal) + Red-Orange (Paternal)
+      // Pair 2: Purple (Maternal) + Cyan (Paternal)
+      const hom1A = createChromosome3D(0xf59e0b, false, 0.72);
+      const hom1B = createChromosome3D(0xf43f5e, false, 0.72);
+      const hom2A = createChromosome3D(0xa855f7, false, 0.72);
+      const hom2B = createChromosome3D(0x38bdf8, false, 0.72);
+
+      // Single chromatids for Meiosis II final 4 cells
+      const haploidChromos = [
+        [createChromosome3D(0xf59e0b, true, 0.55), createChromosome3D(0xa855f7, true, 0.55)],
+        [createChromosome3D(0xf59e0b, true, 0.55), createChromosome3D(0x38bdf8, true, 0.55)],
+        [createChromosome3D(0xf43f5e, true, 0.55), createChromosome3D(0xa855f7, true, 0.55)],
+        [createChromosome3D(0xf43f5e, true, 0.55), createChromosome3D(0x38bdf8, true, 0.55)]
+      ];
+
+      haploidChromos.forEach((pair, idx) => {
+        pair[0].position.set(-0.22, 0, 0);
+        pair[1].position.set(0.22, 0, 0);
+        finalCells[idx].add(pair[0], pair[1]);
+      });
+
+      activeGroup.add(parentLeft, parentRight, hom1A, hom1B, hom2A, hom2B);
+      sceneObjects = { parentLeft, parentRight, finalCells, hom1A, hom1B, hom2A, hom2B };
+
+      const lblMain = addFloatingLabel("জনন মাতৃকোষ (ডিপ্লয়েড 2n)", 0, 2.9, 0);
+      const lblCross = addFloatingLabel("সমসংস্থ ক্রোমোজোম ও ক্রসিং ওভার", 0, -2.2, 0);
+      const lblHap = addFloatingLabel("৪টি হ্যাপ্লয়েড অপত্য কোষ (n)", 0, 3.1, 0);
+      sceneObjects.labels = { lblMain, lblCross, lblHap };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. REAL-TIME ANIMATION & TIMELINE SCRUBBER INTERPOLATION
+    // -------------------------------------------------------------------------
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.max(0, Math.min(1, t));
+    }
+
+    function updateSimulationFrame() {
+      const p = state.progress;
+
+      if (state.activeTab === 'amitosis' && sceneObjects.leftCell) {
+        // 0 -> 1: Cell elongates, constricts into dumbbell, splits into 2
+        const sep = lerp(0.0, 2.35, p);
+        const nucSep = lerp(0.25, 2.35, Math.min(1, p * 1.15));
+        const stretchX = p < 0.7 ? lerp(1.0, 1.32, p / 0.7) : lerp(1.32, 1.0, (p - 0.7) / 0.3);
+        const pinchY = p < 0.7 ? lerp(1.0, 0.88, p / 0.7) : lerp(0.88, 1.0, (p - 0.7) / 0.3);
+
+        sceneObjects.leftCell.position.x = -sep;
+        sceneObjects.rightCell.position.x = sep;
+        sceneObjects.leftCell.scale.set(stretchX, pinchY, pinchY);
+        sceneObjects.rightCell.scale.set(stretchX, pinchY, pinchY);
+
+        sceneObjects.leftNuc.position.x = -nucSep;
+        sceneObjects.rightNuc.position.x = nucSep;
+        sceneObjects.leftNuc.scale.set(lerp(1.15, 0.9, p), lerp(0.85, 0.9, p), 0.9);
+        sceneObjects.rightNuc.scale.set(lerp(1.15, 0.9, p), lerp(0.85, 0.9, p), 0.9);
+
+        // Dumbbell neck shrinks and disappears at p >= 0.78
+        if (p < 0.78) {
+          sceneObjects.bridge.visible = true;
+          const neckRadius = lerp(1.6, 0.15, p / 0.78);
+          sceneObjects.bridge.scale.set(1, neckRadius, neckRadius);
+        } else {
+          sceneObjects.bridge.visible = false;
+        }
+
+        sceneObjects.granules.visible = p < 0.5;
+        sceneObjects.granules.scale.x = lerp(1, 2.2, p);
+
+        if (sceneObjects.labels) {
+          sceneObjects.labels.lblNuc.visible = p < 0.75;
+          sceneObjects.labels.lblCyto.visible = p >= 0.35 && p < 0.8;
+          sceneObjects.labels.lblD1.visible = p >= 0.78;
+          sceneObjects.labels.lblD2.visible = p >= 0.78;
+        }
+      }
+
+      else if (state.activeTab === 'mitosis' && sceneObjects.chromoPairs) {
+        const {
+          isPlant, leftHalf, rightHalf, cellPlate,
+          parentNuc, leftNuc, rightNuc,
+          leftCentriole, rightCentriole, spindleGroup, fiberLines, chromoPairs, labels
+        } = sceneObjects;
+
+        // Stage mapping:
+        // 0.00 - 0.14: Interphase (Parent nucleus intact)
+        // 0.14 - 0.30: Prophase (Nuclear envelope fades, centrioles move to poles)
+        // 0.30 - 0.45: Prometaphase (Spindle forms, chromosomes align)
+        // 0.45 - 0.60: Metaphase (Equatorial alignment)
+        // 0.60 - 0.76: Anaphase (Sister chromatids pulled to poles)
+        // 0.76 - 0.89: Telophase (New nuclear envelopes reform)
+        // 0.89 - 1.00: Cytokinesis (2 daughter cells separate)
+
+        // 1. Parent Nuclear Envelope opacity
+        if (p < 0.15) {
+          parentNuc.visible = true;
+          parentNuc.material.opacity = 0.42;
+        } else if (p < 0.32) {
+          parentNuc.visible = true;
+          parentNuc.material.opacity = lerp(0.42, 0.0, (p - 0.15) / 0.17);
+        } else {
+          parentNuc.visible = false;
+        }
+
+        // 2. Centrioles moving to opposite poles
+        const poleX = p < 0.32 ? lerp(0.5, 2.15, p / 0.32) : (p > 0.88 ? lerp(2.15, 2.85, (p - 0.88) / 0.12) : 2.15);
+        const poleY = p < 0.32 ? lerp(1.55, 0.0, p / 0.32) : 0;
+        leftCentriole.position.set(-poleX, poleY, 0);
+        rightCentriole.position.set(poleX, -poleY, 0);
+
+        // 3. Spindle Fibers visibility (active from Prometaphase to early Telophase)
+        if (p >= 0.28 && p <= 0.82) {
+          spindleGroup.visible = true;
+          const spAlpha = p < 0.4 ? lerp(0, 0.55, (p - 0.28) / 0.12) : (p > 0.72 ? lerp(0.55, 0, (p - 0.72) / 0.1) : 0.55);
+          fiberLines.forEach(f => { f.line.material.opacity = spAlpha; });
+        } else {
+          spindleGroup.visible = false;
+        }
+
+        // 4. Chromosomes / Chromatids positioning
+        chromoPairs.forEach((pair, idx) => {
+          if (p < 0.45) {
+            // Condensing & moving toward equator
+            const alignT = Math.max(0, (p - 0.15) / 0.30);
+            const startX = (idx - 1.5) * 0.45;
+            const startY = ((idx % 2 === 0 ? 1 : -1) * 0.55);
+            const curY = lerp(startY, pair.baseY, alignT);
+            const curX = lerp(startX, 0, alignT);
+
+            pair.left.position.set(curX - 0.07, curY, pair.baseZ);
+            pair.right.position.set(curX + 0.07, curY, pair.baseZ);
+            pair.left.rotation.z = lerp(0.5 + idx, 0.22, alignT);
+            pair.right.rotation.z = lerp(-0.5 - idx, -0.22, alignT);
+          } else if (p < 0.60) {
+            // Metaphase: strictly aligned at Equatorial plate (X = 0)
+            pair.left.position.set(-0.07, pair.baseY, pair.baseZ);
+            pair.right.position.set(0.07, pair.baseY, pair.baseZ);
+            pair.left.rotation.z = 0.18;
+            pair.right.rotation.z = -0.18;
+          } else if (p < 0.78) {
+            // Anaphase: Sister chromatids separate toward left & right poles!
+            const anaT = (p - 0.60) / 0.18;
+            const distX = lerp(0.07, 1.65, anaT);
+            const pullY = lerp(pair.baseY, pair.baseY * 0.52, anaT);
+            pair.left.position.set(-distX, pullY, pair.baseZ);
+            pair.right.position.set(distX, pullY, pair.baseZ);
+            // V-shape bending as centromere is pulled toward pole
+            pair.left.rotation.z = lerp(0.18, -0.45, anaT);
+            pair.right.rotation.z = lerp(-0.18, 0.45, anaT);
+          } else {
+            // Telophase & Cytokinesis: Clustered inside new nuclei
+            const cytoT = p > 0.88 ? (p - 0.88) / 0.12 : 0;
+            const finalX = lerp(1.65, 2.25, cytoT);
+            pair.left.position.set(-finalX + (idx % 2) * 0.18 - 0.09, pair.baseY * 0.48, pair.baseZ * 0.7);
+            pair.right.position.set(finalX + (idx % 2) * 0.18 - 0.09, pair.baseY * 0.48, pair.baseZ * 0.7);
+            pair.left.rotation.z = 0.15;
+            pair.right.rotation.z = -0.15;
+          }
+        });
+
+        // 5. Reforming Daughter Nuclei (Telophase -> Cytokinesis)
+        if (p >= 0.75) {
+          const telT = Math.min(1, (p - 0.75) / 0.14);
+          const cytoT = p > 0.88 ? (p - 0.88) / 0.12 : 0;
+          const nucX = lerp(1.65, 2.25, cytoT);
+          leftNuc.visible = true;
+          rightNuc.visible = true;
+          leftNuc.position.set(-nucX, 0, 0);
+          rightNuc.position.set(nucX, 0, 0);
+          leftNuc.material.opacity = lerp(0, 0.38, telT);
+          rightNuc.material.opacity = lerp(0, 0.38, telT);
+        } else {
+          leftNuc.visible = false;
+          rightNuc.visible = false;
+        }
+
+        // 6. Cytokinesis: Animal cleavage furrow vs Plant cell plate
+        if (isPlant) {
+          if (p >= 0.76) {
+            const plateT = Math.min(1, (p - 0.76) / 0.22);
+            cellPlate.visible = true;
+            cellPlate.scale.set(1, lerp(0.05, 1.0, plateT), lerp(0.05, 1.0, plateT));
+          } else {
+            cellPlate.visible = false;
+          }
+        } else {
+          if (p >= 0.82) {
+            const splitT = (p - 0.82) / 0.18;
+            leftHalf.position.x = -lerp(0.0, 2.25, splitT);
+            rightHalf.position.x = lerp(0.0, 2.25, splitT);
+            const radScale = lerp(1.0, 0.78, splitT);
+            leftHalf.scale.setScalar(radScale);
+            rightHalf.scale.setScalar(radScale);
+          } else {
+            leftHalf.position.x = 0;
+            rightHalf.position.x = 0;
+            leftHalf.scale.setScalar(1);
+            rightHalf.scale.setScalar(1);
+          }
+        }
+
+        // 7. Update Dynamic 3D Labels
+        if (labels) {
+          labels.lblNuc.visible = p < 0.28;
+          labels.lblSpindle.visible = p >= 0.30 && p <= 0.76;
+          labels.lblChromo.visible = p >= 0.42 && p <= 0.62;
+          labels.lblPole.visible = p >= 0.25 && p <= 0.85;
+          labels.lblPlate.visible = isPlant && p >= 0.78;
+        }
+      }
+
+      else if (state.activeTab === 'meiosis' && sceneObjects.finalCells) {
+        const { parentLeft, parentRight, finalCells, hom1A, hom1B, hom2A, hom2B, labels } = sceneObjects;
+
+        // Phase 1 (0.0 -> 0.55): Meiosis I (2n -> 2 cells with n)
+        // Phase 2 (0.55 -> 1.00): Meiosis II (2 cells -> 4 haploid cells with n)
+        if (p < 0.60) {
+          parentLeft.visible = true;
+          parentRight.visible = true;
+          hom1A.visible = true;
+          hom1B.visible = true;
+          hom2A.visible = true;
+          hom2B.visible = true;
+          finalCells.forEach(c => { c.visible = false; });
+
+          // Homologous pairing & Crossing over (0.15 -> 0.35), then separation (0.35 -> 0.58)
+          if (p < 0.35) {
+            const pairT = Math.min(1, p / 0.25);
+            hom1A.position.set(lerp(-0.5, -0.16, pairT), 0.75, 0);
+            hom1B.position.set(lerp(0.5, 0.16, pairT), 0.75, 0);
+            hom2A.position.set(lerp(-0.5, -0.16, pairT), -0.75, 0);
+            hom2B.position.set(lerp(0.5, 0.16, pairT), -0.75, 0);
+            parentLeft.position.x = 0;
+            parentRight.position.x = 0;
+            parentLeft.scale.setScalar(1);
+            parentRight.scale.setScalar(1);
+          } else {
+            const sepT = (p - 0.35) / 0.25;
+            const cDist = lerp(0.16, 2.2, sepT);
+            hom1A.position.set(-cDist, 0.65, 0);
+            hom2A.position.set(-cDist, -0.65, 0);
+            hom1B.position.set(cDist, 0.65, 0);
+            hom2B.position.set(cDist, -0.65, 0);
+
+            const cellDist = lerp(0, 2.2, sepT);
+            parentLeft.position.x = -cellDist;
+            parentRight.position.x = cellDist;
+            const sc = lerp(1.0, 0.72, sepT);
+            parentLeft.scale.setScalar(sc);
+            parentRight.scale.setScalar(sc);
+          }
+        } else {
+          // Meiosis II: 2 intermediate cells divide into 4 Haploid (n) daughter cells
+          parentLeft.visible = false;
+          parentRight.visible = false;
+          hom1A.visible = false;
+          hom1B.visible = false;
+          hom2A.visible = false;
+          hom2B.visible = false;
+
+          const m2T = (p - 0.60) / 0.40;
+          const targetPositions = [
+            [-2.5, lerp(0.0, 1.45, m2T)],
+            [-2.5, lerp(0.0, -1.45, m2T)],
+            [2.5, lerp(0.0, 1.45, m2T)],
+            [2.5, lerp(0.0, -1.45, m2T)]
+          ];
+          finalCells.forEach((cell, idx) => {
+            cell.visible = true;
+            cell.position.set(targetPositions[idx][0], targetPositions[idx][1], 0);
+            cell.scale.setScalar(lerp(0.75, 1.0, m2T));
+          });
+        }
+
+        // Update Chromosome Count Badge dynamically for Meiosis!
+        const chromoBadge = document.getElementById('hud-chromo-badge');
+        if (p < 0.45) {
+          chromoBadge.textContent = "ক্রোমোজোম: 2n (ডিপ্লয়েড)";
+        } else if (p < 0.75) {
+          chromoBadge.textContent = "ক্রোমোজোম: n (অর্ধেক - ২টি কোষ)";
+        } else {
+          chromoBadge.textContent = "ক্রোমোজোম: n (হ্যাপ্লয়েড - ৪টি কোষ)";
+        }
+
+        if (labels) {
+          labels.lblMain.visible = p < 0.35;
+          labels.lblCross.visible = p >= 0.18 && p <= 0.42;
+          labels.lblHap.visible = p >= 0.72;
+        }
+      }
+
+      updateStageUIHighlight();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. UI SYNCHRONIZATION, STAGE CHIPS & 3D LABEL PROJECTION
+    // -------------------------------------------------------------------------
+    function updateStageUIHighlight() {
+      const mod = CURRICULUM[state.activeTab];
+      if (!mod) return;
+
+      const p = state.progress;
+      let currentStageIndex = 0;
+      for (let i = 0; i < mod.stages.length; i++) {
+        const [minR, maxR] = mod.stages[i].range;
+        if (p >= minR && p <= maxR + 0.001) {
+          currentStageIndex = i;
+          break;
+        }
+      }
+
+      const stage = mod.stages[currentStageIndex];
+      document.getElementById('timeline-left-label').textContent = `অগ্রগতি: ${Math.round(p * 100)}%`;
+      document.getElementById('timeline-center-label').textContent = stage.name;
+      document.getElementById('timeline-right-label').textContent = `গতি: ${state.speed}x`;
+
+      if (state.activeTab !== 'overview' && stage.desc) {
+        document.getElementById('hud-stage-title').textContent = stage.name;
+        document.getElementById('hud-stage-subtitle').textContent = stage.desc;
+      }
+
+      // Highlight active stage chip in side notes
+      const chips = document.querySelectorAll('.stage-chip-btn');
+      chips.forEach((btn, idx) => {
+        if (idx === currentStageIndex) {
+          btn.className = "stage-chip-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 shadow transition";
+        } else {
+          btn.className = "stage-chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+        }
+      });
+    }
+
+    function project3DLabels() {
+      const container = document.getElementById('canvas-wrapper');
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      dynamicLabels.forEach(item => {
+        if (!state.showLabels || !item.visible) {
+          item.element.style.opacity = '0';
+          return;
+        }
+        const projected = item.pos.clone().project(camera);
+        if (projected.z > 1) {
+          item.element.style.opacity = '0';
+          return;
+        }
+        const x = (projected.x * 0.5 + 0.5) * w;
+        const y = (-projected.y * 0.5 + 0.5) * h;
+
+        item.element.style.opacity = '1';
+        item.element.style.left = `${x}px`;
+        item.element.style.top = `${y}px`;
+      });
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      state.progress = 0.0;
+      document.getElementById('timeline-slider').value = 0;
+
+      // Update Tab Buttons Visuals
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow";
+        } else {
+          btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800";
+        }
+      });
+
+      const compareOverlay = document.getElementById('compare-quiz-overlay');
+      const cellSwitcher = document.getElementById('cell-type-switcher');
+      const footer = document.getElementById('playback-footer');
+
+      if (tabName === 'compare') {
+        compareOverlay.classList.remove('hidden');
+        cellSwitcher.classList.add('hidden');
+        footer.classList.add('opacity-40', 'pointer-events-none');
+        document.getElementById('notes-content').innerHTML = `
+          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+            <h4 class="font-bold text-indigo-300 text-sm mb-1">📋 শ্রেণিকক্ষ মূল্যায়ন ও পার্থক্য</h4>
+            <p class="text-slate-200">বাম পাশের স্ক্রিনে মাইটোসিস ও মিয়োসিসের মূল পার্থক্য ছক এবং ৫টি বহুনির্বাচনি (MCQ) প্রশ্ন রয়েছে। শিক্ষার্থীদের বোর্ডে ডেকে উত্তর যাচাই করুন।</p>
+          </div>
+        `;
+        document.getElementById('stage-chips').innerHTML = '';
+        return;
+      }
+
+      compareOverlay.classList.add('hidden');
+      footer.classList.remove('opacity-40', 'pointer-events-none');
+
+      // Show Animal vs Plant switcher only on Mitosis tab
+      if (tabName === 'mitosis') {
+        cellSwitcher.classList.remove('hidden');
+      } else {
+        cellSwitcher.classList.add('hidden');
+      }
+
+      const mod = CURRICULUM[tabName];
+      document.getElementById('hud-mode-badge').textContent = mod.badge;
+      document.getElementById('hud-chromo-badge').textContent = mod.chromo;
+      document.getElementById('hud-stage-title').textContent = mod.title;
+      document.getElementById('hud-stage-subtitle').textContent = mod.subtitle;
+      document.getElementById('notes-content').innerHTML = mod.notesHTML;
+
+      // Render Stage Jump Chips
+      const chipsContainer = document.getElementById('stage-chips');
+      chipsContainer.innerHTML = '';
+      mod.stages.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "stage-chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+        btn.textContent = st.name;
+        btn.addEventListener('click', () => {
+          state.progress = (st.range[0] + st.range[1]) * 0.5;
+          if (idx === 0) state.progress = 0.02;
+          if (idx === mod.stages.length - 1) state.progress = 0.96;
+          document.getElementById('timeline-slider').value = Math.round(state.progress * 1000);
+          updateSimulationFrame();
+        });
+        chipsContainer.appendChild(btn);
+      });
+
+      // Reset camera gently for best angle
+      camera.position.set(0, 1.2, tabName === 'overview' ? 14.5 : 11.2);
+      controls.target.set(0, 0, 0);
+
+      rebuildSceneObjects();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. INTERACTIVE QUIZ LOGIC
+    // -------------------------------------------------------------------------
+    function renderQuizQuestion() {
+      const qData = QUIZ_DATA[state.quizIndex];
+      state.quizAnswered = false;
+
+      document.getElementById('quiz-progress-text').textContent = `প্রশ্ন ${state.quizIndex + 1} / ${QUIZ_DATA.length}`;
+      document.getElementById('quiz-score-text').textContent = `স্কোর: ${state.quizScore}`;
+      document.getElementById('quiz-question').textContent = qData.q;
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = '';
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+      document.getElementById('quiz-restart-btn').classList.add('hidden');
+
+      const bengaliLetters = ['ক', 'খ', 'গ', 'ঘ'];
+      qData.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm sm:text-base transition flex items-center gap-3";
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-900 text-sky-400 font-bold flex items-center justify-center shrink-0">${bengaliLetters[idx]}</span><span>${optText}</span>`;
+
+        btn.addEventListener('click', () => {
+          if (state.quizAnswered) return;
+          state.quizAnswered = true;
+
+          const allBtns = optionsBox.querySelectorAll('button');
+          allBtns.forEach((b, bIdx) => {
+            if (bIdx === qData.answer) {
+              b.className = "w-full text-left p-3.5 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200 font-bold text-sm sm:text-base flex items-center gap-3";
+            } else if (bIdx === idx) {
+              b.className = "w-full text-left p-3.5 rounded-xl bg-rose-500/25 border-2 border-rose-400 text-rose-200 font-bold text-sm sm:text-base flex items-center gap-3";
+            }
+          });
+
+          if (idx === qData.answer) {
+            state.quizScore++;
+            document.getElementById('quiz-score-text').textContent = `স্কোর: ${state.quizScore}`;
+            feedback.className = "p-3.5 rounded-xl text-sm font-medium mb-4 bg-emerald-500/20 border border-emerald-500/40 text-emerald-200";
+          } else {
+            feedback.className = "p-3.5 rounded-xl text-sm font-medium mb-4 bg-rose-500/20 border border-rose-500/40 text-rose-200";
+          }
+          feedback.textContent = qData.explanation;
+          feedback.classList.remove('hidden');
+
+          if (state.quizIndex < QUIZ_DATA.length - 1) {
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+          } else {
+            document.getElementById('quiz-restart-btn').classList.remove('hidden');
+          }
+        });
+
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. EVENT LISTENERS (FULLSCREEN, CONTROLS, RESIZE)
+    // -------------------------------------------------------------------------
+    function setupEventListeners() {
+      // Tab Navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Fullscreen Toggle Button (Essential for Smartboard)
+      const fsBtn = document.getElementById('fullscreen-btn');
+      fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButtonUI);
+
+      function updateFullscreenButtonUI() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        document.getElementById('fs-enter-icon').classList.toggle('hidden', isFs);
+        document.getElementById('fs-exit-icon').classList.toggle('hidden', !isFs);
+        document.getElementById('fs-btn-text').textContent = isFs ? 'স্বাভাবিক স্ক্রিন' : 'পূর্ণস্ক্রিন';
+        setTimeout(onWindowResize, 100);
+      }
+
+      // Toggle 3D Floating Labels
+      document.getElementById('toggle-labels-btn').addEventListener('click', () => {
+        state.showLabels = !state.showLabels;
+        const dot = document.getElementById('label-dot');
+        dot.className = state.showLabels ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-500';
+      });
+
+      // Toggle Teacher Notes Panel
+      const notesPanel = document.getElementById('teacher-notes-panel');
+      document.getElementById('toggle-notes-btn').addEventListener('click', () => {
+        notesPanel.classList.toggle('hidden');
+        setTimeout(onWindowResize, 50);
+      });
+      document.getElementById('close-notes-btn').addEventListener('click', () => {
+        notesPanel.classList.add('hidden');
+        setTimeout(onWindowResize, 50);
+      });
+
+      // Animal vs Plant Cell Switcher (Mitosis)
+      const btnAnimal = document.getElementById('btn-animal-cell');
+      const btnPlant = document.getElementById('btn-plant-cell');
+      btnAnimal.addEventListener('click', () => {
+        state.cellType = 'animal';
+        btnAnimal.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition";
+        btnPlant.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        rebuildSceneObjects();
+      });
+      btnPlant.addEventListener('click', () => {
+        state.cellType = 'plant';
+        btnPlant.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition";
+        btnAnimal.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        rebuildSceneObjects();
+      });
+
+      // Play / Pause Button
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      playPauseBtn.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        document.getElementById('play-icon').classList.toggle('hidden', state.isPlaying);
+        document.getElementById('pause-icon').classList.toggle('hidden', !state.isPlaying);
+        document.getElementById('play-pause-text').textContent = state.isPlaying ? 'বিরতি' : 'চালু করুন';
+      });
+
+      // Timeline Scrubber Slider
+      const slider = document.getElementById('timeline-slider');
+      slider.addEventListener('input', (e) => {
+        state.progress = parseInt(e.target.value, 10) / 1000;
+        updateSimulationFrame();
+      });
+
+      // Previous & Next Stage Step Buttons
+      document.getElementById('prev-step-btn').addEventListener('click', () => {
+        state.progress = Math.max(0, state.progress - 0.15);
+        slider.value = Math.round(state.progress * 1000);
+        updateSimulationFrame();
+      });
+      document.getElementById('next-step-btn').addEventListener('click', () => {
+        state.progress = Math.min(1, state.progress + 0.15);
+        slider.value = Math.round(state.progress * 1000);
+        updateSimulationFrame();
+      });
+
+      // Speed Selector Buttons
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.className = "speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white";
+          });
+          btn.className = "speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950";
+          updateStageUIHighlight();
+        });
+      });
+
+      // Reset Camera
+      document.getElementById('reset-cam-btn').addEventListener('click', () => {
+        camera.position.set(0, 1.2, state.activeTab === 'overview' ? 14.5 : 11.2);
+        controls.target.set(0, 0, 0);
+      });
+
+      // Comparison Table vs Quiz Subtabs
+      const subTableBtn = document.getElementById('subtab-table-btn');
+      const subQuizBtn = document.getElementById('subtab-quiz-btn');
+      const tableView = document.getElementById('comparison-table-view');
+      const quizView = document.getElementById('quiz-view');
+
+      subTableBtn.addEventListener('click', () => {
+        subTableBtn.className = "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition";
+        subQuizBtn.className = "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        tableView.classList.remove('hidden');
+        quizView.classList.add('hidden');
+      });
+
+      subQuizBtn.addEventListener('click', () => {
+        subQuizBtn.className = "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition";
+        subTableBtn.className = "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        tableView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        renderQuizQuestion();
+      });
+
+      document.getElementById('quiz-next-btn').addEventListener('click', () => {
+        if (state.quizIndex < QUIZ_DATA.length - 1) {
+          state.quizIndex++;
+          renderQuizQuestion();
+        }
+      });
+
+      document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+        state.quizIndex = 0;
+        state.quizScore = 0;
+        renderQuizQuestion();
+      });
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('three-container');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. MAIN ANIMATION LOOP (STARTED ON WINDOW LOAD)
+    // -------------------------------------------------------------------------
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      // Gentle ambient breathing/rotation for 3D realism
+      if (particleSystem) {
+        particleSystem.rotation.y = elapsed * 0.03;
+      }
+
+      if (state.activeTab === 'overview' && sceneObjects.amiGroup) {
+        sceneObjects.amiGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.25;
+        sceneObjects.mitGroup.rotation.y = Math.sin(elapsed * 0.8 + 1) * 0.25;
+        sceneObjects.meiGroup.rotation.y = Math.sin(elapsed * 0.8 + 2) * 0.25;
+      }
+
+      // Advance simulation progress if playing
+      if (state.isPlaying && state.activeTab !== 'overview' && state.activeTab !== 'compare') {
+        const rate = (state.activeTab === 'mitosis' ? 0.045 : 0.055) * state.speed;
+        state.progress += delta * rate;
+        if (state.progress > 1.0) {
+          state.progress = 0.0;
+        }
+        document.getElementById('timeline-slider').value = Math.round(state.progress * 1000);
+        updateSimulationFrame();
+      }
+
+      controls.update();
+      project3DLabels();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThreeJS();
+      setupEventListeners();
+      switchTab('overview');
+      animate();
+    };
+  </script>
+</body>
+</html>

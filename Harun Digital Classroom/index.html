@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>হারুন ডিজিটাল ক্লাসরুম - লেকচার ড্যাশবোর্ড</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1A1C2C;
+            --card-bg: #24273D;
+            --accent-yellow: #FFD54F;
+            --accent-cyan: #4DD0E1;
+            --text-light: #F5F5F5;
+            --text-muted: #A0A5B9;
+            --border-color: #343854;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: #131522;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand img {
+            height: 55px;
+            width: 55px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #fff;
+            padding: 3px;
+        }
+
+        .brand h1 {
+            font-size: 1.6rem;
+            color: var(--accent-yellow);
+            line-height: 1.2;
+        }
+
+        .brand p {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-light);
+            font-size: 1rem;
+            width: 280px;
+        }
+
+        .search-box:focus {
+            outline: 2px solid var(--accent-cyan);
+        }
+
+        /* Class Tabs */
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .class-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            padding: 12px 28px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: var(--card-bg);
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-yellow);
+            color: #131522;
+            border-color: var(--accent-yellow);
+        }
+
+        /* Subject Grid */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+
+        .subject-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .subject-title {
+            font-size: 1.35rem;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Chapter Accordion */
+        .chapter-item {
+            margin-bottom: 10px;
+            background: #1E2033;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #2E324B;
+        }
+
+        .chapter-header {
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-light);
+            transition: background 0.2s;
+        }
+
+        .chapter-header:hover {
+            background: #2A2E47;
+        }
+
+        .topics-list {
+            display: none;
+            padding: 10px 15px;
+            background: #161826;
+            border-top: 1px solid #2E324B;
+        }
+
+        .topics-list.open {
+            display: block;
+        }
+
+        .topic-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            background: var(--card-bg);
+            color: var(--accent-yellow);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            transition: 0.2s;
+        }
+
+        .topic-link:last-child {
+            margin-bottom: 0;
+        }
+
+        .topic-link:hover {
+            background: var(--accent-yellow);
+            color: #131522;
+            font-weight: 600;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(77, 208, 225, 0.2);
+            color: var(--accent-cyan);
+        }
+
+        .topic-link:hover .badge {
+            background: #131522;
+            color: var(--accent-yellow);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <!-- আপনার লোগোটি ফোল্ডারে logo.png নামে রাখুন -->
+        <img src="logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/60/FFD54F/1A1C2C?text=HDC'">
+        <div>
+            <h1>হারুন ডিজিটাল ক্লাসরুম</h1>
+            <p>স্মার্ট লেকচার, স্লাইড ও সিমুলেশন ড্যাশবোর্ড</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="অধ্যায় বা টপিক খুঁজুন..." onkeyup="renderDashboard()">
+    </div>
+</header>
+
+<div class="container">
+    <div class="class-tabs">
+        <button class="tab-btn active" onclick="switchClass('class8', this)">অষ্টম শ্রেণি</button>
+        <button class="tab-btn" onclick="switchClass('class9', this)">নবম-দশম শ্রেণি</button>
+    </div>
+
+    <div id="dashboardContent" class="subjects-grid"></div>
+</div>
+
+<script>
+    // ==========================================
+    // এখানে আপনার বিষয়, অধ্যায় ও ফাইলের লিংক যুক্ত করবেন
+    // ==========================================
+    const classroomData = {
+        class8: [
+            {
+                subject: "বিজ্ঞান (Science) — ১৪টি অধ্যায়",
+                chapters: [
+                    {
+                        name: "১. প্রথম অধ্যায়: প্রাণিজগতের শ্রেণিবিন্যাস",
+                        topics: [
+                            { title: "লেকচার স্লাইড ও শ্রেণিবিন্যাস চার্ট", type: "Slide", link: "files/class-8/science/ch1.pdf" }
+                        ]
+                    },
+                    {
+                        name: "২. দ্বিতীয় অধ্যায়: জীবের বৃদ্ধি ও বংশগতি",
+                        topics: [
+                            { title: "মাইটোসিস কোষ বিভাজন অ্যানিমেশন", type: "HTML", link: "files/class-8/science/2nd Ch/3d.html" },
+                            { title: "মস্তিস্ক ফুল অ্যানিমেশন", type: "HTML", link: "files/class-8/science/2nd ch/code_artifact.html" }
+                        ]
+                    },
+                    {
+                        name: "৩. তৃতীয় অধ্যায়: ব্যাপন, অভিস্রবণ ও প্রস্বেদন",
+                        topics: [
+                            { title: "ব্যাপন ও অভিস্রবণ সিমুলেশন", type: "HTML", link: "files/class-8/science/ch3.html" }
+                        ]
+                    },
+                    {
+                        name: "৪. চতুর্থ অধ্যায়: উদ্ভিদের বংশ বৃদ্ধি",
+                        topics: [
+                            { title: "পরাগায়ন ও নিষেক প্রক্রিয়া স্লাইড", type: "Slide", link: "files/class-8/science/ch4.pdf" }
+                        ]
+                    },
+                    {
+                        name: "৫. পঞ্চম অধ্যায়: সমন্বয় ও নিঃসরণ",
+                        topics: [
+                            { title: "নিউরন ও স্নায়ুতন্ত্র লেকচার স্লাইড", type: "Slide", link: "files/class-8/science/ch5.pdf" }
+                        ]
+                    },
+                    {
+                        name: "৬. ষষ্ঠ অধ্যায়: পরমাণুর গঠন",
+                        topics: [
+                            { title: "ইলেকট্রন বিন্যাস ও আইসোটোপ সিমুলেশন", type: "HTML", link: "files/class-8/science/ch6.html" }
+                        ]
+                    },
+                    {
+                        name: "৭. সপ্তম অধ্যায়: পৃথিবী ও মহাকর্ষ",
+                        topics: [
+                            { title: "অভিকর্ষজ ত্বরণ (g) ও ভর-ওজন স্লাইড", type: "Slide", link: "files/class-8/science/ch7.pdf" }
+                        ]
+                    },
+                    {
+                        name: "৮. অষ্টম অধ্যায়: রাসায়নিক বিক্রিয়া",
+                        topics: [
+                            { title: "রাসায়নিক সমীকরণ ও বিক্রিয়ার শ্রেণিবিভাগ", type: "Slide", link: "files/class-8/science/ch8.pdf" }
+                        ]
+                    },
+                    {
+                        name: "৯. নবম অধ্যায়: বর্তনী ও চলবিদ্যুৎ",
+                        topics: [
+                            { title: "সিরিজ ও প্যারালাল সার্কিট সিমুলেশন", type: "HTML", link: "files/class-8/science/ch9.html" }
+                        ]
+                    },
+                    {
+                        name: "১০. দশম অধ্যায়: অম্ল, ক্ষারক ও লবণ",
+                        topics: [
+                            { title: "লিটমাস পেপার ও প্রশমন বিক্রিয়া স্লাইড", type: "Slide", link: "files/class-8/science/ch10.pdf" }
+                        ]
+                    },
+                    {
+                        name: "১১. একাদশ অধ্যায়: আলো",
+                        topics: [
+                            { title: "আলোর প্রতিসরণ ও পূর্ণ অভ্যন্তরীণ প্রতিফলন", type: "HTML", link: "files/class-8/science/ch11.html" }
+                        ]
+                    },
+                    {
+                        name: "১২. দ্বাদশ অধ্যায়: মহাকাশ ও উপগ্রহ",
+                        topics: [
+                            { title: "সৌরজগৎ ও কৃত্রিম উপগ্রহ লেকচার", type: "Slide", link: "files/class-8/science/ch12.pdf" }
+                        ]
+                    },
+                    {
+                        name: "১৩. ত্রয়োদশ অধ্যায়: খাদ্য ও পুষ্টি",
+                        topics: [
+                            { title: "সুষম খাদ্য ও ভিটামিনের অভাবজনিত রোগ", type: "Slide", link: "files/class-8/science/ch13.pdf" }
+                        ]
+                    },
+                    {
+                        name: "১৪. চতুর্দশ অধ্যায়: পরিবেশ এবং বাস্তুতন্ত্র",
+                        topics: [
+                            { title: "খাদ্যশৃঙ্খল ও খাদ্যজাল স্লাইড", type: "Slide", link: "files/class-8/science/ch14.pdf" }
+                        ]
+                    }
+                ]
+            },
+            {
+                subject: "গণিত (Mathematics)",
+                chapters: [
+                    {
+                        name: "অধ্যায় ১: প্যাটার্ন",
+                        topics: [
+                            { title: "ম্যাজিক বর্গ গঠন সিমুলেশন", type: "HTML", link: "files/class-8/math/magic-square.html" }
+                        ]
+                    },
+                    {
+                        name: "অধ্যায় ৩: পরিমাপ",
+                        topics: [
+                            { title: "আয়তক্ষেত্র ও বর্গক্ষেত্রের সূত্রাবলি", type: "PDF", link: "files/class-8/math/chapter-3.pdf" }
+                        ]
+                    },
+                    {
+                        name: "অধ্যায় ৫: বীজগণিতীয় ভগ্নাংশ (৫.১ ও ৫.২)",
+                        topics: [
+                            { title: "লঘিষ্ঠ আকারে প্রকাশ ও যোগ-বিয়োগ", type: "Slide", link: "#" }
+                        ]
+                    }
+                ]
+            },
+            {
+                subject: "তথ্য ও যোগাযোগ প্রযুক্তি (ICT)",
+                chapters: [
+                    {
+                        name: "অধ্যায় ১: তথ্য ও যোগাযোগ প্রযুক্তির গুরুত্ব",
+                        topics: [
+                            { title: "কর্মসংস্থান ও যোগাযোগ স্লাইড", type: "Slide", link: "#" }
+                        ]
+                    }
+                ]
+            }
+        ],
+
+        class9: [
+            {
+                subject: "পদার্থবিজ্ঞান (Physics) — ১৪টি অধ্যায়",
+                chapters: [
+                    {
+                        name: "১. প্রথম অধ্যায়: ভৌত রাশি ও পরিমাপ",
+                        topics: [
+                            { title: "ভার্নিয়ার স্কেল ও স্ক্রু গজ সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch1.html" }
+                        ]
+                    },
+                    {
+                        name: "২. দ্বিতীয় অধ্যায়: গতি",
+                        topics: [
+                            { title: "গতির সমীকরণ ও লেখচিত্র সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch2.html" }
+                        ]
+                    },
+                    {
+                        name: "৩. তৃতীয় অধ্যায়: বল",
+                        topics: [
+                            { title: "নিউটনের গতিসূত্র ও ভরবেগের সংরক্ষণ", type: "HTML", link: "files/class-9/physics/ch3.html" }
+                        ]
+                    },
+                    {
+                        name: "৪. চতুর্থ অধ্যায়: কাজ, ক্ষমতা ও শক্তি",
+                        topics: [
+                            { title: "বিভব শক্তি ও গতিশক্তি রূপান্তর সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch4.html" }
+                        ]
+                    },
+                    {
+                        name: "৫. পঞ্চম অধ্যায়: পদার্থের অবস্থা ও চাপ",
+                        topics: [
+                            { title: "প্যাসকেলের সূত্র ও প্লবতা স্লাইড", type: "Slide", link: "files/class-9/physics/ch5.pdf" }
+                        ]
+                    },
+                    {
+                        name: "৬. ষষ্ঠ অধ্যায়: বস্তুর উপর তাপের প্রভাব",
+                        topics: [
+                            { title: "তাপীয় প্রসারণ ও আপেক্ষিক তাপ লেকচার", type: "Slide", link: "files/class-9/physics/ch6.pdf" }
+                        ]
+                    },
+                    {
+                        name: "৭. সপ্তম অধ্যায়: তরঙ্গ ও শব্দ",
+                        topics: [
+                            { title: "তরঙ্গদৈর্ঘ্য, কম্পাঙ্ক ও প্রতিধ্বনি সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch7.html" }
+                        ]
+                    },
+                    {
+                        name: "৮. অষ্টম অধ্যায়: আলোর প্রতিফলন",
+                        topics: [
+                            { title: "গোলীয় দর্পণে প্রতিবিম্ব গঠন সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch8.html" }
+                        ]
+                    },
+                    {
+                        name: "৯. নবম অধ্যায়: আলোর প্রতিসরণ",
+                        topics: [
+                            { title: "লেন্স ও আলোর প্রতিসরণ সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch9.html" }
+                        ]
+                    },
+                    {
+                        name: "১০. দশম অধ্যায়: স্থির তড়িৎ",
+                        topics: [
+                            { title: "কুলম্বের সূত্র ও তড়িৎ ক্ষেত্র স্লাইড", type: "Slide", link: "files/class-9/physics/ch10.pdf" }
+                        ]
+                    },
+                    {
+                        name: "১১. একাদশ অধ্যায়: চল তড়িৎ",
+                        topics: [
+                            { title: "ওহমের সূত্র ও বর্তনীর তুল্যরোধ সিমুলেশন", type: "HTML", link: "files/class-9/physics/ch11.html" }
+                        ]
+                    },
+                    {
+                        name: "১২. দ্বাদশ অধ্যায়: বিদ্যুতের চৌম্বক ক্রিয়া",
+                        topics: [
+                            { title: "তড়িৎচুম্বকীয় আবেশ, মোটর ও জেনারেটর", type: "Slide", link: "files/class-9/physics/ch12.pdf" }
+                        ]
+                    },
+                    {
+                        name: "১৩. ত্রয়োদশ অধ্যায়: আধুনিক পদার্থবিজ্ঞান ও ইলেকট্রনিক্স",
+                        topics: [
+                            { title: "তেজস্ক্রিয়তা ও সেমিকন্ডাক্টর ডায়োড", type: "Slide", link: "files/class-9/physics/ch13.pdf" }
+                        ]
+                    },
+                    {
+                        name: "১৪. চতুর্দশ অধ্যায়: জীবন বাঁচাতে পদার্থবিজ্ঞান",
+                        topics: [
+                            { title: "এক্স-রে, আল্ট্রাসনোগ্রাফি ও এমআরআই স্লাইড", type: "Slide", link: "files/class-9/physics/ch14.pdf" }
+                        ]
+                    }
+                ]
+            },
+            {
+                subject: "সাধারণ গণিত (General Math)",
+                chapters: [
+                    {
+                        name: "অধ্যায় ২: সেট ও ফাংশন",
+                        topics: [
+                            { title: "ভেনচিত্র ইন্টারঅ্যাক্টিভ টুল", type: "HTML", link: "#" }
+                        ]
+                    },
+                    {
+                        name: "অধ্যায় ৩: বীজগাণিতিক রাশি",
+                        topics: [
+                            { title: "মান নির্ণয়ের সৃজনশীল প্রশ্ন ব্যাংক", type: "PDF", link: "#" }
+                        ]
+                    },
+                    {
+                        name: "অধ্যায় ৯: ত্রিকোণমিতিক অনুপাত",
+                        topics: [
+                            { title: "ত্রিকোণমিতিক মান মনে রাখার কৌশল", type: "Slide", link: "#" }
+                        ]
+                    }
+                ]
+            },
+            {
+                subject: "রসায়ন (Chemistry)",
+                chapters: [
+                    {
+                        name: "অধ্যায় ৩: পদার্থের গঠন",
+                        topics: [
+                            { title: "পরমাণুর মডেল ও ইলেকট্রন বিন্যাস", type: "HTML", link: "#" }
+                        ]
+                    },
+                    {
+                        name: "অধ্যায় ৪: পর্যায় সারণি",
+                        topics: [
+                            { title: "ইন্টারেক্টিভ পর্যায় সারণি", type: "HTML", link: "#" }
+                        ]
+                    }
+                ]
+            },
+            {
+                subject: "জীববিজ্ঞান (Biology)",
+                chapters: [
+                    {
+                        name: "অধ্যায় ২: জীবকোষ ও টিস্যু",
+                        topics: [
+                            { title: "উদ্ভিদ ও প্রাণিকোষের তুলনা", type: "Slide", link: "#" }
+                        ]
+                    }
+                ]
+            }
+        ]
+    };
+
+    let currentClass = 'class8';
+
+    function switchClass(className, btn) {
+        currentClass = className;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderDashboard();
+    }
+
+    function toggleChapter(el) {
+        const topics = el.nextElementSibling;
+        topics.classList.toggle('open');
+    }
+
+    function renderDashboard() {
+        const container = document.getElementById('dashboardContent');
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        container.innerHTML = '';
+
+        const subjects = classroomData[currentClass];
+
+        subjects.forEach(sub => {
+            let chaptersHTML = '';
+            let hasMatch = false;
+
+            sub.chapters.forEach(chap => {
+                const matchingTopics = chap.topics.filter(t => 
+                    t.title.toLowerCase().includes(query) || 
+                    chap.name.toLowerCase().includes(query) ||
+                    sub.subject.toLowerCase().includes(query)
+                );
+
+                if (matchingTopics.length > 0 || query === '') {
+                    hasMatch = true;
+                    const topicsToRender = query === '' ? chap.topics : matchingTopics;
+                    const openClass = query !== '' ? 'open' : '';
+
+                    let topicsHTML = topicsToRender.map(t => `
+                        <a href="${t.link}" target="_blank" class="topic-link">
+                            <span>📄 ${t.title}</span>
+                            <span class="badge">${t.type}</span>
+                        </a>
+                    `).join('');
+
+                    chaptersHTML += `
+                        <div class="chapter-item">
+                            <div class="chapter-header" onclick="toggleChapter(this)">
+                                <span>${chap.name}</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="topics-list ${openClass}">
+                                ${topicsHTML}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (hasMatch) {
+                container.innerHTML += `
+                    <div class="subject-card">
+                        <div class="subject-title">
+                            <span>${sub.subject}</span>
+                        </div>
+                        ${chaptersHTML}
+                    </div>
+                `;
+            }
+        });
+    }
+
+    // প্রথমবার লোড হলে ড্যাশবোর্ড দেখাবে
+    renderDashboard();
+</script>
+
+</body>
+</html>
