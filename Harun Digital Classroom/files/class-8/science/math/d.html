@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>৮ম শ্রেণির গণিত: প্যাটার্ন — ৩D স্মার্টবোর্ড সিমুলেশন ল্যাব</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg-void: #050811;
+      --bg-stage: #090d16;
+      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-card: rgba(30, 41, 59, 0.72);
+      --bg-card-solid: #162033;
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --border-glow: rgba(0, 240, 255, 0.45);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.14);
+      --gold: #ffd166;
+      --gold-dim: rgba(255, 209, 102, 0.16);
+      --emerald: #06d6a0;
+      --emerald-dim: rgba(6, 214, 160, 0.16);
+      --coral: #ff4d6d;
+      --coral-dim: rgba(255, 77, 109, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-bn: 'Noto Sans Bengali', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Noto Sans Bengali', monospace;
+      --scale-factor: 1;
+    }
+
+    html.large-board {
+      --scale-factor: 1.14;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-bn);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 16:9 Locked Classroom Viewport */
+    .viewport-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #0e1629 0%, #050811 100%);
+      padding: 6px;
+    }
+
+    .stage-16-9 {
+      width: min(100%, calc((100vh - 12px) * 16 / 9));
+      height: min(100%, calc((100vw - 12px) * 9 / 16));
+      aspect-ratio: 16 / 9;
+      background: var(--bg-stage);
+      border: 1.5px solid rgba(0, 240, 255, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 240, 255, 0.12);
+      display: grid;
+      grid-template-rows: 54px 44px 1fr 28px;
+      overflow: hidden;
+      position: relative;
+      font-size: calc(13.5px * var(--scale-factor));
+    }
+
+    :fullscreen .viewport-wrapper,
+    :-webkit-full-screen .viewport-wrapper {
+      padding: 0;
+    }
+    :fullscreen .stage-16-9,
+    :-webkit-full-screen .stage-16-9 {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+    }
+
+    /* Top Smartboard Header */
+    .sb-header {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.96) 0%, rgba(19, 31, 56, 0.96) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--cyan), #0077ff);
+      color: #050811;
+      font-weight: 900;
+      font-size: 0.78em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.12em;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title span {
+      color: var(--gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      background: var(--gold-dim);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: var(--font-bn);
+      font-weight: 700;
+      font-size: 0.84em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      transform: translateY(-1px);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+    .btn.active {
+      background: var(--cyan);
+      color: #050811;
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+    }
+    .btn-gold {
+      background: var(--gold-dim);
+      border-color: rgba(255, 209, 102, 0.5);
+      color: var(--gold);
+    }
+    .btn-gold:hover, .btn-gold.active {
+      background: var(--gold);
+      color: #050811;
+      border-color: var(--gold);
+    }
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(6, 214, 160, 0.5);
+      color: var(--emerald);
+    }
+    .btn-emerald:hover, .btn-emerald.active {
+      background: var(--emerald);
+      color: #050811;
+    }
+    .btn-coral {
+      background: var(--coral-dim);
+      border-color: rgba(255, 77, 109, 0.5);
+      color: var(--coral);
+    }
+    .btn-coral:hover, .btn-coral.active {
+      background: var(--coral);
+      color: #ffffff;
+    }
+    .btn-fullscreen {
+      background: linear-gradient(135deg, #00f0ff 0%, #0099ff 100%);
+      color: #050811;
+      border: none;
+      font-weight: 800;
+      padding: 6px 12px;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.45);
+    }
+    .btn-fullscreen:hover {
+      background: linear-gradient(135deg, #5ef6ff 0%, #29abff 100%);
+      color: #050811;
+    }
+
+    /* Module Nav Bar */
+    .module-bar {
+      background: rgba(10, 15, 28, 0.95);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 4px 12px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mod-tab {
+      height: 34px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      color: var(--text-muted);
+      font-family: var(--font-bn);
+      font-weight: 700;
+      font-size: 0.8em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 6px;
+      transition: all 0.16s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .mod-tab:hover {
+      color: var(--text-main);
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+    .mod-tab.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 119, 255, 0.22));
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.18);
+    }
+    .mod-num {
+      background: rgba(255, 255, 255, 0.12);
+      color: inherit;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82em;
+      flex-shrink: 0;
+    }
+    .mod-tab.active .mod-num {
+      background: var(--cyan);
+      color: #050811;
+    }
+
+    /* Main 62% / 38% Split Workspace */
+    .workspace-split {
+      display: grid;
+      grid-template-columns: 62% 38%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Left Visual / 3D Stage */
+    .left-stage {
+      position: relative;
+      border-right: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at 50% 45%, #111b33 0%, #070b14 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    #three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #three-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Overlays on Left Stage */
+    .stage-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .hud-chip {
+      pointer-events: auto;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-weight: 700;
+      font-size: 0.86em;
+      color: var(--cyan);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .cam-toolbar {
+      pointer-events: auto;
+      display: flex;
+      gap: 5px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .cam-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95em;
+    }
+    .cam-btn:hover, .cam-btn.active {
+      background: var(--cyan);
+      color: #050811;
+      border-color: var(--cyan);
+    }
+
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .hud-legend {
+      pointer-events: auto;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* 2D Overlay Stages inside Left Pane (for Sieve 10x10 / Squares 10x10 / Quiz Board) */
+    .overlay-board {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #0f172a 0%, #070b14 100%);
+      padding: 48px 14px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 6;
+      overflow-y: auto;
+    }
+    .overlay-board.visible {
+      display: flex;
+    }
+
+    /* Right Teaching Control Panel */
+    .right-panel {
+      background: var(--bg-panel);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 240, 255, 0.35) transparent;
+    }
+    .right-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .right-panel::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.35);
+      border-radius: 4px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .panel-card.glow-cyan {
+      border-color: rgba(0, 240, 255, 0.45);
+      background: linear-gradient(145deg, rgba(0, 240, 255, 0.08), rgba(15, 23, 42, 0.85));
+    }
+    .panel-card.glow-gold {
+      border-color: rgba(255, 209, 102, 0.45);
+      background: linear-gradient(145deg, rgba(255, 209, 102, 0.09), rgba(15, 23, 42, 0.85));
+    }
+
+    .card-title {
+      font-size: 0.92em;
+      font-weight: 800;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-title.gold {
+      color: var(--gold);
+    }
+
+    .formula-box {
+      background: rgba(5, 8, 17, 0.75);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-weight: 800;
+      font-size: 0.95em;
+      color: var(--gold);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kpi-box {
+      background: rgba(5, 8, 17, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .kpi-lbl {
+      font-size: 0.74em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-size: 1.28em;
+      font-weight: 900;
+      color: var(--cyan);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .kpi-val.gold {
+      color: var(--gold);
+    }
+    .kpi-sub {
+      font-size: 0.73em;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Sliders & Inputs */
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+    .num-input {
+      width: 68px;
+      background: #050811;
+      color: var(--gold);
+      border: 1px solid var(--border-glow);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-family: var(--font-bn);
+      font-weight: 800;
+      font-size: 0.92em;
+      text-align: center;
+    }
+
+    /* Tables */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78em;
+    }
+    .mini-table th {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan);
+      text-align: left;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .mini-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text-main);
+    }
+    .mini-table tr {
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+    .mini-table tr:hover {
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .mini-table tr.selected-row {
+      background: rgba(255, 209, 102, 0.18);
+      font-weight: 700;
+    }
+
+    /* 10x10 Grids (Sieve & Squares) */
+    .grid-10x10 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      flex: 1;
+    }
+    .cell-100 {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-family: var(--font-bn);
+      font-weight: 700;
+      font-size: 0.86em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+    .cell-100:hover {
+      border-color: var(--cyan);
+      transform: scale(1.05);
+      z-index: 2;
+    }
+    .cell-100.crossed {
+      background: rgba(15, 23, 42, 0.45);
+      color: rgba(148, 163, 184, 0.35);
+      text-decoration: line-through;
+      border-color: transparent;
+    }
+    .cell-100.prime-gold {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.3), rgba(245, 158, 11, 0.25));
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.25);
+    }
+    .cell-100.seed-cyan {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.32), rgba(0, 119, 255, 0.28));
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 900;
+    }
+    .cell-100.sq-single {
+      background: rgba(255, 209, 102, 0.24);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .cell-100.sq-multi {
+      background: rgba(0, 240, 255, 0.26);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 900;
+    }
+    .cell-100.focus-ring {
+      outline: 2.5px solid var(--coral);
+      z-index: 3;
+    }
+
+    /* Magic 2D Interactive Matrix */
+    .magic-matrix {
+      display: grid;
+      gap: 6px;
+      max-width: 240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .magic-tile {
+      aspect-ratio: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: var(--font-bn);
+      font-weight: 900;
+      font-size: 1.22em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .magic-tile.lit {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.3);
+    }
+    .magic-tile.center5 {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .magic-tile.swap-pick {
+      outline: 2.5px solid var(--coral);
+      background: var(--coral-dim);
+    }
+
+    /* Quiz Styling */
+    .quiz-q-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-glow);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1.05em;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    .quiz-opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .quiz-opt {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-family: var(--font-bn);
+      font-weight: 700;
+      font-size: 0.95em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .quiz-opt:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+    }
+    .quiz-opt.is-correct {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--coral-dim);
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    .qa-item {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .qa-ans {
+      background: rgba(0, 240, 255, 0.08);
+      border-left: 3px solid var(--emerald);
+      padding: 6px 8px;
+      border-radius: 4px;
+      color: #e2e8f0;
+      font-size: 0.86em;
+      line-height: 1.45;
+    }
+
+    /* Footer */
+    .sb-footer {
+      background: rgba(7, 11, 20, 0.98);
+      border-top: 1px solid var(--border-subtle);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74em;
+      color: var(--text-muted);
+    }
+
+    /* Laser Pointer Overlay */
+    .laser-dot {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ff1e56 45%, rgba(255, 30, 86, 0) 75%);
+      box-shadow: 0 0 18px #ff1e56, 0 0 32px #ff1e56;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+      display: none;
+    }
+    .stage-16-9.laser-active {
+      cursor: crosshair;
+    }
+    .stage-16-9.laser-active .laser-dot {
+      display: block;
+    }
+
+    .note-list {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 4px;
+      font-size: 0.82em;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .note-list strong {
+      color: var(--gold);
+    }
+
+    .digit-flip-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px 0;
+    }
+    .digit-card {
+      width: 38px;
+      height: 44px;
+      border-radius: 7px;
+      background: var(--gold-dim);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .digit-card.flipped {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div class="stage-16-9" id="smartboard-stage">
+      <!-- Laser Pointer -->
+      <div class="laser-dot" id="laser-dot"></div>
+
+      <!-- HEADER -->
+      <header class="sb-header">
+        <div class="brand-area">
+          <span class="brand-badge">HDC • ৩D স্মার্টবোর্ড ল্যাব</span>
+          <h1 class="brand-title">৮ম শ্রেণি গণিত • ১ম অধ্যায়: <span>প্যাটার্ন</span></h1>
+        </div>
+        <div class="header-actions">
+          <div class="score-pill" title="বৃত্তি কুইজ স্কোর">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            <span>কুইজ: <strong id="hdr-score">০ / ১৬</strong></span>
+          </div>
+          <button type="button" class="btn" id="btn-laser" onclick="toggleLaser()" title="স্মার্টবোর্ড লেজার পয়েন্টার">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+            <span>লেজার পয়েন্টার</span>
+          </button>
+          <button type="button" class="btn" id="btn-font" onclick="toggleLargeBoard()" title="বড় ফন্ট মোড">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            <span id="font-btn-lbl">বড় ফন্ট</span>
+          </button>
+          <button type="button" class="btn btn-fullscreen" id="btn-fullscreen" onclick="toggleFullScreen()">
+            <svg id="fs-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span id="fs-label">ফুল স্ক্রিন</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MODULE NAVIGATION -->
+      <nav class="module-bar" aria-label="অধ্যায় মডিউল নেভিগেশন">
+        <button type="button" class="mod-tab active" data-mod="geo" onclick="setModule('geo')">
+          <span class="mod-num">১</span><span>জ্যামিতিক প্যাটার্ন</span>
+        </button>
+        <button type="button" class="mod-tab" data-mod="sieve" onclick="setModule('sieve')">
+          <span class="mod-num">২</span><span>ইরাটোস্থেনিস ছাঁকনি</span>
+        </button>
+        <button type="button" class="mod-tab" data-mod="magic" onclick="setModule('magic')">
+          <span class="mod-num">৩</span><span>৩D ম্যাজিক বর্গ</span>
+        </button>
+        <button type="button" class="mod-tab" data-mod="sum" onclick="setModule('sum')">
+          <span class="mod-num">৪</span><span>সমষ্টির সূত্র ল্যাব</span>
+        </button>
+        <button type="button" class="mod-tab" data-mod="fib" onclick="setModule('fib')">
+          <span class="mod-num">৫</span><span>ফিবোনাক্কি স্পাইরাল</span>
+        </button>
+        <button type="button" class="mod-tab" data-mod="sq" onclick="setModule('sq')">
+          <span class="mod-num">৬</span><span>বর্গের সমষ্টি ও খেলা</span>
+        </button>
+        <button type="button" class="mod-tab" data-mod="quiz" onclick="setModule('quiz')">
+          <span class="mod-num">৭</span><span>বৃত্তি কুইজ (১৬+১১)</span>
+        </button>
+      </nav>
+
+      <!-- SPLIT WORKSPACE: 62% VISUAL STAGE | 38% TEACHING CONTROLS -->
+      <main class="workspace-split">
+        <!-- LEFT 62%: 3D + INTERACTIVE VISUAL STAGE -->
+        <section class="left-stage">
+          <div class="stage-hud-top">
+            <div class="hud-chip" id="stage-status-chip">চিত্র ক = ৩ • মোট কাঠি = ১০টি (৩ক + ১)</div>
+            <div class="cam-toolbar" id="cam-toolbar">
+              <button type="button" class="cam-btn" id="btn-autorotate" onclick="toggleAutoRotate()" title="স্বয়ংক্রিয় ঘূর্ণন">↻</button>
+              <button type="button" class="cam-btn" onclick="cameraZoom(-1.4)" title="জুম ইন">+</button>
+              <button type="button" class="cam-btn" onclick="cameraZoom(1.4)" title="জুম আউট">−</button>
+              <button type="button" class="cam-btn" onclick="cameraReset()" title="ক্যামেরা রিসেট">⟲</button>
+            </div>
+          </div>
+
+          <div class="canvas-container">
+            <canvas id="three-canvas"></canvas>
+
+            <!-- 2D Interactive Overlay Board (Used for Sieve 1-100, Squares 1-100, and Quiz Board) -->
+            <div class="overlay-board" id="overlay-board"></div>
+          </div>
+
+          <div class="stage-hud-bottom" id="stage-hud-bottom">
+            <div class="hud-legend" id="stage-legend">
+              <span><i class="dot" style="background:#e2a856"></i>পূর্বের কাঠি</span>
+              <span><i class="dot" style="background:#00f0ff"></i>নতুন যোগ হওয়া dটি কাঠি</span>
+              <span>মাউস/আঙুল দিয়ে ড্র্যাগ করে ৩৬০° ঘোরান</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT 38%: MODULE CONTROLS, FORMULAS & LECTURE NOTES -->
+        <aside class="right-panel" id="right-panel"></aside>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="sb-footer">
+        <div>তথ্যসূত্র: অষ্টম শ্রেণি গণিত ১ম অধ্যায় ‘প্যাটার্ন’ মাস্টার বৃত্তি হ্যান্ডনোট • Harun Digital Classroom (HDC)</div>
+        <div>কীবোর্ড শর্টকাট: ১–৭ (মডিউল পরিবর্তন) • F (ফুল স্ক্রিন)</div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== BANGLA NUMERAL UTILITIES ==================== */
+    const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBn(val) {
+      return String(val).replace(/[0-9]/g, d => BN_DIGITS[Number(d)]);
+    }
+    function fmtBn(num) {
+      return toBn(Number(num).toLocaleString('en-US'));
+    }
+
+    /* ==================== APPLICATION STATE ==================== */
+    const MODULES = ['geo', 'sieve', 'magic', 'sum', 'fib', 'sq', 'quiz'];
+    const state = {
+      mod: 'geo',
+      autoRotate: false,
+      laser: false,
+      largeBoard: false,
+      // Module 1: Geometric Matchsticks
+      geoShape: 'L',
+      geoK: 3,
+      // Module 2: Eratosthenes Sieve
+      sieveView: '3d', // '3d' or 'grid'
+      sieveSteps: [],
+      sieveDecade: null,
+      sieveSelected: 2,
+      // Module 3: Magic Square
+      magicOrder: 3,
+      magicLineIdx: 6,
+      magicPuzzle: false,
+      magicPuzzleCells: [8, 1, 6, 3, 5, 7, 4, 9, 2],
+      magicSwapFirst: null,
+      magicCalcN: 5,
+      // Module 4: Sum Formulas
+      sumType: 'consecutive',
+      sumStart: 1,
+      sumN: 10,
+      // Module 5: Fibonacci
+      fibCount: 8,
+      fibFocus: 7,
+      // Module 6: Sum of Squares & Divisibility
+      sqSelected: 50,
+      divMode: 11,
+      divNum: 45,
+      // Module 7: Scholarship Quiz
+      quizTab: 'mcq', // 'mcq', 'qa', 'tips'
+      quizIdx: 0,
+      quizAnswers: {},
+      qaOpen: { 0: true }
+    };
+
+    /* ==================== FULLSCREEN, LASER & FONT TOGGLES ==================== */
+    function toggleFullScreen() {
+      const doc = document;
+      const el = doc.documentElement;
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      }
+    }
+
+    function updateFullscreenButtonUI() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const lbl = document.getElementById('fs-label');
+      const icon = document.getElementById('fs-icon');
+      if (lbl) lbl.textContent = isFs ? 'সাধারণ স্ক্রিন' : 'ফুল স্ক্রিন';
+      if (icon) {
+        icon.innerHTML = isFs
+          ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+          : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+      }
+      setTimeout(resizeRenderer, 60);
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButtonUI);
+
+    function toggleLaser() {
+      state.laser = !state.laser;
+      const stage = document.getElementById('smartboard-stage');
+      const btn = document.getElementById('btn-laser');
+      stage.classList.toggle('laser-active', state.laser);
+      btn.classList.toggle('active', state.laser);
+    }
+
+    function toggleLargeBoard() {
+      state.largeBoard = !state.largeBoard;
+      document.documentElement.classList.toggle('large-board', state.largeBoard);
+      const btn = document.getElementById('btn-font');
+      const lbl = document.getElementById('font-btn-lbl');
+      btn.classList.toggle('active', state.largeBoard);
+      lbl.textContent = state.largeBoard ? 'স্বাভাবিক ফন্ট' : 'বড় ফন্ট';
+      setTimeout(resizeRenderer, 50);
+    }
+
+    document.addEventListener('pointermove', e => {
+      if (!state.laser) return;
+      const stage = document.getElementById('smartboard-stage');
+      const dot = document.getElementById('laser-dot');
+      const rect = stage.getBoundingClientRect();
+      dot.style.left = (e.clientX - rect.left) + 'px';
+      dot.style.top = (e.clientY - rect.top) + 'px';
+    });
+
+    /* ==================== THREE.JS 3D ENGINE ==================== */
+    let renderer, scene, camera, worldGroup;
+    const camState = {
+      theta: 0.45,
+      phi: 0.85,
+      radius: 13,
+      target: new THREE.Vector3(0, 0.4, 0),
+      dragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const CAM_PRESETS = {
+      geo: { theta: 0.35, phi: 0.82, radius: 13.5, ty: 0.2 },
+      sieve: { theta: 0.0, phi: 0.62, radius: 13.8, ty: 0.3 },
+      magic: { theta: 0.58, phi: 0.82, radius: 10.2, ty: 0.9 },
+      sum: { theta: 0.65, phi: 0.84, radius: 12.2, ty: 0.7 },
+      fib: { theta: 0.62, phi: 0.76, radius: 13.2, ty: 0.8 },
+      sq: { theta: 0.48, phi: 0.82, radius: 11.5, ty: 0.5 },
+      quiz: { theta: 0.45, phi: 0.85, radius: 12, ty: 0.5 }
+    };
+
+    function initThree() {
+      const canvas = document.getElementById('three-canvas');
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, 1.5, 0.1, 200);
+
+      const amb = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(amb);
+
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.95);
+      dir1.position.set(12, 20, 14);
+      scene.add(dir1);
+
+      const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.45);
+      rimLight.position.set(-12, 10, -12);
+      scene.add(rimLight);
+
+      worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+
+      // Pointer orbit controls
+      canvas.addEventListener('pointerdown', e => {
+        camState.dragging = true;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!camState.dragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        camState.theta -= dx * 0.008;
+        camState.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.05, camState.phi - dy * 0.008));
+      });
+      canvas.addEventListener('pointerup', () => { camState.dragging = false; });
+      canvas.addEventListener('pointercancel', () => { camState.dragging = false; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        camState.radius = Math.max(4.5, Math.min(28, camState.radius + e.deltaY * 0.008));
+      }, { passive: false });
+
+      resizeRenderer();
+      animateLoop();
+    }
+
+    function resizeRenderer() {
+      const container = document.querySelector('.canvas-container');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 10 && h > 10) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+    }
+    window.addEventListener('resize', resizeRenderer);
+
+    function cameraZoom(delta) {
+      camState.radius = Math.max(4.5, Math.min(28, camState.radius + delta));
+    }
+
+    function cameraReset(modKey) {
+      const p = CAM_PRESETS[modKey || state.mod] || CAM_PRESETS.geo;
+      camState.theta = p.theta;
+      camState.phi = p.phi;
+      camState.radius = p.radius;
+      camState.target.set(0, p.ty, 0);
+    }
+
+    function toggleAutoRotate() {
+      state.autoRotate = !state.autoRotate;
+      document.getElementById('btn-autorotate').classList.toggle('active', state.autoRotate);
+    }
+
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+      if (state.autoRotate && !camState.dragging) {
+        camState.theta += 0.006;
+      }
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+        camState.target.y + camState.radius * Math.cos(camState.phi),
+        camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(camState.target);
+      renderer.render(scene, camera);
+    }
+
+    function clearWorld() {
+      while (worldGroup.children.length > 0) {
+        worldGroup.remove(worldGroup.children[0]);
+      }
+    }
+
+    function createTileTexture(text, bgHex, fgHex, borderHex) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = borderHex || '#00f0ff';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 242, 242);
+      ctx.fillStyle = fgHex;
+      ctx.font = '900 116px "Noto Sans Bengali", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 134);
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    /* ==================== MODULE 1 DATA & 3D BUILDER ==================== */
+    const GEO_PATTERNS = {
+      L: { name: '‘L’ বা বর্গ শৃঙ্খল', d: 3, c: 1, formula: '৩ক + ১', terms: [4, 7, 10, 13], ten: 31 },
+      tile: { name: 'ষড়ভুজ/টাইলস চিত্র', d: 5, c: 1, formula: '৫ক + ১', terms: [6, 11, 16, 21], ten: 51 },
+      double: { name: 'জোড়া বর্গক্ষেত্র চিত্র', d: 5, c: 2, formula: '৫ক + ২', terms: [7, 12, 17, 22], ten: 52 },
+      tri: { name: 'ত্রিভুজ আকৃতির চিত্র', d: 2, c: 1, formula: '২ক + ১', terms: [3, 5, 7, 9], ten: 21 },
+      house: { name: 'ঘর/নৌকা আকৃতির চিত্র', d: 4, c: 2, formula: '৪ক + ২', terms: [6, 10, 14, 18], ten: 42 }
+    };
+
+    function getMatchSegments(shapeKey, kMax) {
+      const segs = [];
+      const u = 1.65;
+      if (shapeKey === 'L') {
+        segs.push({ x1: 0, z1: -u * 0.5, x2: 0, z2: u * 0.5, step: 1 });
+        for (let i = 1; i <= kMax; i++) {
+          const x0 = (i - 1) * u, x1 = i * u;
+          segs.push({ x1: x0, z1: -u * 0.5, x2: x1, z2: -u * 0.5, step: i });
+          segs.push({ x1: x1, z1: -u * 0.5, x2: x1, z2: u * 0.5, step: i });
+          segs.push({ x1: x0, z1: u * 0.5, x2: x1, z2: u * 0.5, step: i });
+        }
+      } else if (shapeKey === 'tile') {
+        const r = u * 0.85, dx = r * Math.sqrt(3), half = r * 0.5;
+        segs.push({ x1: -dx * 0.5, z1: -half, x2: -dx * 0.5, z2: half, step: 1 });
+        for (let i = 1; i <= kMax; i++) {
+          const cx = (i - 1) * dx;
+          segs.push({ x1: cx - dx * 0.5, z1: -half, x2: cx, z2: -r, step: i });
+          segs.push({ x1: cx, z1: -r, x2: cx + dx * 0.5, z2: -half, step: i });
+          segs.push({ x1: cx + dx * 0.5, z1: -half, x2: cx + dx * 0.5, z2: half, step: i });
+          segs.push({ x1: cx + dx * 0.5, z1: half, x2: cx, z2: r, step: i });
+          segs.push({ x1: cx, z1: r, x2: cx - dx * 0.5, z2: half, step: i });
+        }
+      } else if (shapeKey === 'double') {
+        segs.push({ x1: 0, z1: -u, x2: 0, z2: 0, step: 1 });
+        segs.push({ x1: 0, z1: 0, x2: 0, z2: u, step: 1 });
+        for (let i = 1; i <= kMax; i++) {
+          const x0 = (i - 1) * u, x1 = i * u;
+          segs.push({ x1: x0, z1: -u, x2: x1, z2: -u, step: i });
+          segs.push({ x1: x0, z1: 0, x2: x1, z2: 0, step: i });
+          segs.push({ x1: x0, z1: u, x2: x1, z2: u, step: i });
+          segs.push({ x1: x1, z1: -u, x2: x1, z2: 0, step: i });
+          segs.push({ x1: x1, z1: 0, x2: x1, z2: u, step: i });
+        }
+      } else if (shapeKey === 'tri') {
+        const h = u * Math.sqrt(3) * 0.5;
+        segs.push({ x1: 0, z1: h * 0.5, x2: u * 0.5, z2: -h * 0.5, step: 1 });
+        for (let i = 1; i <= kMax; i++) {
+          const xL = (i - 1) * (u * 0.5), xM = i * (u * 0.5), xR = (i + 1) * (u * 0.5);
+          if (i % 2 === 1) {
+            segs.push({ x1: xL, z1: h * 0.5, x2: xR, z2: h * 0.5, step: i });
+            segs.push({ x1: xM, z1: -h * 0.5, x2: xR, z2: h * 0.5, step: i });
+          } else {
+            segs.push({ x1: xL, z1: -h * 0.5, x2: xR, z2: -h * 0.5, step: i });
+            segs.push({ x1: xM, z1: h * 0.5, x2: xR, z2: -h * 0.5, step: i });
+          }
+        }
+      } else if (shapeKey === 'house') {
+        const halfW = u * 0.65, baseZ = u * 0.65, wallZ = -u * 0.15, roofZ = -u * 0.95;
+        segs.push({ x1: 0, z1: baseZ, x2: 0, z2: wallZ, step: 1 });
+        segs.push({ x1: 0, z1: wallZ, x2: -halfW * 0.65, z2: (baseZ + wallZ) * 0.5, step: 1 });
+        for (let i = 1; i <= kMax; i++) {
+          const x0 = (i - 1) * (2 * halfW), xm = x0 + halfW, x1 = x0 + 2 * halfW;
+          segs.push({ x1: x0, z1: baseZ, x2: x1, z2: baseZ, step: i });
+          segs.push({ x1: x1, z1: baseZ, x2: x1, z2: wallZ, step: i });
+          segs.push({ x1: x0, z1: wallZ, x2: xm, z2: roofZ, step: i });
+          segs.push({ x1: xm, z1: roofZ, x2: x1, z2: wallZ, step: i });
+        }
+      }
+      return segs;
+    }
+
+    function buildGeo3D() {
+      clearWorld();
+      const kVis = Math.min(state.geoK, 8);
+      const segs = getMatchSegments(state.geoShape, kVis);
+
+      let minX = Infinity, maxX = -Infinity;
+      segs.forEach(s => {
+        minX = Math.min(minX, s.x1, s.x2);
+        maxX = Math.max(maxX, s.x1, s.x2);
+      });
+      const cx = (minX + maxX) * 0.5;
+
+      const grid = new THREE.GridHelper(22, 22, 0x00f0ff, 0x1e293b);
+      grid.position.y = -0.15;
+      worldGroup.add(grid);
+
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0xe2a856, roughness: 0.55 });
+      const newMat = new THREE.MeshStandardMaterial({
+        color: 0x00f0ff,
+        emissive: 0x007799,
+        emissiveIntensity: 0.6,
+        roughness: 0.3
+      });
+      const redHead = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0x660018, roughness: 0.35 });
+      const goldHead = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0x664400, roughness: 0.3 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+
+      segs.forEach(s => {
+        const dx = s.x2 - s.x1;
+        const dz = s.z2 - s.z1;
+        const len = Math.sqrt(dx * dx + dz * dz);
+        const angle = Math.atan2(dx, dz);
+        const isLatest = s.step === kVis && kVis > 1;
+
+        const g = new THREE.Group();
+        const stick = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.14, Math.max(0.22, len - 0.16)),
+          isLatest ? newMat : woodMat
+        );
+        g.add(stick);
+
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12, 12, 12),
+          isLatest ? goldHead : redHead
+        );
+        head.position.z = (len - 0.16) * 0.48;
+        g.add(head);
+
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 8), jointMat);
+        cap.position.z = -(len - 0.16) * 0.48;
+        g.add(cap);
+
+        g.position.set((s.x1 + s.x2) * 0.5 - cx, isLatest ? 0.14 : 0, (s.z1 + s.z2) * 0.5);
+        g.rotation.y = angle;
+        worldGroup.add(g);
+      });
+    }
+
+    /* ==================== MODULE 2: ERATOSTHENES SIEVE ==================== */
+    const DECADE_INFO = [
+      { idx: 0, range: '১–১০', count: 4, primes: [2, 3, 5, 7], note: '২ একমাত্র জোড় মৌলিক' },
+      { idx: 1, range: '১১–২০', count: 4, primes: [11, 13, 17, 19], note: '' },
+      { idx: 2, range: '২১–৩০', count: 2, primes: [23, 29], note: '' },
+      { idx: 3, range: '৩১–৪০', count: 2, primes: [31, 37], note: '' },
+      { idx: 4, range: '৪১–৫০', count: 3, primes: [41, 43, 47], note: '' },
+      { idx: 5, range: '৫১–৬০', count: 2, primes: [53, 59], note: '' },
+      { idx: 6, range: '৬১–৭০', count: 2, primes: [61, 67], note: '' },
+      { idx: 7, range: '৭১–৮০', count: 3, primes: [71, 73, 79], note: '' },
+      { idx: 8, range: '৮১–৯০', count: 2, primes: [83, 89], note: '' },
+      { idx: 9, range: '৯১–১০০', count: 1, primes: [97], note: 'একমাত্র মৌলিক' }
+    ];
+
+    function isCrossed(n, steps) {
+      if (n === 1 && steps.includes(1)) return true;
+      for (const p of steps) {
+        if (p > 1 && n > p && n % p === 0) return true;
+      }
+      return false;
+    }
+
+    function getFactors(n) {
+      const f = [];
+      for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i);
+      return f;
+    }
+
+    function buildSieve3D() {
+      clearWorld();
+      const steps = state.sieveSteps;
+      const allDone = [1, 2, 3, 5, 7].every(s => steps.includes(s));
+      const spacing = 1.15;
+      const offset = 4.5 * spacing;
+
+      for (let n = 1; n <= 100; n++) {
+        const r = Math.floor((n - 1) / 10);
+        const c = (n - 1) % 10;
+        const crossed = isCrossed(n, steps);
+        const isSeed = [2, 3, 5, 7].includes(n) && steps.includes(n);
+        const inDecade = state.sieveDecade === r;
+
+        let bg = '#1e293b';
+        let fg = '#f8fafc';
+        let border = '#334155';
+        let h = 0.35;
+
+        if (crossed) {
+          bg = '#0b101d';
+          fg = '#475569';
+          border = '#1e293b';
+          h = 0.12;
+        } else if (isSeed) {
+          bg = '#00f0ff';
+          fg = '#050811';
+          border = '#ffffff';
+          h = 0.85;
+        } else if (allDone) {
+          bg = '#ffd166';
+          fg = '#050811';
+          border = '#ffffff';
+          h = 0.78;
+        }
+        if (inDecade && !crossed) {
+          border = '#ff4d6d';
+          h += 0.25;
+        }
+
+        const tex = createTileTexture(toBn(n), bg, fg, border);
+        const sideMat = new THREE.MeshStandardMaterial({
+          color: crossed ? 0x0f172a : (isSeed ? 0x00c8d6 : (allDone ? 0xd9a836 : 0x26354d)),
+          roughness: 0.45
+        });
+        const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.98, h, 0.98),
+          [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
+        );
+        mesh.position.set(c * spacing - offset, h * 0.5, r * spacing - offset);
+        worldGroup.add(mesh);
+      }
+    }
+
+    let sieveTimer = null;
+    function runFullSieveAnim() {
+      clearTimeout(sieveTimer);
+      state.sieveSteps = [];
+      renderCurrentModule();
+      const seq = [1, 2, 3, 5, 7];
+      let idx = 0;
+      function tick() {
+        if (idx >= seq.length) return;
+        if (!state.sieveSteps.includes(seq[idx])) state.sieveSteps.push(seq[idx]);
+        renderCurrentModule();
+        idx++;
+        if (idx < seq.length) sieveTimer = setTimeout(tick, 500);
+      }
+      tick();
+    }
+
+    /* ==================== MODULE 3: 3D MAGIC SQUARE ==================== */
+    const MAGIC_DATA = {
+      3: [[8, 1, 6], [3, 5, 7], [4, 9, 2]],
+      4: [[16, 2, 3, 13], [5, 11, 10, 8], [9, 7, 6, 12], [4, 14, 15, 1]]
+    };
+
+    function getMagicLines(order) {
+      const lines = [];
+      for (let r = 0; r < order; r++) {
+        lines.push({ label: `সারি ${toBn(r + 1)}`, coords: Array.from({ length: order }, (_, c) => [r, c]) });
+      }
+      for (let c = 0; c < order; c++) {
+        lines.push({ label: `কলাম ${toBn(c + 1)}`, coords: Array.from({ length: order }, (_, r) => [r, c]) });
+      }
+      lines.push({ label: 'প্রধান কর্ণ', coords: Array.from({ length: order }, (_, i) => [i, i]) });
+      lines.push({ label: 'বিপরীত কর্ণ', coords: Array.from({ length: order }, (_, i) => [i, order - 1 - i]) });
+      return lines;
+    }
+
+    function buildMagic3D() {
+      clearWorld();
+      const isPuz = state.magicPuzzle;
+      const order = isPuz ? 3 : state.magicOrder;
+      const grid = isPuz
+        ? [state.magicPuzzleCells.slice(0, 3), state.magicPuzzleCells.slice(3, 6), state.magicPuzzleCells.slice(6, 9)]
+        : MAGIC_DATA[order];
+
+      const lines = getMagicLines(order);
+      const activeLine = lines[state.magicLineIdx] || lines[0];
+      const litMap = {};
+      if (!isPuz) activeLine.coords.forEach(([r, c]) => { litMap[`${r}-${c}`] = true; });
+
+      const spacing = order === 3 ? 1.85 : 1.5;
+      const offset = (order - 1) * spacing * 0.5;
+
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(order * spacing + 0.7, 0.25, order * spacing + 0.7),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+      );
+      base.position.y = -0.125;
+      worldGroup.add(base);
+
+      const scaleH = order === 3 ? 0.3 : 0.17;
+      for (let r = 0; r < order; r++) {
+        for (let c = 0; c < order; c++) {
+          const val = grid[r][c];
+          const isLit = !!litMap[`${r}-${c}`];
+          const isCenter5 = order === 3 && r === 1 && c === 1;
+          const h = 0.5 + val * scaleH;
+
+          const bg = isLit ? '#ffd166' : (isCenter5 ? '#00f0ff' : '#1e293b');
+          const fg = (isLit || isCenter5) ? '#050811' : '#f8fafc';
+          const border = isLit ? '#ffffff' : (isCenter5 ? '#ffffff' : '#00f0ff');
+          const tex = createTileTexture(toBn(val), bg, fg, border);
+
+          const sideColor = isLit ? 0xd9a836 : (isCenter5 ? 0x00b8c4 : 0x26354d);
+          const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.4 });
+          const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+
+          const mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(spacing * 0.84, h, spacing * 0.84),
+            [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
+          );
+          mesh.position.set(c * spacing - offset, h * 0.5 + (isLit ? 0.22 : 0), r * spacing - offset);
+          worldGroup.add(mesh);
+        }
+      }
+    }
+
+    /* ==================== MODULE 4: SUM FORMULAS 3D VISUALIZER ==================== */
+    function buildSum3D() {
+      clearWorld();
+      const type = state.sumType;
+      const nVis = Math.min(state.sumType === 'consecutive' ? Math.max(1, state.sumN - state.sumStart + 1) : state.sumN, 10);
+      const unit = 0.72;
+
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.35 });
+      const cyanMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.35 });
+      const coralMat = new THREE.MeshStandardMaterial({ color: 0xff4d6d, transparent: true, opacity: 0.45, roughness: 0.5 });
+
+      const grid = new THREE.GridHelper(12, 12, 0x00f0ff, 0x1e293b);
+      grid.position.y = -0.05;
+      worldGroup.add(grid);
+
+      if (type === 'odd') {
+        // Concentric L-layers forming an n x n square
+        const off = (nVis - 1) * unit * 0.5;
+        for (let r = 0; r < nVis; r++) {
+          for (let c = 0; c < nVis; c++) {
+            const layer = Math.max(r, c);
+            const h = 0.35 + layer * 0.16;
+            const m = new THREE.Mesh(
+              new THREE.BoxGeometry(unit * 0.9, h, unit * 0.9),
+              layer % 2 === 0 ? goldMat : cyanMat
+            );
+            m.position.set(c * unit - off, h * 0.5, r * unit - off);
+            worldGroup.add(m);
+          }
+        }
+      } else if (type === 'even') {
+        // Rectangle n x (n + 1)
+        const cols = nVis + 1;
+        const offX = (cols - 1) * unit * 0.5;
+        const offZ = (nVis - 1) * unit * 0.5;
+        for (let r = 0; r < nVis; r++) {
+          for (let c = 0; c < cols; c++) {
+            const isLower = c <= r;
+            const h = 0.45 + r * 0.12;
+            const m = new THREE.Mesh(
+              new THREE.BoxGeometry(unit * 0.9, h, unit * 0.9),
+              isLower ? cyanMat : goldMat
+            );
+            m.position.set(c * unit - offX, h * 0.5, r * unit - offZ);
+            worldGroup.add(m);
+          }
+        }
+      } else {
+        // Gauss staircase + complementary shadow staircase
+        const cols = nVis + 1;
+        const offX = (cols - 1) * unit * 0.5;
+        const offZ = (nVis - 1) * unit * 0.5;
+        for (let r = 0; r < nVis; r++) {
+          for (let c = 0; c < cols; c++) {
+            const isMain = c <= r;
+            const h = isMain ? (0.4 + (r + 1) * 0.18) : 0.3;
+            const m = new THREE.Mesh(
+              new THREE.BoxGeometry(unit * 0.9, h, unit * 0.9),
+              isMain ? goldMat : coralMat
+            );
+            m.position.set(c * unit - offX, h * 0.5, r * unit - offZ);
+            worldGroup.add(m);
+          }
+        }
+      }
+    }
+
+    /* ==================== MODULE 5: FIBONACCI 3D SPIRAL ==================== */
+    const FIB_SEQ = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
+
+    function computeFibLayout(posCount) {
+      const squares = [];
+      let minX = 0, maxX = 1, minY = 0, maxY = 1;
+      squares.push({ x: 0, y: 0, s: 1, val: 1, dir: 0 });
+      for (let i = 1; i < posCount; i++) {
+        const s = FIB_SEQ[i + 1];
+        const dir = i % 4;
+        let x = 0, y = 0;
+        if (dir === 1) { x = maxX; y = minY; maxX += s; }
+        else if (dir === 2) { x = minX; y = minY - s; minY -= s; }
+        else if (dir === 3) { x = minX - s; y = minY; minX -= s; }
+        else { x = minX; y = maxY; maxY += s; }
+        squares.push({ x, y, s, val: s, dir });
+      }
+      return { squares, minX, maxX, minY, maxY };
+    }
+
+    function buildFib3D() {
+      clearWorld();
+      const posCount = Math.min(state.fibCount - 1, 9);
+      const data = computeFibLayout(posCount);
+      const span = Math.max(data.maxX - data.minX, data.maxY - data.minY);
+      const scale = 9.2 / Math.max(span, 2);
+      const cx = (data.minX + data.maxX) * 0.5;
+      const cy = (data.minY + data.maxY) * 0.5;
+
+      const grid = new THREE.GridHelper(14, 14, 0x00f0ff, 0x1e293b);
+      grid.position.y = -0.05;
+      worldGroup.add(grid);
+
+      const colors = [0xffd166, 0x00f0ff, 0xff4d6d, 0x06d6a0];
+      const curvePts = [];
+
+      data.squares.forEach((sq, idx) => {
+        const w = sq.s * scale * 0.94;
+        const h = 0.42 + idx * 0.36;
+        const px = (sq.x + sq.s * 0.5 - cx) * scale;
+        const pz = (sq.y + sq.s * 0.5 - cy) * scale;
+
+        const bg = idx === posCount - 1 ? '#ffd166' : '#1e293b';
+        const fg = idx === posCount - 1 ? '#050811' : '#f8fafc';
+        const tex = createTileTexture(toBn(sq.val), bg, fg, '#00f0ff');
+        const sideMat = new THREE.MeshStandardMaterial({ color: colors[idx % colors.length], roughness: 0.4 });
+        const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, w),
+          [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
+        );
+        mesh.position.set(px, h * 0.5, pz);
+        worldGroup.add(mesh);
+        curvePts.push(new THREE.Vector3(px, h + 0.18, pz));
+      });
+
+      if (curvePts.length >= 2) {
+        const curve = new THREE.CatmullRomCurve3(curvePts);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 52, 0.11, 8, false),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x00f0ff, emissiveIntensity: 0.5 })
+        );
+        worldGroup.add(tube);
+      }
+    }
+
+    /* ==================== MODULE 6: SUM OF TWO SQUARES ==================== */
+    function getTwoSquareWays(target) {
+      const ways = [];
+      const lim = Math.floor(Math.sqrt(target));
+      for (let a = 1; a <= lim; a++) {
+        for (let b = a; b <= lim; b++) {
+          if (a * a + b * b === target) ways.push([a, b]);
+        }
+      }
+      return ways;
+    }
+
+    /* ==================== MODULE 7: SCHOLARSHIP QUIZ & Q&A ==================== */
+    const QUIZ_BANK = [
+      { q: '১. প্রথম ১০০টি স্বাভাবিক বিজোড় সংখ্যার যোগফল কত?', opts: ['৫০০০', '৯৯০০', '১০০০০', '১০১০০'], ans: 2, exp: 'বিজোড় সংখ্যার সমষ্টি = n² = ১০০² = ১০,০০০।' },
+      { q: '২. ৫-ক্রমের ম্যাজিক বর্গের ম্যাজিক সংখ্যা কত?', opts: ['১৫', '৩৪', '৬৫', '১৭৫'], ans: 2, exp: 'সূত্র: [৫ × (২৫ + ১)] ÷ ২ = (৫ × ২৬) ÷ ২ = ৬৫।' },
+      { q: '৩. ১ থেকে ১০০ পর্যন্ত মৌলিক সংখ্যা কয়টি?', opts: ['১৫টি', '২০টি', '২৫টি', '৩০টি'], ans: 2, exp: '৪৪-২২-৩২-২৩-২১ কোড অনুযায়ী মোট ২৫টি।' },
+      { q: '৪. ৪, ৮, ১২, ১৬, … প্যাটার্নটির ক-তম পদ কোনটি?', opts: ['ক + ৪', '৪ক', '৪ক + ১', '২ক + ২'], ans: 1, exp: 'প্রতি পদে পার্থক্য ৪। ১ম পদ = ৪(১) = ৪, ২য় পদ = ৪(২) = ৮। তাই রাশি ৪ক।' },
+      { q: '৫. ১, ১, ২, ৩, ৫, ৮, ১৩, x ; এখানে x এর মান কত?', opts: ['১৯', '২০', '২১', '২৫'], ans: 2, exp: 'এটি ফিবোনাক্কি ধারা। ৮ + ১৩ = ২১।' },
+      { q: '৬. নিচের কোন সংখ্যাটিকে দুটি বর্গের সমষ্টি রূপে প্রকাশ করা যায় না?', opts: ['২', '৫', '১৩', '১৫'], ans: 3, exp: '২ (১²+১²), ৫ (১²+২²), ১৩ (২²+৩²); কিন্তু ১৫ কে দুটি স্বাভাবিক সংখ্যার বর্গের সমষ্টি রূপে প্রকাশ করা যায় না।' },
+      { q: '৭. ক² − ১ বীজগণিতীয় রাশির ৫ম পদ কত?', opts: ['৯', '১৬', '২৪', '২৫'], ans: 2, exp: '৫² − ১ = ২৫ − ১ = ২৪।' },
+      { q: '৮. ৩-ক্রমের ম্যাজিক বর্গের প্রতিটি সারি ও কলামের যোগফল কত?', opts: ['৯', '১৫', '১২', '৩৪'], ans: 1, exp: '৩-ক্রমের ম্যাজিক সংখ্যা = [৩ × (৯ + ১)] ÷ ২ = ১৫।' },
+      { q: '৯. ৯৯৯৯ কোন বীজগণিতীয় রাশির ১০০তম পদ?', opts: ['৯৯ক + ১', '৯৯ক − ১', 'ক² − ১', 'ক² + ১'], ans: 2, exp: '১০০² − ১ = ১০০০০ − ১ = ৯৯৯৯।' },
+      { q: '১০. ৪১ থেকে ৫০ পর্যন্ত মৌলিক সংখ্যা কয়টি?', opts: ['১টি', '২টি', '৩টি', '৪টি'], ans: 2, exp: '৪১, ৪৩, ৪৭ (মোট ৩টি)।' },
+      { q: '১১. ৬৫ সংখ্যাটিকে কত উপায়ে দুটি বর্গের সমষ্টি রূপে প্রকাশ করা যায়?', opts: ['১ উপায়ে', '২ উপায়ে', '৩ উপায়ে', 'প্রকাশ করা যায় না'], ans: 1, exp: '(১² + ৮²) এবং (৪² + ৭²) — মোট ২ উপায়ে।' },
+      { q: '১২. প্রথম ১০টি স্বাভাবিক সংখ্যার যোগফল কত?', opts: ['৪৫', '৫৫', '৫০', '১০০'], ans: 1, exp: '[(১ + ১০) × ১০] ÷ ২ = ৫৫।' },
+      { q: '১৩. জ্যামিতিক প্যাটার্নে কাঠি সংখ্যার রাশি (২ক + ১) হলে, ৪র্থ চিত্রে কতটি কাঠি লাগবে?', opts: ['৭টি', '৯টি', '১১টি', '১৩টি'], ans: 1, exp: '২(৪) + ১ = ৮ + ১ = ৯টি।' },
+      { q: '১৪. নিচের কোনটি বিজোড় সংখ্যার প্যাটার্ন নির্দেশকারী বীজগণিতীয় রাশি?', opts: ['২ক', '২ক − ১', 'ক + ২', '৩ক'], ans: 1, exp: 'ক = ১, ২, ৩... বসালে (২ক − ১) থেকে ১, ৩, ৫… বিজোড় সংখ্যা পাওয়া যায়।' },
+      { q: '১৫. দুটি ক্রমিক ফিবোনাক্কি সংখ্যার যোগফল ৫টি পদের পর কত হবে যদি ১ম দুটি ১, ১ হয়?', opts: ['৩', '৫', '৮', '১৩'], ans: 2, exp: 'ধারা: ১, ১, ২, ৩, ৫, ৮… (৫টি পদের পর ৬ষ্ঠ পদ ৮)।' },
+      { q: '১৬. ৩-ক্রমের ম্যাজিক বর্গের ক্ষুদ্রতম বর্গঘরের সংখ্যা কতটি?', opts: ['৩টি', '৬টি', '৯টি', '১২টি'], ans: 2, exp: '৩² = ৯টি ক্ষুদ্রতম বর্গঘর (১ থেকে ৯ পর্যন্ত সংখ্যা বসে)।' }
+    ];
+
+    const QA_BANK = [
+      { q: 'প্রশ্ন ১: মৌলিক সংখ্যা কাকে বলে? সবচেয়ে ছোট এবং একমাত্র জোড় মৌলিক সংখ্যা কোনটি?', a: '১ অপেক্ষা বড় যেসব সংখ্যার ১ এবং ওই সংখ্যাটি ছাড়া অন্য কোনো গুণনীয়ক নেই, সেগুলোকে মৌলিক সংখ্যা বলে। সবচেয়ে ছোট এবং একমাত্র জোড় মৌলিক সংখ্যা হলো ২।' },
+      { q: 'প্রশ্ন ২: ইরাটোস্থেনিস ছাঁকনি কী?', a: 'প্রাচীন গ্রিক গণিতবিদ ইরাটোস্থেনিস উদ্ভাবিত যে সহজ পদ্ধতিতে ১ থেকে যেকোনো নির্দিষ্ট সীমার স্বাভাবিক সংখ্যাগুলোর তালিকা থেকে মৌলিক সংখ্যাগুলো ছাঁকন বা পৃথক করা যায়, তাকে ইরাটোস্থেনিস ছাঁকনি বলে।' },
+      { q: 'প্রশ্ন ৩: ফিবোনাক্কি সংখ্যা কাকে বলে? ১ম ৮টি ফিবোনাক্কি সংখ্যা লেখো।', a: 'পরপর দুটি সংখ্যার যোগফল যদি পরবর্তী সংখ্যার সমান হয়, তবে সে সংখ্যাগুলোকে ফিবোনাক্কি সংখ্যা বলে। প্রথম ৮টি ফিবোনাক্কি সংখ্যা হলো: ০, ১, ১, ২, ৩, ৫, ৮, ১৩।' },
+      { q: 'প্রশ্ন ৪: (৪ক − ১) বীজগণিতীয় রাশির ১৫তম পদ কত?', a: '৫৯। হিসাব: ক = ১৫ বসালে, (৪ × ১৫) − ১ = ৬০ − ১ = ৫৯।' },
+      { q: 'প্রশ্ন ৫: ৩-ক্রমের এবং ৪-ক্রমের ম্যাজিক বর্গের ম্যাজিক সংখ্যা কত এবং কেন?', a: '৩-ক্রমের ম্যাজিক সংখ্যা ১৫ এবং ৪-ক্রমের ম্যাজিক সংখ্যা ৩৪। কারণ, ৩-ক্রমের ক্ষেত্রে সারি/কলাম/কর্ণের যোগফল সর্বদাই ১৫ এবং ৪-ক্রমের ক্ষেত্রে যোগফল সর্বদাই ৩৪ হয়।' },
+      { q: 'প্রশ্ন ৬: ৫০ কে দুই উপায়ে দুটি বর্গের সমষ্টি রূপে প্রকাশ করে দেখাও।', a: '১ম উপায়: ১² + ৭² = ১ + ৪৯ = ৫০। ২য় উপায়: ৫² + ৫² = ২৫ + ২৫ = ৫০।' },
+      { q: 'প্রশ্ন ৭: ১ থেকে ২০ পর্যন্ত বিজোড় সংখ্যাগুলোর যোগফল কত?', a: '১০০। হিসাব: ১ থেকে ২০-এর মধ্যে বিজোড় সংখ্যা আছে ১০টি (n = ১০)। সমষ্টি = n² = ১০² = ১০০।' },
+      { q: 'প্রশ্ন ৮: জ্যামিতিক প্যাটার্নে কাঠি সংখ্যা ৭, ১২, ১৭, ২২… হলে বীজগাণিতিক রাশি নির্ণয় করো।', a: '৫ক + ২। ব্যাখ্যা: প্রতি পদে পার্থক্য ৫। ১ম পদ = ৫(১) + ২ = ৭; ২য় পদ = ৫(২) + ২ = ১২। সুতরাং রাশি = ৫ক + ২।' },
+      { q: 'প্রশ্ন ৯: ১৩০ সংখ্যাটিকে দুটি ভিন্ন উপায়ে বর্গের সমষ্টি রূপে প্রকাশ করো।', a: '১ম উপায়: ৩² + ১১² = ৯ + ১২১ = ১৩০। ২য় উপায়: ৭² + ৯² = ৪৯ + ৮১ = ১৩০।' },
+      { q: 'প্রশ্ন ১০: ২ অঙ্কের যেকোনো সংখ্যার স্থান পরিবর্তনের নিয়মটি ব্যাখ্যা করো।', a: 'যেকোনো ২ অঙ্কের সংখ্যার অঙ্ক দুটি স্থান বিনিময় করলে প্রাপ্ত নতুন সংখ্যার সাথে মূল সংখ্যা যোগ করলে যোগফল ১১ দিয়ে নিঃশেষে বিভাজ্য হবে, এবং বড়টি থেকে ছোটটি বিয়োগ করলে বিয়োগফল ৯ দিয়ে নিঃশেষে বিভাজ্য হবে।' },
+      { q: 'প্রশ্ন ১১: ১ থেকে ৩০ পর্যন্ত ক্রমিক স্বাভাবিক সংখ্যার সমষ্টি কত?', a: '৪৬৫। হিসাব: সমষ্টি = [(১ + ৩০) × ৩০] ÷ ২ = (৩১ × ৩০) ÷ ২ = ৪৬৫।' }
+    ];
+
+    /* ==================== MASTER RENDERER FOR ALL 7 MODULES ==================== */
+    function setModule(modId) {
+      if (!MODULES.includes(modId)) return;
+      state.mod = modId;
+      document.querySelectorAll('.mod-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mod === modId);
+      });
+      cameraReset(modId);
+      renderCurrentModule();
+    }
+
+    function updateQuizHeaderScore() {
+      let score = 0;
+      QUIZ_BANK.forEach((item, i) => {
+        if (state.quizAnswers[i] === item.ans) score++;
+      });
+      document.getElementById('hdr-score').textContent = `${toBn(score)} / ১৬`;
+    }
+
+    function renderCurrentModule() {
+      updateQuizHeaderScore();
+      const overlay = document.getElementById('overlay-board');
+      const panel = document.getElementById('right-panel');
+      const chip = document.getElementById('stage-status-chip');
+      const legend = document.getElementById('stage-legend');
+      const camBar = document.getElementById('cam-toolbar');
+
+      // Reset overlay by default
+      overlay.classList.remove('visible');
+      overlay.innerHTML = '';
+      camBar.style.display = 'flex';
+
+      if (state.mod === 'geo') {
+        buildGeo3D();
+        const pat = GEO_PATTERNS[state.geoShape];
+        const total = pat.d * state.geoK + pat.c;
+        chip.textContent = `চিত্র ক = ${toBn(state.geoK)} • মোট কাঠি = ${fmtBn(total)}টি (${pat.formula})`;
+        legend.innerHTML = `
+          <span><i class="dot" style="background:#e2a856"></i>পূর্বের কাঠি</span>
+          <span><i class="dot" style="background:#00f0ff"></i>নতুন যোগ হওয়া ${toBn(pat.d)}টি কাঠি</span>
+          <span>ড্র্যাগ করে ৩৬০° ঘোরান</span>
+        `;
+
+        panel.innerHTML = `
+          <div class="panel-card glow-cyan">
+            <div class="card-title"><span>মডিউল ১: জ্যামিতিক প্যাটার্ন নির্বাচন</span><span>৩D মডেল</span></div>
+            <div class="pill-wrap">
+              ${Object.keys(GEO_PATTERNS).map(k => `
+                <button type="button" class="btn ${state.geoShape === k ? 'active' : ''}" onclick="state.geoShape='${k}';renderCurrentModule();">
+                  ${GEO_PATTERNS[k].name.split(' ')[0]} (${GEO_PATTERNS[k].formula})
+                </button>
+              `).join('')}
+            </div>
+            <div class="control-row" style="margin-top:4px;">
+              <span style="font-size:0.8em;color:var(--text-muted);font-weight:700;">চিত্র (ক):</span>
+              <input type="range" min="1" max="10" value="${Math.min(10, state.geoK)}" oninput="state.geoK=Number(this.value);renderCurrentModule();">
+              <input type="number" class="num-input" min="1" max="100" value="${state.geoK}" oninput="state.geoK=Math.max(1,Math.min(100,Number(this.value)||1));renderCurrentModule();">
+              <button type="button" class="btn btn-gold" onclick="state.geoK=10;renderCurrentModule();">১০ম পদ</button>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="kpi-lbl">মোট কাঠি সংখ্যা</div>
+              <div class="kpi-val gold">${fmtBn(total)}টি</div>
+              <div class="kpi-sub">${toBn(pat.d)} × ${toBn(state.geoK)} + ${toBn(pat.c)} = ${fmtBn(total)}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">বীজগণিতীয় রাশি</div>
+              <div class="kpi-val">${pat.formula}</div>
+              <div class="kpi-sub">পার্থক্য (d) = ${toBn(pat.d)}</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-title gold">রাশি গঠনের গোল্ডেন রুল (৪ ধাপ)</div>
+            <ol class="note-list">
+              <li>কাঠি সংখ্যা: <strong>${pat.terms.map(toBn).join(', ')}…</strong></li>
+              <li>পাশাপাশি পদের পার্থক্য (d) = <strong>${toBn(pat.d)}</strong></li>
+              <li>রাশির প্রথম অংশ = <strong>${toBn(pat.d)}ক</strong></li>
+              <li>১ম পদ ${toBn(pat.terms[0])} মেলাতে: ${toBn(pat.d)}(১) + <strong>${toBn(pat.c)}</strong> = ${toBn(pat.terms[0])}</li>
+            </ol>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-title">পাঠ্যবইয়ের ৫টি জ্যামিতিক প্যাটার্ন</div>
+            <table class="mini-table">
+              <thead><tr><th>কাঠামো</th><th>পদসমূহ</th><th>রাশি</th><th>১০ম পদ</th></tr></thead>
+              <tbody>
+                ${Object.keys(GEO_PATTERNS).map(k => {
+                  const it = GEO_PATTERNS[k];
+                  return `<tr class="${state.geoShape === k ? 'selected-row' : ''}" onclick="state.geoShape='${k}';renderCurrentModule();">
+                    <td>${it.name}</td>
+                    <td>${it.terms.map(toBn).join(',')}</td>
+                    <td style="color:var(--cyan);font-weight:800;">${it.formula}</td>
+                    <td style="color:var(--gold);font-weight:800;">${toBn(it.ten)}টি</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      else if (state.mod === 'sieve') {
+        const alive = Array.from({ length: 100 }, (_, i) => i + 1).filter(n => !isCrossed(n, state.sieveSteps)).length;
+        const allDone = [1, 2, 3, 5, 7].every(s => state.sieveSteps.includes(s));
+        chip.textContent = allDone ? 'ইরাটোস্থেনিস ছাঁকন সম্পন্ন: মোট ২৫টি মৌলিক সংখ্যা' : `টিকে থাকা সংখ্যা: ${toBn(alive)}টি • বাদ পড়েছে: ${toBn(100 - alive)}টি`;
+
+        if (state.sieveView === '3d') {
+          buildSieve3D();
+          legend.innerHTML = `
+            <span><i class="dot" style="background:#00f0ff"></i>ভিত্তি মৌলিক (২, ৩, ৫, ৭)</span>
+            <span><i class="dot" style="background:#ffd166"></i>অবশিষ্ট মৌলিক (২৫টি)</span>
+            <span><i class="dot" style="background:#1e293b"></i>কেটে দেওয়া যৌগিক</span>
+          `;
+        } else {
+          camBar.style.display = 'none';
+          overlay.classList.add('visible');
+          overlay.innerHTML = `
+            <div class="grid-10x10">
+              ${Array.from({ length: 100 }, (_, i) => i + 1).map(n => {
+                const crossed = isCrossed(n, state.sieveSteps);
+                const isSeed = [2, 3, 5, 7].includes(n) && state.sieveSteps.includes(n);
+                const dec = Math.floor((n - 1) / 10);
+                let cls = 'cell-100';
+                if (crossed) cls += ' crossed';
+                else if (isSeed) cls += ' seed-cyan';
+                else if (allDone) cls += ' prime-gold';
+                if (state.sieveDecade === dec) cls += ' focus-ring';
+                return `<button type="button" class="${cls}" onclick="state.sieveSelected=${n};renderCurrentModule();">${toBn(n)}</button>`;
+              }).join('')}
+            </div>
+          `;
+          legend.innerHTML = `<span>যেকোনো সংখ্যায় ক্লিক করে তার উৎপাদক (Factors) পরীক্ষা করুন</span>`;
+        }
+
+        const sel = state.sieveSelected;
+        const factors = getFactors(sel);
+        const inspectorMsg = sel === 1
+          ? `<strong>১</strong> মৌলিক বা যৌগিক কোনোটিই নয় (উৎপাদক মাত্র ১টি)।`
+          : factors.length === 2
+            ? `<strong>${toBn(sel)}</strong> একটি <strong>মৌলিক সংখ্যা</strong>! উৎপাদক: ১ ও ${toBn(sel)} ${sel === 2 ? '(একমাত্র জোড় মৌলিক)' : ''}।`
+            : `<strong>${toBn(sel)}</strong> একটি <strong>যৌগিক সংখ্যা</strong> (${toBn(factors.length)}টি উৎপাদক: ${factors.map(toBn).join(', ')})।`;
+
+        panel.innerHTML = `
+          <div class="panel-card glow-cyan">
+            <div class="card-title">
+              <span>মডিউল ২: ইরাটোস্থেনিস ছাঁকনি (১–১০০)</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn ${state.sieveView === '3d' ? 'active' : ''}" onclick="state.sieveView='3d';renderCurrentModule();">৩D</button>
+                <button type="button" class="btn ${state.sieveView === 'grid' ? 'active' : ''}" onclick="state.sieveView='grid';renderCurrentModule();">১০০ ছক</button>
+              </div>
+            </div>
+            <div class="pill-wrap">
+              ${[
+                { s: 1, lbl: 'ধাপ ১: ১ বাদ' },
+                { s: 2, lbl: 'ধাপ ২: ২-এর গুণিতক' },
+                { s: 3, lbl: 'ধাপ ৩: ৩-এর গুণিতক' },
+                { s: 5, lbl: 'ধাপ ৪: ৫-এর গুণিতক' },
+                { s: 7, lbl: 'ধাপ ৫: ৭-এর গুণিতক' }
+              ].map(st => `
+                <button type="button" class="btn ${state.sieveSteps.includes(st.s) ? 'active' : ''}" onclick="if(!state.sieveSteps.includes(${st.s}))state.sieveSteps.push(${st.s});renderCurrentModule();">${st.lbl}</button>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-gold" style="flex:1;" onclick="runFullSieveAnim()">সব ধাপে অ্যানিমেট করুন</button>
+              <button type="button" class="btn btn-coral" onclick="clearTimeout(sieveTimer);state.sieveSteps=[];state.sieveDecade=null;renderCurrentModule();">রিসেট</button>
+            </div>
+          </div>
+
+          <div class="panel-card glow-gold">
+            <div class="card-title gold"><span>মেমোরি কোড: ৪৪-২২-৩২-২৩-২১</span><span>মোট ২৫টি</span></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
+              ${DECADE_INFO.map(d => `
+                <button type="button" class="btn ${state.sieveDecade === d.idx ? 'btn-gold active' : ''}" style="flex-direction:column;padding:4px 2px;gap:1px;" onclick="state.sieveDecade=(state.sieveDecade===${d.idx}?null:${d.idx});renderCurrentModule();">
+                  <span style="font-size:1.15em;font-weight:900;">${toBn(d.count)}</span>
+                  <span style="font-size:0.72em;opacity:0.85;">${d.range}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${state.sieveDecade !== null ? `<div class="formula-box" style="font-size:0.84em;">${DECADE_INFO[state.sieveDecade].range}: ${DECADE_INFO[state.sieveDecade].primes.map(toBn).join(', ')} ${DECADE_INFO[state.sieveDecade].note ? '(' + DECADE_INFO[state.sieveDecade].note + ')' : ''}</div>` : ''}
+          </div>
+
+          <div class="panel-card">
+            <div class="card-title">সংখ্যা পরীক্ষক (ছক থেকে সংখ্যা বাছুন)</div>
+            <div class="control-row">
+              <span style="font-size:0.82em;color:var(--text-muted);">সংখ্যা:</span>
+              <input type="range" min="1" max="100" value="${sel}" oninput="state.sieveSelected=Number(this.value);renderCurrentModule();">
+              <input type="number" class="num-input" min="1" max="100" value="${sel}" oninput="state.sieveSelected=Math.max(1,Math.min(100,Number(this.value)||1));renderCurrentModule();">
+            </div>
+            <div style="font-size:0.86em;line-height:1.45;color:#e2e8f0;">${inspectorMsg}</div>
+          </div>
+        `;
+      }
+
+      else if (state.mod === 'magic') {
+        buildMagic3D();
+        const isPuz = state.magicPuzzle;
+        const order = isPuz ? 3 : state.magicOrder;
+        const mSum = (order * (order * order + 1)) / 2;
+        const lines = getMagicLines(order);
+        const actLine = lines[state.magicLineIdx] || lines[0];
+
+        chip.textContent = isPuz
+          ? '৩×৩ ম্যাজিক বর্গ ধাঁধা • সব সারি, কলাম ও কর্ণের যোগফল ১৫ বানান'
+          : `${toBn(order)}-ক্রমের ম্যাজিক বর্গ • ম্যাজিক সংখ্যা = ${toBn(mSum)}`;
+
+        legend.innerHTML = `
+          <span><i class="dot" style="background:#ffd166"></i>নির্বাচিত সারি/কলাম/কর্ণ</span>
+          <span><i class="dot" style="background:#00f0ff"></i>৩×৩ কেন্দ্রের ঘর (৫)</span>
+          <span>স্তম্ভের উচ্চতা = সংখ্যার মান</span>
+        `;
+
+        const flat = isPuz ? state.magicPuzzleCells : MAGIC_DATA[order].flat();
+        const litSet = {};
+        if (!isPuz) actLine.coords.forEach(([r, c]) => { litSet[r * order + c] = true; });
+
+        let lineEquation = '';
+        if (isPuz) {
+          const r1 = flat[0] + flat[1] + flat[2];
+          const r2 = flat[3] + flat[4] + flat[5];
+          const r3 = flat[6] + flat[7] + flat[8];
+          const allOk = [
+            [0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]
+          ].every(l => flat[l[0]] + flat[l[1]] + flat[l[2]] === 15);
+          lineEquation = allOk
+            ? 'অভিনন্দন! সব সারি, কলাম ও কর্ণের যোগফল ১৫ মিলেছে!'
+            : `বর্তমান সারি যোগফল: ${toBn(r1)}, ${toBn(r2)}, ${toBn(r3)} (লক্ষ্য: ১৫)`;
+        } else {
+          const vals = actLine.coords.map(([r, c]) => MAGIC_DATA[order][r][c]);
+          lineEquation = `${actLine.label}: ${vals.map(toBn).join(' + ')} = ${toBn(mSum)}`;
+        }
+
+        const nCalc = state.magicCalcN;
+        const nAns = (nCalc * (nCalc * nCalc + 1)) / 2;
+
+        panel.innerHTML = `
+          <div class="panel-card glow-gold">
+            <div class="card-title gold">মডিউল ৩: ৩D ম্যাজিক বর্গ মোড</div>
+            <div class="pill-wrap">
+              <button type="button" class="btn ${!isPuz && order === 3 ? 'active' : ''}" onclick="state.magicOrder=3;state.magicPuzzle=false;state.magicLineIdx=6;renderCurrentModule();">৩-ক্রম (১৫)</button>
+              <button type="button" class="btn ${!isPuz && order === 4 ? 'active' : ''}" onclick="state.magicOrder=4;state.magicPuzzle=false;state.magicLineIdx=8;renderCurrentModule();">৪-ক্রম (৩৪)</button>
+              <button type="button" class="btn btn-coral ${isPuz ? 'active' : ''}" onclick="toggleMagicPuzzle()">৩×৩ ধাঁধা খেলা</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-title">
+              <span>${isPuz ? 'দুটি ঘরে ট্যাপ করে অদলবদল করুন' : `২D নিয়ন্ত্রণ ছক (${toBn(order)}×${toBn(order)})`}</span>
+              ${isPuz ? `<button type="button" class="btn btn-gold" onclick="shuffleMagic3()">আবার এলোমেলো</button>` : ''}
+            </div>
+            <div class="magic-matrix" style="grid-template-columns:repeat(${order},1fr);">
+              ${flat.map((v, i) => {
+                let cls = 'magic-tile';
+                if (isPuz && state.magicSwapFirst === i) cls += ' swap-pick';
+                else if (!isPuz && litSet[i]) cls += ' lit';
+                else if (!isPuz && order === 3 && i === 4) cls += ' center5';
+                return `<button type="button" class="${cls}" onclick="tapMagicCell(${i})">${toBn(v)}</button>`;
+              }).join('')}
+            </div>
+            <div class="formula-box" style="text-align:center;">${lineEquation}</div>
+            ${!isPuz ? `<div class="pill-wrap">${lines.map((l, idx) => `<button type="button" class="btn ${idx === state.magicLineIdx ? 'btn-gold active' : ''}" style="padding:3px 7px;font-size:0.75em;" onclick="state.magicLineIdx=${idx};renderCurrentModule();">${l.label}</button>`).join('')}</div>` : ''}
+          </div>
+
+          <div class="panel-card glow-cyan">
+            <div class="card-title">সূত্র: [n × (n² + ১)] ÷ ২</div>
+            <div class="control-row">
+              <span style="font-size:0.8em;">ক্রম (n):</span>
+              <input type="range" min="3" max="8" value="${nCalc}" oninput="state.magicCalcN=Number(this.value);renderCurrentModule();">
+              <strong style="color:var(--gold);">${toBn(nCalc)}-ক্রম = ${fmtBn(nAns)}</strong>
+            </div>
+            <ul class="note-list">
+              <li>৩-ক্রমের ক্ষুদ্রতম ঘর = ৩² = <strong>৯টি</strong>; কেন্দ্রের ঘর সর্বদাই <strong>৫</strong>।</li>
+              <li>৪-ক্রমের কৌণিক যোগফল = ১৬+১১+৬+১ = <strong>৩৪</strong>; ৫-ক্রম = <strong>৬৫</strong>।</li>
+            </ul>
+          </div>
+        `;
+      }
+
+      else if (state.mod === 'sum') {
+        buildSum3D();
+        const type = state.sumType;
+        let a = state.sumStart, b = state.sumN, count = b, total = 0, formulaStr = '', descStr = '';
+        if (type === 'consecutive') {
+          if (b < a) b = a;
+          count = b - a + 1;
+          total = ((a + b) * count) / 2;
+          formulaStr = `[(${toBn(a)} + ${toBn(b)}) × ${toBn(count)}] ÷ ২ = ${fmtBn(total)}`;
+          descStr = `${toBn(a)} থেকে ${toBn(b)} পর্যন্ত ক্রমিক যোগফল`;
+        } else if (type === 'odd') {
+          count = b;
+          total = count * count;
+          formulaStr = `সমষ্টি = n² = ${toBn(count)}² = ${fmtBn(total)}`;
+          descStr = `প্রথম ${toBn(count)}টি স্বাভাবিক বিজোড় সংখ্যার সমষ্টি`;
+        } else {
+          count = b;
+          total = count * (count + 1);
+          formulaStr = `সমষ্টি = n(n + ১) = ${toBn(count)} × ${toBn(count + 1)} = ${fmtBn(total)}`;
+          descStr = `প্রথম ${toBn(count)}টি স্বাভাবিক জোড় সংখ্যার সমষ্টি`;
+        }
+
+        chip.textContent = `${descStr} = ${fmtBn(total)}`;
+        legend.innerHTML = type === 'odd'
+          ? `<span><i class="dot" style="background:#ffd166"></i><i class="dot" style="background:#00f0ff"></i>বিজোড় স্তরগুলো মিলে n×n বর্গক্ষেত্র (n²)</span>`
+          : type === 'even'
+            ? `<span><i class="dot" style="background:#00f0ff"></i><i class="dot" style="background:#ffd166"></i>জোড় সংখ্যাগুলো মিলে n × (n+১) আয়তক্ষেত্র</span>`
+            : `<span><i class="dot" style="background:#ffd166"></i>মূল সিঁড়ি + <i class="dot" style="background:#ff4d6d"></i>উল্টো সিঁড়ি = অর্ধেক আয়তক্ষেত্র</span>`;
+
+        panel.innerHTML = `
+          <div class="panel-card glow-cyan">
+            <div class="card-title">মডিউল ৪: সমষ্টি নির্ণয়ের ৩টি সূত্র</div>
+            <div class="pill-wrap">
+              <button type="button" class="btn ${type === 'consecutive' ? 'active' : ''}" onclick="state.sumType='consecutive';renderCurrentModule();">স্বাভাবিক ক্রমিক</button>
+              <button type="button" class="btn ${type === 'odd' ? 'active' : ''}" onclick="state.sumType='odd';renderCurrentModule();">বিজোড় (n²)</button>
+              <button type="button" class="btn ${type === 'even' ? 'active' : ''}" onclick="state.sumType='even';renderCurrentModule();">জোড় n(n+১)</button>
+            </div>
+            ${type === 'consecutive' ? `
+              <div class="control-row">
+                <span style="font-size:0.8em;width:65px;">১ম সংখ্যা:</span>
+                <input type="number" class="num-input" min="1" max="500" value="${state.sumStart}" oninput="state.sumStart=Math.max(1,Number(this.value)||1);renderCurrentModule();">
+              </div>
+            ` : ''}
+            <div class="control-row">
+              <span style="font-size:0.8em;width:65px;">${type === 'consecutive' ? 'শেষ সংখ্যা:' : 'পদসংখ্যা (n):'}</span>
+              <input type="range" min="1" max="100" value="${Math.min(100, state.sumN)}" oninput="state.sumN=Number(this.value);renderCurrentModule();">
+              <input type="number" class="num-input" min="1" max="500" value="${state.sumN}" oninput="state.sumN=Math.max(1,Number(this.value)||1);renderCurrentModule();">
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="kpi-lbl">নির্ণেয় সমষ্টি</div>
+              <div class="kpi-val gold">${fmtBn(total)}</div>
+              <div class="kpi-sub">পদসংখ্যা = ${toBn(count)}টি</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">গাণিতিক সূত্র</div>
+              <div class="kpi-val" style="font-size:1.05em;">${type === 'consecutive' ? '[(১ম+শেষ)×পদ]÷২' : (type === 'odd' ? 'n²' : 'n(n+১)')}</div>
+              <div class="kpi-sub">৩D ব্লকে জ্যামিতিক প্রমাণ</div>
+            </div>
+          </div>
+
+          <div class="formula-box">${formulaStr}</div>
+
+          <div class="panel-card">
+            <div class="card-title gold">হ্যান্ডনোটের দ্রুত উদাহরণ</div>
+            <div class="pill-wrap">
+              <button type="button" class="btn" onclick="state.sumType='consecutive';state.sumStart=1;state.sumN=10;renderCurrentModule();">১ থেকে ১০ (৫৫)</button>
+              <button type="button" class="btn" onclick="state.sumType='consecutive';state.sumStart=1;state.sumN=30;renderCurrentModule();">১ থেকে ৩০ (৪৬৫)</button>
+              <button type="button" class="btn btn-gold" onclick="state.sumType='odd';state.sumN=15;renderCurrentModule();">১৫টি বিজোড় (২২৫)</button>
+              <button type="button" class="btn btn-gold" onclick="state.sumType='odd';state.sumN=100;renderCurrentModule();">১০০টি বিজোড় (১০,০০০)</button>
+              <button type="button" class="btn btn-emerald" onclick="state.sumType='even';state.sumN=10;renderCurrentModule();">১০টি জোড় (১১০)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (state.mod === 'fib') {
+        buildFib3D();
+        const cnt = state.fibCount;
+        const fIdx = Math.min(state.fibFocus, cnt - 1);
+        chip.textContent = `ফিবোনাক্কি ধারা • প্রদর্শিত পদ = ${toBn(cnt)}টি • ${toBn(cnt)}ম পদ = ${toBn(FIB_SEQ[cnt - 1])}`;
+        legend.innerHTML = `
+          <span><i class="dot" style="background:#ffffff"></i>গোল্ডেন স্পাইরাল বক্ররেখা</span>
+          <span><i class="dot" style="background:#ffd166"></i>সর্বশেষ ফিবোনাক্কি বর্গস্তম্ভ</span>
+        `;
+
+        panel.innerHTML = `
+          <div class="panel-card glow-cyan">
+            <div class="card-title">মডিউল ৫: ফিবোনাক্কি ধারা (Fibonacci)</div>
+            <p style="margin:0;font-size:0.83em;color:#cbd5e1;">পরপর দুটি সংখ্যার যোগফল পরবর্তী সংখ্যার সমান হলে তাকে <strong>ফিবোনাক্কি ধারা</strong> বলে।</p>
+            <div class="control-row">
+              <button type="button" class="btn" onclick="state.fibCount=Math.max(3,state.fibCount-1);state.fibFocus=state.fibCount-1;renderCurrentModule();">−১ পদ</button>
+              <input type="range" min="3" max="11" value="${cnt}" oninput="state.fibCount=Number(this.value);state.fibFocus=state.fibCount-1;renderCurrentModule();">
+              <button type="button" class="btn btn-gold" onclick="state.fibCount=Math.min(11,state.fibCount+1);state.fibFocus=state.fibCount-1;renderCurrentModule();">+১ পদ</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-title gold">ধারার যেকোনো পদে ট্যাপ করে সম্পর্ক দেখুন</div>
+            <div class="pill-wrap">
+              ${FIB_SEQ.slice(0, cnt).map((val, i) => {
+                let cls = 'btn';
+                if (i === fIdx) cls += ' btn-gold active';
+                else if (i === fIdx - 1 || i === fIdx - 2) cls += ' active';
+                return `<button type="button" class="${cls}" onclick="state.fibFocus=Math.max(2,${i});renderCurrentModule();">${toBn(val)}</button>`;
+              }).join('')}
+            </div>
+            <div class="formula-box">
+              ${toBn(fIdx + 1)}তম পদ = ${toBn(fIdx - 1)}তম পদ + ${toBn(fIdx)}তম পদ → ${toBn(FIB_SEQ[fIdx - 2])} + ${toBn(FIB_SEQ[fIdx - 1])} = ${toBn(FIB_SEQ[fIdx])}
+            </div>
+          </div>
+
+          <div class="panel-card glow-gold">
+            <div class="card-title gold">পরীক্ষার গুরুত্বপূর্ণ তথ্য</div>
+            <ul class="note-list">
+              <li>ধারা: <strong>০, ১, ১, ২, ৩, ৫, ৮, ১৩, ২১, ৩৪, ৫৫, ৮৯, ১৪৪…</strong></li>
+              <li>৮ম ফিবোনাক্কি পদ = <strong>১৩</strong></li>
+              <li>১, ১, ২, ৩, ৫, ৮, ১৩-এর পরবর্তী পদ = ৮ + ১৩ = <strong>২১</strong></li>
+            </ul>
+          </div>
+        `;
+      }
+
+      else if (state.mod === 'sq') {
+        camBar.style.display = 'none';
+        overlay.classList.add('visible');
+        chip.textContent = '১–১০০ পর্যন্ত ৩৫টি সংখ্যাকে দুটি বর্গের সমষ্টি (a² + b²) রূপে প্রকাশ করা যায়';
+        legend.innerHTML = `
+          <span><i class="dot" style="background:#ffd166"></i>১ উপায়ে বর্গের সমষ্টি</span>
+          <span><i class="dot" style="background:#00f0ff"></i>একাধিক উপায়ে বর্গের সমষ্টি</span>
+          <span>সংখ্যায় ক্লিক করে প্রমাণ দেখুন</span>
+        `;
+
+        overlay.innerHTML = `
+          <div class="grid-10x10">
+            ${Array.from({ length: 100 }, (_, i) => i + 1).map(n => {
+              const ways = getTwoSquareWays(n);
+              let cls = 'cell-100';
+              if (ways.length >= 2) cls += ' sq-multi';
+              else if (ways.length === 1) cls += ' sq-single';
+              if (state.sqSelected === n) cls += ' focus-ring';
+              return `<button type="button" class="${cls}" onclick="state.sqSelected=${n};renderCurrentModule();">${toBn(n)}</button>`;
+            }).join('')}
+          </div>
+        `;
+
+        const target = state.sqSelected;
+        const ways = getTwoSquareWays(target);
+        const waysHtml = ways.length === 0
+          ? `<div style="color:var(--coral);font-weight:700;">${toBn(target)} সংখ্যাটিকে দুটি স্বাভাবিক সংখ্যার বর্গের সমষ্টি রূপে প্রকাশ করা যায় না।</div>`
+          : ways.map((p, idx) => `<div class="formula-box" style="padding:4px 8px;font-size:0.85em;">${toBn(idx + 1)}ম উপায়: ${toBn(p[0])}² + ${toBn(p[1])}² = ${toBn(p[0]*p[0])} + ${toBn(p[1]*p[1])} = ${toBn(target)}</div>`).join('');
+
+        // Divisibility game math
+        const mode = state.divMode;
+        const n = state.divNum;
+        const revStr = String(n).split('').reverse().join('');
+        const rev = parseInt(revStr, 10);
+        let divEq = '';
+        if (mode === 11) {
+          const s = n + rev;
+          divEq = `${toBn(n)} + ${toBn(rev)} = ${toBn(s)} → ÷ ১১ = ${toBn(s / 11)} (ভাগশেষ ০)`;
+        } else if (mode === 9) {
+          const big = Math.max(n, rev), sm = Math.min(n, rev), diff = big - sm;
+          divEq = `${toBn(big)} − ${toBn(sm)} = ${toBn(diff)} → ÷ ৯ = ${toBn(diff / 9)} (ভাগশেষ ০)`;
+        } else {
+          const big = Math.max(n, rev), sm = Math.min(n, rev), diff = big - sm;
+          divEq = `${toBn(big)} − ${toBn(sm)} = ${toBn(diff)} → ÷ ৯৯ = ${toBn(diff / 99)} (ভাগশেষ ০)`;
+        }
+
+        panel.innerHTML = `
+          <div class="panel-card glow-gold">
+            <div class="card-title gold">সংখ্যা ${toBn(target)}: ${ways.length > 0 ? toBn(ways.length) + ' উপায়ে প্রকাশ' : 'অসম্ভব'}</div>
+            ${waysHtml}
+            <div class="pill-wrap">
+              ${[50, 65, 85, 130, 170, 185, 325, 15].map(num => `
+                <button type="button" class="btn ${state.sqSelected === num ? 'active' : (num === 325 ? 'btn-gold' : '')}" style="padding:3px 7px;font-size:0.78em;" onclick="state.sqSelected=${num};renderCurrentModule();">
+                  ${toBn(num)}${num === 325 ? ' (৩ উপায়)' : (num === 15 ? ' (অসম্ভব)' : '')}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="panel-card glow-cyan">
+            <div class="card-title">১.৫ সংখ্যা নিয়ে খেলা (১১, ৯ ও ৯৯ দ্বারা বিভাজ্য)</div>
+            <div class="pill-wrap">
+              <button type="button" class="btn ${mode === 11 ? 'active' : ''}" onclick="state.divMode=11;if(state.divNum>99)state.divNum=45;renderCurrentModule();">২ অঙ্ক যোগ (÷১১)</button>
+              <button type="button" class="btn ${mode === 9 ? 'active' : ''}" onclick="state.divMode=9;if(state.divNum>99)state.divNum=82;renderCurrentModule();">২ অঙ্ক বিয়োগ (÷৯)</button>
+              <button type="button" class="btn ${mode === 99 ? 'active' : ''}" onclick="state.divMode=99;if(state.divNum<100)state.divNum=741;renderCurrentModule();">৩ অঙ্ক বিয়োগ (÷৯৯)</button>
+            </div>
+            <div class="control-row">
+              <span style="font-size:0.8em;">সংখ্যা:</span>
+              <input type="number" class="num-input" style="width:85px;" min="${mode === 99 ? 100 : 10}" max="${mode === 99 ? 999 : 99}" value="${n}" oninput="state.divNum=Math.max(${mode === 99 ? 100 : 10},Math.min(${mode === 99 ? 999 : 99},Number(this.value)||45));renderCurrentModule();">
+              <button type="button" class="btn btn-gold" onclick="randomDivNumber()">নতুন সংখ্যা</button>
+            </div>
+            <div class="digit-flip-row">
+              ${String(n).split('').map(d => `<div class="digit-card">${toBn(d)}</div>`).join('')}
+              <span style="font-weight:900;color:var(--cyan);">⇄</span>
+              ${revStr.split('').map(d => `<div class="digit-card flipped">${toBn(d)}</div>`).join('')}
+            </div>
+            <div class="formula-box" style="text-align:center;font-size:0.88em;">${divEq}</div>
+          </div>
+        `;
+      }
+
+      else if (state.mod === 'quiz') {
+        camBar.style.display = 'none';
+        overlay.classList.add('visible');
+        legend.innerHTML = `<span>বৃত্তি ও বোর্ড পরীক্ষার ১৬টি এক্সক্লুসিভ MCQ ও ১১টি জ্ঞানমূলক প্রশ্নোত্তর</span>`;
+
+        if (state.quizTab === 'mcq') {
+          const idx = state.quizIdx;
+          const qObj = QUIZ_BANK[idx];
+          const chosen = state.quizAnswers[idx];
+          const answered = chosen !== undefined;
+          const optLabels = ['ক', 'খ', 'গ', 'ঘ'];
+
+          chip.textContent = `বৃত্তি পরীক্ষা MCQ কুইজ • প্রশ্ন ${toBn(idx + 1)} / ১৬`;
+
+          overlay.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;height:100%;justify-content:center;max-width:740px;margin:0 auto;width:100%;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--gold);font-weight:800;">প্রশ্ন ${toBn(idx + 1)} / ১৬</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn" onclick="state.quizIdx=Math.max(0,state.quizIdx-1);renderCurrentModule();">← পূর্ববর্তী</button>
+                  <button type="button" class="btn btn-gold" onclick="state.quizIdx=Math.min(15,state.quizIdx+1);renderCurrentModule();">পরবর্তী প্রশ্ন →</button>
+                </div>
+              </div>
+              <div class="quiz-q-box">${qObj.q}</div>
+              <div class="quiz-opts-grid">
+                ${qObj.opts.map((opt, i) => {
+                  let cls = 'quiz-opt';
+                  if (answered) {
+                    if (i === qObj.ans) cls += ' is-correct';
+                    else if (i === chosen) cls += ' is-wrong';
+                  }
+                  return `<button type="button" class="${cls}" onclick="state.quizAnswers[${idx}]=${i};renderCurrentModule();">
+                    <span class="mod-num" style="background:rgba(255,255,255,0.14);">${optLabels[i]}</span>
+                    <span>${opt}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+              ${answered ? `
+                <div class="formula-box" style="border-left-color:${chosen === qObj.ans ? 'var(--emerald)' : 'var(--coral)'};color:#f8fafc;">
+                  <div style="color:${chosen === qObj.ans ? 'var(--emerald)' : 'var(--coral)'};margin-bottom:3px;">
+                    ${chosen === qObj.ans ? 'সঠিক উত্তর!' : `সঠিক উত্তর: ${optLabels[qObj.ans]}) ${qObj.opts[qObj.ans]}`}
+                  </div>
+                  <div style="font-size:0.88em;font-weight:500;">ব্যাখ্যা: ${qObj.exp}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else if (state.quizTab === 'qa') {
+          chip.textContent = 'সংক্ষিপ্ত ও জ্ঞানমূলক প্রশ্ন-উত্তর ভান্ডার (১ থেকে ১১)';
+          overlay.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:4px;">
+              ${QA_BANK.map((item, i) => {
+                const open = !!state.qaOpen[i];
+                return `<div class="qa-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="color:var(--gold);font-size:0.9em;">${item.q}</strong>
+                    <button type="button" class="btn ${open ? 'active' : ''}" onclick="state.qaOpen[${i}]=!state.qaOpen[${i}];renderCurrentModule();">${open ? 'লুকান' : 'উত্তর দেখুন'}</button>
+                  </div>
+                  ${open ? `<div class="qa-ans">${item.a}</div>` : ''}
+                </div>`;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          chip.textContent = 'বৃত্তি পরীক্ষায় ১০০% নম্বর পাওয়ার বিশেষ পরামর্শ';
+          overlay.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:auto 0;">
+              <div class="panel-card glow-cyan">
+                <div class="card-title">১. মৌলিক সংখ্যার শর্টকাট</div>
+                <p style="margin:0;font-size:0.9em;line-height:1.5;"><strong>৪৪-২২-৩২-২৩-২১</strong> কোড মনে রেখে অতি দ্রুত ১০ ভিত্তিক মৌলিক সংখ্যা গণনা করুন (মোট ২৫টি)। ২ একমাত্র জোড় মৌলিক সংখ্যা।</p>
+              </div>
+              <div class="panel-card glow-gold">
+                <div class="card-title gold">২. বীজগণিতীয় রাশি নির্ণয়</div>
+                <p style="margin:0;font-size:0.9em;line-height:1.5;">কাঠির সংখ্যার পার্থক্য <strong>d</strong> হলে রাশি হবে <strong>(dক ± x)</strong>। প্রথম পদ মিলিয়ে x-এর মান ঠিক করুন।</p>
+              </div>
+              <div class="panel-card glow-gold">
+                <div class="card-title gold">৩. সমষ্টি নির্ণয়ের সতর্কতা</div>
+                <p style="margin:0;font-size:0.9em;line-height:1.5;">প্রশ্নে <strong>জোড়</strong> বা <strong>বিজোড়</strong> উল্লেখ আছে কি না খেয়াল করুন। ‘প্রথম nটি স্বাভাবিক বিজোড়’ বললে সরাসরি <strong>n²</strong> প্রয়োগ করুন।</p>
+              </div>
+              <div class="panel-card glow-cyan">
+                <div class="card-title">৪. ম্যাজিক বর্গ টিপস</div>
+                <p style="margin:0;font-size:0.9em;line-height:1.5;">৩-ক্রমের ম্যাজিক বর্গের মধ্যবর্তী সংখ্যা <strong>৫</strong>—এটি বহু নির্বাচনীতে বহুবার এসেছে। সার্বজনীন সূত্র: [n × (n² + ১)] ÷ ২।</p>
+              </div>
+            </div>
+          `;
+        }
+
+        panel.innerHTML = `
+          <div class="panel-card glow-gold">
+            <div class="card-title gold">মডিউল ৭: বৃত্তি ও ফাইনাল পরীক্ষা ব্যাংক</div>
+            <div class="pill-wrap">
+              <button type="button" class="btn ${state.quizTab === 'mcq' ? 'active' : ''}" onclick="state.quizTab='mcq';renderCurrentModule();">MCQ কুইজ (১৬টি)</button>
+              <button type="button" class="btn ${state.quizTab === 'qa' ? 'active' : ''}" onclick="state.quizTab='qa';renderCurrentModule();">প্রশ্নোত্তর (১১টি)</button>
+              <button type="button" class="btn ${state.quizTab === 'tips' ? 'active' : ''}" onclick="state.quizTab='tips';renderCurrentModule();">পরীক্ষার টিপস</button>
+            </div>
+          </div>
+
+          ${state.quizTab === 'mcq' ? `
+            <div class="panel-card">
+              <div class="card-title">
+                <span>প্রশ্ন নেভিগেটর (১–১৬)</span>
+                <button type="button" class="btn btn-coral" onclick="state.quizAnswers={};state.quizIdx=0;renderCurrentModule();">কুইজ রিসেট</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;">
+                ${QUIZ_BANK.map((item, i) => {
+                  const ans = state.quizAnswers[i];
+                  let cls = 'btn';
+                  if (i === state.quizIdx) cls += ' btn-gold active';
+                  else if (ans !== undefined) cls += ans === item.ans ? ' btn-emerald' : ' btn-coral';
+                  return `<button type="button" class="${cls}" style="padding:5px 0;" onclick="state.quizIdx=${i};renderCurrentModule();">${toBn(i + 1)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : state.quizTab === 'qa' ? `
+            <div class="panel-card">
+              <div class="card-title">সকল উত্তর নিয়ন্ত্রণ</div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-emerald" style="flex:1;" onclick="QA_BANK.forEach((_,i)=>state.qaOpen[i]=true);renderCurrentModule();">সব উত্তর দেখুন</button>
+                <button type="button" class="btn" style="flex:1;" onclick="state.qaOpen={};renderCurrentModule();">সব লুকান</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="panel-card glow-cyan">
+            <div class="card-title">অধ্যায় সারসংক্ষেপ নোট</div>
+            <ul class="note-list">
+              <li><strong>সমান্তর ধারা:</strong> ১, ৪, ৭, ১০, ১৩… (পার্থক্য ৩)</li>
+              <li><strong>গুণোত্তর ধারা:</strong> ২, ৪, ৮, ১৬, ৩২… (প্রতিটি পদ দ্বিগুণ)</li>
+              <li><strong>মৌলিক সংখ্যা:</strong> ১–১০০ পর্যন্ত ২৫টি (৪৪-২২-৩২-২৩-২১)</li>
+              <li><strong>বর্গের সমষ্টি:</strong> ১–১০০ পর্যন্ত ৩৫টি (৩২৫ সংখ্যাটি ৩ উপায়ে লেখা যায়)</li>
+            </ul>
+          </div>
+        `;
+      }
+    }
+
+    /* ==================== INTERACTIVE HELPERS FOR MAGIC & DIVISIBILITY ==================== */
+    function toggleMagicPuzzle() {
+      state.magicPuzzle = !state.magicPuzzle;
+      state.magicSwapFirst = null;
+      if (state.magicPuzzle) shuffleMagic3();
+      else renderCurrentModule();
+    }
+
+    function shuffleMagic3() {
+      const arr = [8, 1, 6, 3, 5, 7, 4, 9, 2];
+      for (let i = 0; i < 4; i++) {
+        const a = Math.floor(Math.random() * 9);
+        const b = (a + 1 + Math.floor(Math.random() * 8)) % 9;
+        [arr[a], arr[b]] = [arr[b], arr[a]];
+      }
+      state.magicPuzzleCells = arr;
+      state.magicSwapFirst = null;
+      renderCurrentModule();
+    }
+
+    function tapMagicCell(idx) {
+      if (!state.magicPuzzle) return;
+      if (state.magicSwapFirst === null) {
+        state.magicSwapFirst = idx;
+      } else if (state.magicSwapFirst === idx) {
+        state.magicSwapFirst = null;
+      } else {
+        const a = state.magicSwapFirst;
+        [state.magicPuzzleCells[a], state.magicPuzzleCells[idx]] = [state.magicPuzzleCells[idx], state.magicPuzzleCells[a]];
+        state.magicSwapFirst = null;
+      }
+      renderCurrentModule();
+    }
+
+    function randomDivNumber() {
+      if (state.divMode === 99) {
+        const a = 1 + Math.floor(Math.random() * 8);
+        const b = Math.floor(Math.random() * 10);
+        let c = 1 + Math.floor(Math.random() * 8);
+        if (c === a) c = (a % 9) + 1;
+        state.divNum = a * 100 + b * 10 + c;
+      } else {
+        const a = 1 + Math.floor(Math.random() * 9);
+        let b = 1 + Math.floor(Math.random() * 9);
+        if (a === b) b = (a % 9) + 1;
+        state.divNum = a * 10 + b;
+      }
+      renderCurrentModule();
+    }
+
+    /* ==================== KEYBOARD SHORTCUTS FOR CLASSROOM ==================== */
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key >= '1' && e.key <= '7') {
+        setModule(MODULES[Number(e.key) - 1]);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initThree();
+      setModule('geo');
+    });
+  </script>
+</body>
+</html>
