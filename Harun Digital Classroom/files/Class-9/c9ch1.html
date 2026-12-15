@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>৯ম-১০ম শ্রেণি পদার্থবিজ্ঞান | অধ্যায় ১: ভৌত রাশি ও পরিমাপ (3D Smart Board Simulation)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #030712;
+      --bg-stage: #080f1e;
+      --glass-bg: rgba(13, 22, 42, 0.78);
+      --glass-border: rgba(56, 189, 248, 0.25);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: 'Hind Siliguri', sans-serif;
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Strict 16:9 Responsive Smart Board Container */
+    #app-wrapper {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 50% 45%, #111d38 0%, #060b17 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85), inset 0 0 60px rgba(14, 165, 233, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-size: clamp(13px, 1.05vw, 19px);
+    }
+
+    /* Fullscreen override keeps 16:9 centered */
+    #app-wrapper:fullscreen,
+    #app-wrapper:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      border: none;
+    }
+
+    /* WebGL Canvas Layer */
+    #webgl-container {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+    #webgl-container:active {
+      cursor: grabbing;
+    }
+
+    /* Top Control Bar */
+    #top-bar {
+      position: relative;
+      z-index: 10;
+      height: 9.5%;
+      min-height: 52px;
+      padding: 0 1.4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(7, 13, 27, 0.92) 0%, rgba(7, 13, 27, 0.65) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85em;
+      padding: 0.22em 0.65em;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.15em;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8em;
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6em;
+    }
+
+    .gesture-hint {
+      display: flex;
+      align-items: center;
+      gap: 0.7em;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.3em 0.75em;
+      border-radius: 999px;
+      font-size: 0.76em;
+      color: var(--text-secondary);
+    }
+
+    .gesture-hint span b {
+      color: var(--accent-cyan);
+    }
+
+    .btn-top {
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.42em 0.9em;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85em;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      transition: all 0.2s ease;
+    }
+
+    .btn-top:hover, .btn-top:active {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn-fullscreen {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(14, 165, 233, 0.65));
+      border-color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.3);
+    }
+
+    /* Main Workspace Overlay (Non-blocking pointer events except panels) */
+    #workspace {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      padding: 1.1% 1.4%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Floating Glass Side Panels */
+    .glass-panel {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 1em 1.1em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7em;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      max-height: 100%;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
+    }
+
+    .glass-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .glass-panel::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 10px;
+    }
+
+    #left-panel {
+      width: 27.5%;
+      min-width: 255px;
+    }
+
+    #right-panel {
+      width: 31%;
+      min-width: 280px;
+    }
+
+    .panel-hidden {
+      display: none !important;
+    }
+
+    /* Center Interactive Prompt Pill */
+    #center-hud {
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      flex: 1;
+      padding: 0 1%;
+    }
+
+    .interaction-banner {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fef3c7;
+      padding: 0.4em 1em;
+      border-radius: 999px;
+      font-size: 0.84em;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 10px var(--accent-amber);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /* Typography & UI Controls inside Panels */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 0.45em;
+    }
+
+    .panel-title {
+      font-size: 1.05em;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+    }
+
+    .section-label {
+      font-size: 0.8em;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 0.2em;
+    }
+
+    .info-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 0.65em 0.8em;
+      font-size: 0.88em;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .info-card strong {
+      color: #fff;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 10px;
+      padding: 0.6em 0.85em;
+      text-align: center;
+      font-family: 'JetBrains Mono', 'Hind Siliguri', monospace;
+      font-size: 1.02em;
+      font-weight: 700;
+      color: #7dd3fc;
+      letter-spacing: 0.3px;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45em;
+    }
+
+    .pill-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-secondary);
+      padding: 0.48em 0.55em;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84em;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(14, 165, 233, 0.65));
+      border-color: #7dd3fc;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .pill-btn.emerald.active {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.85), rgba(16, 185, 129, 0.65));
+      border-color: #6ee7b7;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-btn.amber.active {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.85), rgba(245, 158, 11, 0.65));
+      border-color: #fcd34d;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3em;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84em;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--accent-amber);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 5px;
+      background: rgba(51, 65, 85, 0.9);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+    }
+
+    /* Magnified Instrument Scale Canvas */
+    .zoom-canvas-wrap {
+      background: #020617;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 0.35em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25em;
+    }
+
+    .zoom-canvas-label {
+      font-size: 0.74em;
+      color: var(--accent-cyan);
+      display: flex;
+      justify-content: space-between;
+      padding: 0 0.2em;
+    }
+
+    canvas.scale-zoom {
+      width: 100%;
+      height: 82px;
+      border-radius: 6px;
+      background: #0b1324;
+      display: block;
+    }
+
+    /* Step-by-Step Calculation Readout */
+    .calc-table {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32em;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 0.65em 0.8em;
+      font-size: 0.84em;
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+      padding-bottom: 0.24em;
+    }
+
+    .calc-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .calc-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .calc-result {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 0.5em 0.7em;
+      margin-top: 0.25em;
+      font-weight: 700;
+      color: #6ee7b7;
+      text-align: center;
+      font-size: 0.94em;
+    }
+
+    /* Full Overlay Mode for Module 7 (Formula Hub & SSC Exam Prep) */
+    #full-overlay-panel {
+      pointer-events: auto;
+      width: 100%;
+      height: 100%;
+      background: rgba(9, 15, 30, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.2em 1.5em;
+      display: none;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.3em;
+      overflow-y: auto;
+    }
+
+    #full-overlay-panel.active {
+      display: grid;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65em;
+      margin-top: 0.5em;
+    }
+
+    .f-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 0.65em 0.8em;
+    }
+
+    .f-card-title {
+      font-size: 0.82em;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      margin-bottom: 0.25em;
+    }
+
+    .f-card-eq {
+      font-family: 'JetBrains Mono', 'Hind Siliguri', monospace;
+      font-size: 0.95em;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .f-card-note {
+      font-size: 0.75em;
+      color: var(--text-muted);
+      margin-top: 0.2em;
+    }
+
+    .quiz-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 1em 1.2em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75em;
+    }
+
+    .quiz-option {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 9px;
+      padding: 0.6em 0.9em;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.9em;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(14, 165, 233, 0.2);
+    }
+
+    .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+
+    /* Bottom Module Navigation Bar */
+    #bottom-nav {
+      position: relative;
+      z-index: 10;
+      height: 10.5%;
+      min-height: 56px;
+      padding: 0 1.2%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45em;
+      background: linear-gradient(0deg, rgba(7, 13, 27, 0.95) 0%, rgba(7, 13, 27, 0.75) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 76%;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8em;
+      font-weight: 600;
+      padding: 0 0.4em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn span.num {
+      font-size: 0.72em;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .nav-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+      color: #fff;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(16, 185, 129, 0.75));
+      border-color: #7dd3fc;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.active span.num {
+      color: #fef08a;
+    }
+
+    /* 3D Floating Label */
+    #scene-caption {
+      position: absolute;
+      bottom: 12.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.35em 1.1em;
+      border-radius: 999px;
+      font-size: 0.84em;
+      color: #e2e8f0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="app-wrapper">
+    <!-- 3D WebGL Canvas -->
+    <div id="webgl-container"></div>
+
+    <!-- Top Smart Board Bar -->
+    <header id="top-bar">
+      <div class="brand-box">
+        <span class="brand-badge">৯ম-১০ম শ্রেণি • পদার্থবিজ্ঞান</span>
+        <div>
+          <div class="brand-title">অধ্যায় ১: ভৌত রাশি ও পরিমাপ (3D ইন্টারঅ্যাক্টিভ ল্যাব)</div>
+          <div class="brand-subtitle" id="active-topic-subtitle">মডিউল ১: ভৌত রাশি ও এর প্রকারভেদ (মৌলিক ও লব্ধ রাশি)</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="gesture-hint">
+          <span>☝️ <b>১-আঙুল:</b> যন্ত্র চালনা</span>
+          <span>✌️ <b>২-আঙুল:</b> জুম ও রোটেট</span>
+          <span>🤟 <b>৩-আঙুল:</b> প্যান</span>
+        </div>
+        <button class="btn-top" id="btn-reset-view" title="ক্যামেরা রিসেট করুন">
+          🔄 রিসেট ভিউ
+        </button>
+        <button class="btn-top btn-fullscreen" id="btn-fullscreen" title="ফুলস্ক্রিন মোড">
+          ⛶ ফুলস্ক্রিন
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main id="workspace">
+      <!-- Left Panel: Theory, Definitions & Controls -->
+      <aside class="glass-panel" id="left-panel"></aside>
+
+      <!-- Center Prompt Banner -->
+      <div id="center-hud">
+        <div class="interaction-banner" id="interaction-hint">
+          <span class="pulse-dot"></span>
+          <span id="hint-text">স্ক্রিনে আঙুল বা মাউস ড্র্যাগ করে ত্রিমাত্রিক মডেলটি ঘুরিয়ে দেখো</span>
+        </div>
+      </div>
+
+      <!-- Right Panel: Live Readings, Zoomed Scales & Calculations -->
+      <aside class="glass-panel" id="right-panel"></aside>
+
+      <!-- Module 7 Full Overlay Panel -->
+      <section id="full-overlay-panel"></section>
+    </main>
+
+    <div id="scene-caption">ত্রিমাত্রিক দৃশ্য: মৌলিক রাশি (৭টি) বনাম লব্ধ রাশি তুলনা</div>
+
+    <!-- Bottom Module Switcher -->
+    <nav id="bottom-nav">
+      <button class="nav-btn active" data-mod="1">
+        <span class="num">মডিউল ০১</span>
+        <span>ভৌত রাশি ও প্রকারভেদ</span>
+      </button>
+      <button class="nav-btn" data-mod="2">
+        <span class="num">মডিউল ০২</span>
+        <span>SI একক ও বৈজ্ঞানিক প্রতীক</span>
+      </button>
+      <button class="nav-btn" data-mod="3">
+        <span class="num">মডিউল ০৩</span>
+        <span>মাত্রা ও মাত্রাসমীকরণ</span>
+      </button>
+      <button class="nav-btn" data-mod="4">
+        <span class="num">মডিউল ০৪</span>
+        <span>স্লাইড ক্যালিপার্স (3D)</span>
+      </button>
+      <button class="nav-btn" data-mod="5">
+        <span class="num">মডিউল ০৫</span>
+        <span>স্ক্রু গজ (3D)</span>
+      </button>
+      <button class="nav-btn" data-mod="6">
+        <span class="num">মডিউল ০৬</span>
+        <span>পরিমাপের ত্রুটি ও আপেক্ষিক ত্রুটি</span>
+      </button>
+      <button class="nav-btn" data-mod="7">
+        <span class="num">মডিউল ০৭</span>
+        <span>সূত্রাবলি ও SSC প্রস্তুতি</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BENGALI NUMBER & HELPER UTILITIES
+    // =========================================================================
+    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBn(val, decimals = null) {
+      let str = decimals !== null ? Number(val).toFixed(decimals) : String(val);
+      return str.replace(/\d/g, d => bnDigits[d]);
+    }
+
+    // =========================================================================
+    // 2. FULLSCREEN & SMART BOARD LOCK
+    // =========================================================================
+    const appWrapper = document.getElementById('app-wrapper');
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (appWrapper.requestFullscreen) appWrapper.requestFullscreen();
+        else if (appWrapper.webkitRequestFullscreen) appWrapper.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.innerHTML = document.fullscreenElement ? '🗗 স্বাভাবিক স্ক্রিন' : '⛶ ফুলস্ক্রিন';
+      setTimeout(onWindowResize, 60);
+    });
+
+    // Prevent default browser pinch-zoom/scroll inside canvas
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('gesturechange', e => e.preventDefault());
+
+    // =========================================================================
+    // 3. THREE.JS CORE ENGINE & STUDIO LIGHTING
+    // =========================================================================
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060b17, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 150);
+    const defaultCamState = {
+      target: new THREE.Vector3(0, 0.3, 0),
+      radius: 10.5,
+      theta: 0.18,
+      phi: 1.25
+    };
+    let camState = {
+      target: defaultCamState.target.clone(),
+      radius: defaultCamState.radius,
+      theta: defaultCamState.theta,
+      phi: defaultCamState.phi
+    };
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    container.appendChild(renderer.domElement);
+
+    function updateCameraTransform() {
+      camState.phi = Math.max(0.25, Math.min(Math.PI - 0.25, camState.phi));
+      camState.radius = Math.max(3.2, Math.min(26, camState.radius));
+      const x = camState.target.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+      const y = camState.target.y + camState.radius * Math.cos(camState.phi);
+      const z = camState.target.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.target);
+    }
+
+    function resetCameraView(custom = null) {
+      const cfg = custom || defaultCamState;
+      camState.target.copy(cfg.target);
+      camState.radius = cfg.radius;
+      camState.theta = cfg.theta;
+      camState.phi = cfg.phi;
+      updateCameraTransform();
+    }
+
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+      resetCameraView(moduleCameraPresets[currentModule]);
+    });
+
+    // Studio Lighting Setup
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(7, 12, 9);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+    rimLight.position.set(-8, 6, -7);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.PointLight(0x10b981, 0.55, 25);
+    fillLight.position.set(0, -3, 6);
+    scene.add(fillLight);
+
+    // Subtle Scientific Lab Grid Floor
+    const gridHelper = new THREE.GridHelper(24, 24, 0x1e3a8a, 0x0f172a);
+    gridHelper.position.y = -2.2;
+    scene.add(gridHelper);
+
+    // PBR Materials Library
+    const materials = {
+      brushedSteel: new THREE.MeshStandardMaterial({
+        color: 0xd1d5db,
+        metalness: 0.86,
+        roughness: 0.24
+      }),
+      darkSteel: new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        metalness: 0.82,
+        roughness: 0.32
+      }),
+      chrome: new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        metalness: 0.94,
+        roughness: 0.12
+      }),
+      brass: new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        metalness: 0.85,
+        roughness: 0.22
+      }),
+      copper: new THREE.MeshStandardMaterial({
+        color: 0xea580c,
+        metalness: 0.84,
+        roughness: 0.25
+      }),
+      cyanGlass: new THREE.MeshPhysicalMaterial({
+        color: 0x0ea5e9,
+        metalness: 0.1,
+        roughness: 0.15,
+        transmission: 0.55,
+        transparent: true,
+        opacity: 0.82
+      }),
+      emeraldMat: new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        metalness: 0.35,
+        roughness: 0.3
+      }),
+      roseMat: new THREE.MeshStandardMaterial({
+        color: 0xf43f5e,
+        metalness: 0.35,
+        roughness: 0.3
+      }),
+      violetMat: new THREE.MeshStandardMaterial({
+        color: 0x8b5cf6,
+        metalness: 0.35,
+        roughness: 0.3
+      })
+    };
+
+    // Helper: Create Dynamic Canvas Texture for 3D Rulers & Scales
+    function createScaleTexture(width, height, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = width;
+      c.height = height;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, width, height);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // Helper: Create Floating 3D Text Sprite
+    function createTextSprite(text, bgColor = 'rgba(15,23,42,0.88)', textColor = '#f8fafc', scale = 1.4) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(12, 16, 488, 96, 24);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 36px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 66);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(scale * 2.2, scale * 0.55, 1);
+      return sprite;
+    }
+
+    // =========================================================================
+    // 4. MODULE SCENE GROUPS & STATE
+    // =========================================================================
+    const moduleGroups = {};
+    for (let i = 1; i <= 7; i++) {
+      moduleGroups[i] = new THREE.Group();
+      moduleGroups[i].visible = false;
+      scene.add(moduleGroups[i]);
+    }
+
+    let currentModule = 1;
+    const moduleCameraPresets = {
+      1: { target: new THREE.Vector3(0, 0.2, 0), radius: 10.5, theta: 0.15, phi: 1.25 },
+      2: { target: new THREE.Vector3(0, 0.2, 0), radius: 9.8, theta: 0.1, phi: 1.22 },
+      3: { target: new THREE.Vector3(0, 0.4, 0), radius: 9.5, theta: 0.22, phi: 1.24 },
+      4: { target: new THREE.Vector3(0.4, 0.1, 0), radius: 8.6, theta: 0.04, phi: 1.42 },
+      5: { target: new THREE.Vector3(0.2, 0.1, 0), radius: 8.2, theta: 0.08, phi: 1.38 },
+      6: { target: new THREE.Vector3(0, 0.2, 0), radius: 9.2, theta: 0.28, phi: 1.22 },
+      7: { target: new THREE.Vector3(0, 0, 0), radius: 11, theta: 0, phi: 1.3 }
+    };
+
+    // =========================================================================
+    // MODULE 1: ভৌত রাশি ও এর প্রকারভেদ (PHYSICAL QUANTITIES & TYPES)
+    // =========================================================================
+    const mod1State = {
+      category: 'fundamental', // 'fundamental' | 'derived'
+      selectedIdx: 0
+    };
+
+    const fundamentalQuantities = [
+      { name: 'দৈর্ঘ্য (Length)', unit: 'মিটার (m)', dim: '[L]', desc: 'দুটি বিন্দুর মধ্যবর্তী দূরত্ব। এটি স্বাধীন, অন্য কোনো রাশির ওপর নির্ভর করে না।' },
+      { name: 'ভর (Mass)', unit: 'কিলোগ্রাম (kg)', dim: '[M]', desc: 'বস্তুর মোট পদার্থের পরিমাণ। স্থান পরিবর্তনে ভরের পরিবর্তন হয় না।' },
+      { name: 'সময় (Time)', unit: 'সেকেন্ড (s)', dim: '[T]', desc: 'ঘটনার স্থায়িত্বকাল বা দুটি ঘটনার মধ্যবর্তী ব্যবধান।' },
+      { name: 'তাপমাত্রা (Temperature)', unit: 'কেলভিন (K)', dim: '[Θ]', desc: 'বস্তুর তাপীয় অবস্থা যা তাপ প্রবাহের দিক নির্ধারণ করে।' },
+      { name: 'তড়িৎ প্রবাহ (Electric Current)', unit: 'অ্যাম্পিয়ার (A)', dim: '[I]', desc: 'পরিবাহীর প্রস্থচ্ছেদের মধ্য দিয়ে একক সময়ে প্রবাহিত চার্জ।' },
+      { name: 'দীপন তীব্রতা (Luminous Intensity)', unit: 'ক্যান্ডেলা (cd)', dim: '[J]', desc: 'নির্দিষ্ট দিকে একক ঘনকোণে নির্গত আলোক ফ্লাক্স।' },
+      { name: 'পদার্থের পরিমাণ (Amount of Substance)', unit: 'মোল (mol)', dim: '[N]', desc: '০.০১২ kg কার্বন-১২ এ যে পরিমাণ পরমাণু থাকে তার সমসংখ্যক কণা।' }
+    ];
+
+    const derivedQuantities = [
+      { name: 'বেগ (Velocity)', formula: 'বেগ = সরণ ÷ সময়', unit: 'm s⁻¹', dim: '[LT⁻¹]', desc: 'দৈর্ঘ্য ও সময়—এই দুটি মৌলিক রাশি থেকে লব্ধ।' },
+      { name: 'ত্বরণ (Acceleration)', formula: 'ত্বরণ = বেগ বৃদ্ধি ÷ সময়', unit: 'm s⁻²', dim: '[LT⁻²]', desc: 'দৈর্ঘ্য এবং সময়ের বর্গের অনুপাত থেকে গঠিত।' },
+      { name: 'বল (Force)', formula: 'বল = ভর × ত্বরণ', unit: 'নিউটন (N) = kg·m·s⁻²', dim: '[MLT⁻²]', desc: 'ভর, দৈর্ঘ্য ও সময়—তিনটি মৌলিক রাশির সমন্বয়ে তৈরি।' },
+      { name: 'কাজ (Work)', formula: 'কাজ = বল × সরণ', unit: 'জুল (J) = kg·m²·s⁻²', dim: '[ML²T⁻²]', desc: 'বল এবং বলের দিকে সরণের গুণফল।' }
+    ];
+
+    let mod1Meshes = [];
+    let mod1AnimatedCart = null;
+
+    function buildModule1() {
+      const grp = moduleGroups[1];
+      grp.clear();
+      mod1Meshes = [];
+      mod1AnimatedCart = null;
+
+      if (mod1State.category === 'fundamental') {
+        const colors = [0x38bdf8, 0xf59e0b, 0x10b981, 0xf43f5e, 0xa78bfa, 0xfacc15, 0x2dd4bf];
+        fundamentalQuantities.forEach((q, idx) => {
+          const itemGrp = new THREE.Group();
+          const angle = (idx / 7) * Math.PI * 2;
+          const rad = 3.1;
+          itemGrp.position.set(Math.cos(angle) * rad, 0.2, Math.sin(angle) * rad);
+
+          // Distinct 3D symbol object for each fundamental quantity
+          let mesh;
+          const mat = new THREE.MeshStandardMaterial({
+            color: colors[idx],
+            metalness: 0.45,
+            roughness: 0.25,
+            emissive: idx === mod1State.selectedIdx ? colors[idx] : 0x000000,
+            emissiveIntensity: idx === mod1State.selectedIdx ? 0.35 : 0
+          });
+
+          if (idx === 0) mesh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 0.22), mat); // Length bar
+          else if (idx === 1) mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.85, 32), mat); // Mass weight
+          else if (idx === 2) mesh = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 16, 36), mat); // Clock ring
+          else if (idx === 3) mesh = new THREE.Mesh(new THREE.SphereGeometry(0.48, 28, 28), mat); // Thermal sphere
+          else if (idx === 4) mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), mat); // Current crystal
+          else if (idx === 5) mesh = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.95, 24), mat); // Light cone
+          else mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.52), mat); // Mole cluster
+
+          mesh.castShadow = true;
+          itemGrp.add(mesh);
+
+          // Pedestal ring
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.58, 0.72, 32),
+            new THREE.MeshBasicMaterial({
+              color: idx === mod1State.selectedIdx ? 0xfbbf24 : 0x38bdf8,
+              side: THREE.DoubleSide
+            })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = -0.65;
+          itemGrp.add(ring);
+
+          const label = createTextSprite(q.name.split(' ')[0] + ' ' + q.dim, 'rgba(15,23,42,0.85)', '#fff', 0.95);
+          label.position.y = 1.05;
+          itemGrp.add(label);
+
+          grp.add(itemGrp);
+          mod1Meshes.push({ group: itemGrp, mesh, idx });
+        });
+
+        // Central Core Hub
+        const core = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.85, 1),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, wireframe: true })
+        );
+        core.position.y = 0.2;
+        grp.add(core);
+        const coreLabel = createTextSprite('৭টি মৌলিক রাশি (স্বাধীন)', 'rgba(2,132,199,0.9)', '#fff', 1.25);
+        coreLabel.position.y = 1.45;
+        grp.add(coreLabel);
+      } else {
+        // Derived Quantities Demo: Track + Moving Block + Force Vector Arrow
+        const track = new THREE.Mesh(
+          new THREE.BoxGeometry(7.2, 0.25, 1.8),
+          materials.darkSteel
+        );
+        track.position.y = -0.6;
+        grp.add(track);
+
+        const cartGroup = new THREE.Group();
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 0.85, 0.95),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.25 })
+        );
+        block.position.y = 0.0;
+        cartGroup.add(block);
+
+        // Force Vector Arrow
+        const arrowShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 16), materials.brass);
+        arrowShaft.rotation.z = -Math.PI / 2;
+        arrowShaft.position.set(1.25, 0.1, 0);
+        cartGroup.add(arrowShaft);
+
+        const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 20), materials.brass);
+        arrowHead.rotation.z = -Math.PI / 2;
+        arrowHead.position.set(2.0, 0.1, 0);
+        cartGroup.add(arrowHead);
+
+        const q = derivedQuantities[mod1State.selectedIdx];
+        const cartLabel = createTextSprite(`${q.name} = ${q.dim}`, 'rgba(16,185,129,0.9)', '#fff', 1.3);
+        cartLabel.position.y = 1.15;
+        cartGroup.add(cartLabel);
+
+        grp.add(cartGroup);
+        mod1AnimatedCart = cartGroup;
+      }
+    }
+
+    // =========================================================================
+    // MODULE 2: SI একক ও বৈজ্ঞানিক প্রতীক (SI UNITS & SCIENTIFIC NOTATION)
+    // =========================================================================
+    const mod2State = {
+      exponent: 0 // -15 to +26
+    };
+
+    const scaleMilestones = [
+      { exp: -15, label: 'প্রোটনের ব্যাসার্ধ', val: '১.০ × ১০⁻¹⁵ m', prefix: 'ফেমটো (fm)', color: 0xf43f5e },
+      { exp: -10, label: 'হাইড্রোজেন পরমাণু', val: '১.০ × ১০⁻¹⁰ m', prefix: 'অ্যাংস্ট্রম (Å)', color: 0xa78bfa },
+      { exp: -6, label: 'লোহিত রক্তকণিকা', val: '৭.০ × ১০⁻⁶ m', prefix: 'মাইক্রো (μm)', color: 0xfb7185 },
+      { exp: -3, label: 'বালুকণা / মিলিমিটার', val: '১.০ × ১০⁻³ m', prefix: 'মিলি (mm)', color: 0xf59e0b },
+      { exp: 0, label: 'আদর্শ ১ মিটার দণ্ড ও ১ kg সিলিন্ডার', val: '১.০ × ১০⁰ m', prefix: 'মৌলিক SI একক (m, kg, s)', color: 0x10b981 },
+      { exp: 3, label: '১ কিলোমিটার দূরত্ব', val: '১.০ × ১০³ m', prefix: 'কিলো (km)', color: 0x38bdf8 },
+      { exp: 7, label: 'পৃথিবীর ব্যাস', val: '১.২৭ × ১০⁷ m', prefix: 'মেগা (Mm)', color: 0x0ea5e9 },
+      { exp: 11, label: 'সূর্য থেকে পৃথিবীর দূরত্ব', val: '১.৫ × ১০¹¹ m', prefix: 'গিগা (Gm)', color: 0xfacc15 },
+      { exp: 26, label: 'দৃশ্যমান মহাবিশ্বের ব্যাসার্ধ', val: '৪.৪ × ১০²⁶ m', prefix: 'মহাজাগতিক স্কেল', color: 0xc084fc }
+    ];
+
+    let mod2StandardGroup = null;
+    let mod2ScaleOrb = null;
+
+    function buildModule2() {
+      const grp = moduleGroups[2];
+      grp.clear();
+
+      // 1. Standard 1-Meter Ruler Bar
+      const rulerTex = createScaleTexture(1024, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0f172a';
+        for (let i = 0; i <= 100; i++) {
+          const x = 20 + (i / 100) * (w - 40);
+          const tickH = i % 10 === 0 ? 55 : i % 5 === 0 ? 38 : 22;
+          ctx.fillRect(x - 1.5, 0, 3, tickH);
+          if (i % 10 === 0) {
+            ctx.font = 'bold 24px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(i + 'cm', x, 88);
+          }
+        }
+      });
+
+      const meterStick = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, 0.14, 0.45),
+        new THREE.MeshStandardMaterial({ map: rulerTex, roughness: 0.35, metalness: 0.2 })
+      );
+      meterStick.position.set(0, -0.8, 1.3);
+      grp.add(meterStick);
+
+      const mLabel = createTextSprite('আদর্শ দৈর্ঘ্য: ১ মিটার (1 m)', 'rgba(15,23,42,0.88)', '#fde047', 1.0);
+      mLabel.position.set(0, -0.25, 1.3);
+      grp.add(mLabel);
+
+      // 2. Standard 1-kg Platinum-Iridium Cylinder
+      const kgGroup = new THREE.Group();
+      kgGroup.position.set(-2.3, 0.35, -0.5);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.9, 40), materials.chrome);
+      kgGroup.add(cyl);
+      const glassDome = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.65, 1.25, 32, 1, true),
+        materials.cyanGlass
+      );
+      glassDome.position.y = 0.12;
+      kgGroup.add(glassDome);
+      const kgLabel = createTextSprite('১ কিলোগ্রাম (1 kg)', 'rgba(15,23,42,0.88)', '#7dd3fc', 0.95);
+      kgLabel.position.y = 1.15;
+      kgGroup.add(kgLabel);
+      grp.add(kgGroup);
+
+      // 3. Digital Stopwatch Model
+      const watchGroup = new THREE.Group();
+      watchGroup.position.set(2.3, 0.35, -0.5);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.22, 36), materials.darkSteel);
+      body.rotation.x = Math.PI / 2;
+      watchGroup.add(body);
+      const dial = new THREE.Mesh(
+        new THREE.CircleGeometry(0.5, 32),
+        new THREE.MeshBasicMaterial({ color: 0x064e3b })
+      );
+      dial.position.z = 0.12;
+      watchGroup.add(dial);
+      const sLabel = createTextSprite('সময়ের একক: ১ সেকেন্ড (1 s)', 'rgba(15,23,42,0.88)', '#6ee7b7', 0.95);
+      sLabel.position.y = 1.15;
+      watchGroup.add(sLabel);
+      grp.add(watchGroup);
+
+      // 4. Central Scientific Notation Dynamic Sphere
+      mod2ScaleOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.85, 36, 36),
+        new THREE.MeshStandardMaterial({
+          color: 0x10b981,
+          emissive: 0x059669,
+          emissiveIntensity: 0.35,
+          wireframe: false,
+          roughness: 0.25,
+          metalness: 0.5
+        })
+      );
+      mod2ScaleOrb.position.set(0, 0.55, -0.6);
+      grp.add(mod2ScaleOrb);
+    }
+
+    function updateModule2Visuals() {
+      if (!mod2ScaleOrb) return;
+      const exp = mod2State.exponent;
+      // Map exponent [-15, 26] smoothly to visual scale [0.35, 1.85]
+      const norm = (exp + 15) / 41;
+      const s = 0.38 + norm * 1.45;
+      mod2ScaleOrb.scale.set(s, s, s);
+      const hue = (1 - norm) * 0.65;
+      mod2ScaleOrb.material.color.setHSL(hue, 0.85, 0.52);
+      mod2ScaleOrb.material.emissive.setHSL(hue, 0.85, 0.25);
+    }
+
+    // =========================================================================
+    // MODULE 3: মাত্রা ও মাত্রাসমীকরণ (DIMENSIONS & DIMENSIONAL EQUATIONS)
+    // =========================================================================
+    const mod3State = {
+      selectedFormulaIdx: 0
+    };
+
+    const dimensionFormulas = [
+      {
+        name: 'বেগ (Velocity, v)',
+        eq: '[v] = [LT⁻¹]',
+        m: 0, l: 1, t: -1,
+        steps: [
+          'বেগ = সরণ ÷ সময়',
+          'সরণের মাত্রা = [L] এবং সময়ের মাত্রা = [T]',
+          'সুতরাং, [v] = [L] / [T] = [LT⁻¹]'
+        ],
+        examNote: 'SSC প্রশ্ন: বেগ ও দ্রুতির মাত্রা একই — [LT⁻¹]।'
+      },
+      {
+        name: 'ত্বরণ (Acceleration, a)',
+        eq: '[a] = [LT⁻²]',
+        m: 0, l: 1, t: -2,
+        steps: [
+          'ত্বরণ = বেগ পরিবর্তন ÷ সময়',
+          'বেগের মাত্রা = [LT⁻¹] এবং সময়ের মাত্রা = [T]',
+          'সুতরাং, [a] = [LT⁻¹] / [T] = [LT⁻²]'
+        ],
+        examNote: 'SSC প্রশ্ন: অভিকর্ষজ ত্বরণ (g) এর মাত্রাও [LT⁻²]।'
+      },
+      {
+        name: 'বল (Force, F)',
+        eq: '[F] = [MLT⁻²]',
+        m: 1, l: 1, t: -2,
+        steps: [
+          'বল = ভর × ত্বরণ',
+          'ভরের মাত্রা = [M] এবং ত্বরণের মাত্রা = [LT⁻²]',
+          'সুতরাং, [F] = [M] × [LT⁻²] = [MLT⁻²]'
+        ],
+        examNote: 'সর্বাধিক কমন SSC প্রশ্ন: বলের মাত্রাসমীকরণ [MLT⁻²]।'
+      },
+      {
+        name: 'কাজ / শক্তি (Work / Energy, W)',
+        eq: '[W] = [ML²T⁻²]',
+        m: 1, l: 2, t: -2,
+        steps: [
+          'কাজ = বল × সরণ',
+          'বলের মাত্রা = [MLT⁻²] এবং সরণের মাত্রা = [L]',
+          'সুতরাং, [W] = [MLT⁻²] × [L] = [ML²T⁻²]'
+        ],
+        examNote: 'কাজ, গতিশক্তি, বিভবশক্তি ও তাপশক্তির মাত্রা অভিন্ন: [ML²T⁻²]।'
+      },
+      {
+        name: 'ক্ষমতা (Power, P)',
+        eq: '[P] = [ML²T⁻³]',
+        m: 1, l: 2, t: -3,
+        steps: [
+          'ক্ষমতা = কাজ ÷ সময়',
+          'কাজের মাত্রা = [ML²T⁻²] এবং সময়ের মাত্রা = [T]',
+          'সুতরাং, [P] = [ML²T⁻²] / [T] = [ML²T⁻³]'
+        ],
+        examNote: 'SSC প্রশ্ন: ক্ষমতার মাত্রা [ML²T⁻³]।'
+      },
+      {
+        name: 'চাপ / পীড়ন (Pressure, P)',
+        eq: '[P] = [ML⁻¹T⁻²]',
+        m: 1, l: -1, t: -2,
+        steps: [
+          'চাপ = বল ÷ ক্ষেত্রফল',
+          'বলের মাত্রা = [MLT⁻²] এবং ক্ষেত্রফলের মাত্রা = [L²]',
+          'সুতরাং, [P] = [MLT⁻²] / [L²] = [ML⁻¹T⁻²]'
+        ],
+        examNote: 'চাপ, পীড়ন ও ইয়ং-এর গুণাঙ্কের মাত্রা একই: [ML⁻¹T⁻²]।'
+      },
+      {
+        name: 'ঘনত্ব (Density, ρ)',
+        eq: '[ρ] = [ML⁻³]',
+        m: 1, l: -3, t: 0,
+        steps: [
+          'ঘনত্ব = ভর ÷ আয়তন',
+          'ভরের মাত্রা = [M] এবং আয়তনের মাত্রা = [L³]',
+          'সুতরাং, [ρ] = [M] / [L³] = [ML⁻³]'
+        ],
+        examNote: 'ঘনত্বের মাত্রায় সময় [T] অনুপস্থিত অর্থাৎ [T⁰]।'
+      }
+    ];
+
+    function buildModule3() {
+      const grp = moduleGroups[3];
+      grp.clear();
+
+      const item = dimensionFormulas[mod3State.selectedFormulaIdx];
+      const pillars = [
+        { symbol: '[M]', name: 'ভর', power: item.m, x: -2.4, color: 0xf59e0b },
+        { symbol: '[L]', name: 'দৈর্ঘ্য', power: item.l, x: 0, color: 0x38bdf8 },
+        { symbol: '[T]', name: 'সময়', power: item.t, x: 2.4, color: 0xf43f5e }
+      ];
+
+      // Base platform
+      const base = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.24, 2.4), materials.darkSteel);
+      base.position.y = -0.8;
+      grp.add(base);
+
+      pillars.forEach(p => {
+        const count = Math.abs(p.power);
+        const isNeg = p.power < 0;
+
+        if (count === 0) {
+          // Ghost placeholder for power 0
+          const ghost = new THREE.Mesh(
+            new THREE.BoxGeometry(1.3, 0.35, 1.3),
+            new THREE.MeshBasicMaterial({ color: p.color, wireframe: true })
+          );
+          ghost.position.set(p.x, -0.45, 0);
+          grp.add(ghost);
+        } else {
+          for (let i = 0; i < count; i++) {
+            const block = new THREE.Mesh(
+              new THREE.BoxGeometry(1.35, 0.68, 1.35),
+              new THREE.MeshStandardMaterial({
+                color: isNeg ? 0x991b1b : p.color,
+                emissive: isNeg ? 0x7f1d1d : p.color,
+                emissiveIntensity: 0.22,
+                metalness: 0.35,
+                roughness: 0.25
+              })
+            );
+            const yPos = isNeg ? -1.35 - i * 0.78 : -0.3 + i * 0.78;
+            block.position.set(p.x, yPos, 0);
+            block.castShadow = true;
+            grp.add(block);
+          }
+        }
+
+        const supStr = p.power === 0 ? '⁰' : p.power === 1 ? '¹' : p.power === 2 ? '²' : p.power === -1 ? '⁻¹' : p.power === -2 ? '⁻²' : '⁻³';
+        const lbl = createTextSprite(`${p.name}: ${p.symbol}${supStr}`, 'rgba(15,23,42,0.9)', '#fff', 1.05);
+        lbl.position.set(p.x, 2.25, 0);
+        grp.add(lbl);
+      });
+
+      const eqTitle = createTextSprite(`${item.name}  ⇒  ${item.eq}`, 'rgba(2,132,199,0.92)', '#fef08a', 1.45);
+      eqTitle.position.set(0, 3.15, 0);
+      grp.add(eqTitle);
+    }
+
+    // =========================================================================
+    // MODULE 4: স্লাইড ক্যালিপার্স (REALISTIC 3D SLIDE / VERNIER CALIPERS)
+    // =========================================================================
+    const vernierState = {
+      readingCm: 2.34, // True physical reading in cm (0 to 6.5 cm)
+      vc: 0.01,        // Vernier constant in cm (0.1 mm = 0.01 cm)
+      zeroError: 0,    // in Vernier divisions (-4 to +4)
+      objectType: 'sphere', // 'none' | 'sphere' | 'cylinder' | 'cube'
+      objectSizeCm: 2.34
+    };
+
+    let vernierMovableGroup = null;
+    let vernierTestObjectMesh = null;
+    const VERNIER_SCALE_WORLD_PER_CM = 0.95; // 1 cm = 0.95 world units
+
+    function buildModule4() {
+      const grp = moduleGroups[4];
+      grp.clear();
+
+      // 1. Main Scale Beam (মূল স্কেল)
+      const mainScaleTex = createScaleTexture(2048, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0f172a';
+        // 0 to 8 cm (80 mm)
+        const startX = 180;
+        const pxPerCm = 210;
+        for (let mm = 0; mm <= 80; mm++) {
+          const x = startX + (mm / 10) * pxPerCm;
+          const isCm = mm % 10 === 0;
+          const isHalf = mm % 5 === 0;
+          const tickH = isCm ? 75 : isHalf ? 52 : 34;
+          ctx.fillRect(x - 1.5, h - tickH, 3, tickH);
+          if (isCm) {
+            ctx.font = 'bold 34px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(mm / 10), x, h - 92);
+          }
+        }
+        ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
+        ctx.fillText('মূল স্কেল (cm)', 1450, 58);
+      });
+
+      const beamLength = 8.8;
+      const beam = new THREE.Mesh(
+        new THREE.BoxGeometry(beamLength, 0.72, 0.16),
+        new THREE.MeshStandardMaterial({ map: mainScaleTex, metalness: 0.78, roughness: 0.25 })
+      );
+      beam.position.set(1.2, 0.35, 0);
+      grp.add(beam);
+
+      // Fixed Lower External Jaw (স্থির চোয়াল)
+      const fixedJaw = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.85, 0.18), materials.brushedSteel);
+      fixedJaw.position.set(-2.35, -0.75, 0);
+      grp.add(fixedJaw);
+
+      // Fixed Upper Internal Jaw
+      const fixedUpperJaw = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.95, 0.16), materials.brushedSteel);
+      fixedUpperJaw.position.set(-2.32, 1.1, 0);
+      grp.add(fixedUpperJaw);
+
+      // 2. Movable Vernier Carriage Group (ভার্নিয়ার স্কেল ও চলমান চোয়াল)
+      vernierMovableGroup = new THREE.Group();
+
+      const vernierTex = createScaleTexture(512, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, w - 6, h - 6);
+        ctx.fillStyle = '#0f172a';
+        for (let v = 0; v <= 10; v++) {
+          const x = 40 + (v / 10) * (w - 80);
+          const tickH = v % 5 === 0 ? 72 : 48;
+          ctx.fillRect(x - 2, 0, 4, tickH);
+          if (v === 0 || v === 5 || v === 10) {
+            ctx.font = 'bold 34px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(v), x, 115);
+          }
+        }
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 30px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ভার্নিয়ার স্কেল', w / 2, 195);
+      });
+
+      const carriage = new THREE.Mesh(
+        new THREE.BoxGeometry(1.55, 0.84, 0.24),
+        new THREE.MeshStandardMaterial({ map: vernierTex, metalness: 0.82, roughness: 0.22 })
+      );
+      carriage.position.set(0.5, 0.25, 0.04);
+      vernierMovableGroup.add(carriage);
+
+      // Movable Lower Jaw
+      const movJaw = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.85, 0.18), materials.chrome);
+      movJaw.position.set(0.0, -0.75, 0.02);
+      vernierMovableGroup.add(movJaw);
+
+      // Movable Upper Jaw
+      const movUpperJaw = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.95, 0.16), materials.chrome);
+      movUpperJaw.position.set(-0.02, 1.1, 0.02);
+      vernierMovableGroup.add(movUpperJaw);
+
+      // Locking Screw on top
+      const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.35, 20), materials.brass);
+      screw.position.set(0.5, 0.82, 0.04);
+      vernierMovableGroup.add(screw);
+
+      // Depth Rod extending right
+      const depthRod = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.12, 0.08), materials.chrome);
+      depthRod.position.set(3.2, 0.35, -0.09);
+      vernierMovableGroup.add(depthRod);
+
+      grp.add(vernierMovableGroup);
+
+      // 3. Test Object between Jaws
+      vernierTestObjectMesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 36, 36), materials.brass);
+      grp.add(vernierTestObjectMesh);
+
+      updateVernierVisuals();
+    }
+
+    function updateVernierVisuals() {
+      if (!vernierMovableGroup) return;
+      const fixedJawInnerX = -2.075;
+      const jawGapWorld = vernierState.readingCm * VERNIER_SCALE_WORLD_PER_CM;
+      // movJaw inner edge is at x = -0.275 relative to vernierMovableGroup
+      vernierMovableGroup.position.x = fixedJawInnerX + jawGapWorld + 0.275;
+
+      // Update Test Object Mesh
+      if (vernierState.objectType === 'none') {
+        vernierTestObjectMesh.visible = false;
+      } else {
+        vernierTestObjectMesh.visible = true;
+        const objWorldSize = vernierState.objectSizeCm * VERNIER_SCALE_WORLD_PER_CM;
+        const r = objWorldSize / 2;
+        vernierTestObjectMesh.geometry.dispose();
+        if (vernierState.objectType === 'sphere') {
+          vernierTestObjectMesh.geometry = new THREE.SphereGeometry(r, 36, 36);
+          vernierTestObjectMesh.material = materials.brass;
+        } else if (vernierState.objectType === 'cylinder') {
+          vernierTestObjectMesh.geometry = new THREE.CylinderGeometry(r, r, 1.2, 36);
+          vernierTestObjectMesh.material = materials.copper;
+        } else {
+          vernierTestObjectMesh.geometry = new THREE.BoxGeometry(objWorldSize, objWorldSize, objWorldSize);
+          vernierTestObjectMesh.material = materials.emeraldMat;
+        }
+        vernierTestObjectMesh.position.set(fixedJawInnerX + r, -0.95, 0);
+      }
+
+      drawVernierZoomCanvas();
+      updateRightPanel();
+    }
+
+    function drawVernierZoomCanvas() {
+      const canvas = document.getElementById('vernier-zoom-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = 420;
+      const h = canvas.height = 96;
+
+      ctx.fillStyle = '#091122';
+      ctx.fillRect(0, 0, w, h);
+
+      // Apparent reading includes zero error offset
+      const apparentCm = Math.max(0, vernierState.readingCm + vernierState.zeroError * vernierState.vc);
+      const mmVal = apparentCm * 10;
+      const M_mm = Math.floor(mmVal + 1e-6);
+      const V = Math.round((mmVal - M_mm) * 10) % 10;
+
+      const centerMm = M_mm + 2;
+      const pxPerMm = 32;
+      const originX = w * 0.35 - centerMm * pxPerMm;
+
+      // Draw Main Scale (top half)
+      ctx.strokeStyle = '#94a3b8';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+
+      for (let m = Math.max(0, M_mm - 5); m <= M_mm + 14; m++) {
+        const x = originX + m * pxPerMm;
+        const isCm = m % 10 === 0;
+        const tickLen = isCm ? 26 : m % 5 === 0 ? 19 : 13;
+        ctx.beginPath();
+        ctx.moveTo(x, 44);
+        ctx.lineTo(x, 44 - tickLen);
+        ctx.stroke();
+        if (isCm) {
+          ctx.fillText((m / 10) + 'cm', x, 15);
+        }
+      }
+
+      // Divider line
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 46);
+      ctx.lineTo(w, 46);
+      ctx.stroke();
+
+      // Draw Vernier Scale (bottom half) - 10 vernier div = 9 main mm
+      const vZeroX = originX + mmVal * pxPerMm;
+      for (let v = 0; v <= 10; v++) {
+        const vx = vZeroX + v * (0.9 * pxPerMm);
+        const isCoincide = v === V;
+        ctx.strokeStyle = isCoincide ? '#10b981' : '#38bdf8';
+        ctx.lineWidth = isCoincide ? 2.5 : 1.3;
+        const tickLen = v % 5 === 0 ? 24 : 15;
+        ctx.beginPath();
+        ctx.moveTo(vx, 48);
+        ctx.lineTo(vx, 48 + tickLen);
+        ctx.stroke();
+
+        if (v === 0 || v === 5 || v === 10 || isCoincide) {
+          ctx.fillStyle = isCoincide ? '#6ee7b7' : '#7dd3fc';
+          ctx.fillText(String(v), vx, 88);
+        }
+      }
+    }
+
+    // =========================================================================
+    // MODULE 5: স্ক্রু গজ (REALISTIC 3D SCREW GAUGE / MICROMETER)
+    // =========================================================================
+    const screwState = {
+      readingMm: 4.68,     // True thickness/diameter in mm (0 to 12 mm)
+      pitchMm: 1.0,        // 1.0 mm or 0.5 mm
+      divisions: 100,      // 100 or 50
+      zeroError: 0,        // in circular divisions (-5 to +5)
+      objectType: 'wire',  // 'none' | 'wire' | 'sheet'
+      objectSizeMm: 4.68
+    };
+
+    let screwSpindleMesh = null;
+    let screwThimbleGroup = null;
+    let screwTestObjMesh = null;
+    const SCREW_WORLD_PER_MM = 0.22;
+
+    function buildModule5() {
+      const grp = moduleGroups[5];
+      grp.clear();
+
+      // 1. U-Frame (U-আকৃতির ফ্রেম)
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-2.6, 0.3, 0),
+        new THREE.Vector3(-2.7, -1.35, 0),
+        new THREE.Vector3(-1.2, -2.05, 0),
+        new THREE.Vector3(0.4, -1.35, 0),
+        new THREE.Vector3(0.45, 0.3, 0)
+      ]);
+      const uFrame = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 48, 0.26, 20, false),
+        materials.darkSteel
+      );
+      grp.add(uFrame);
+
+      // Fixed Anvil (নেহাই / স্থির দণ্ড)
+      const anvil = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.65, 24), materials.chrome);
+      anvil.rotation.z = Math.PI / 2;
+      anvil.position.set(-2.35, 0.3, 0);
+      grp.add(anvil);
+
+      // 2. Sleeve / Linear Scale Cylinder (রৈখিক স্কেল)
+      const sleeveTex = createScaleTexture(1024, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0f172a';
+        // Datum line (রৈখিক স্কেলের মূল দাগ)
+        ctx.fillRect(0, h / 2 - 3, w, 6);
+        const startX = 60;
+        const pxPerMm = 68;
+        for (let mm = 0; mm <= 13; mm++) {
+          const x = startX + mm * pxPerMm;
+          ctx.fillRect(x - 2, h / 2 - 42, 4, 42);
+          if (mm % 5 === 0) {
+            ctx.font = 'bold 30px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(mm), x, h / 2 - 54);
+          }
+          // Half-mm marks below datum line
+          ctx.fillRect(x + pxPerMm / 2 - 1.5, h / 2, 3, 28);
+        }
+      });
+
+      const sleeve = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.38, 0.38, 3.1, 36),
+        new THREE.MeshStandardMaterial({ map: sleeveTex, metalness: 0.78, roughness: 0.25 })
+      );
+      sleeve.rotation.z = -Math.PI / 2;
+      sleeve.position.set(1.9, 0.3, 0);
+      grp.add(sleeve);
+
+      // 3. Movable Spindle (স্ক্রু দণ্ড)
+      screwSpindleMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 3.2, 24), materials.chrome);
+      screwSpindleMesh.rotation.z = Math.PI / 2;
+      grp.add(screwSpindleMesh);
+
+      // 4. Rotating Thimble + Ratchet Group (বৃত্তাকার স্কেল ও র‍্যাচেট)
+      screwThimbleGroup = new THREE.Group();
+
+      const thimbleTex = createScaleTexture(512, 1024, (ctx, w, h) => {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0f172a';
+        for (let d = 0; d < 100; d++) {
+          const y = (d / 100) * h;
+          const isMajor = d % 10 === 0;
+          const isFive = d % 5 === 0;
+          const tickW = isMajor ? 140 : isFive ? 105 : 70;
+          ctx.fillRect(0, y - 2, tickW, 4);
+          if (isMajor) {
+            ctx.font = 'bold 36px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(d), 155, y);
+          }
+        }
+      });
+
+      const thimble = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.52, 0.44, 2.2, 40),
+        new THREE.MeshStandardMaterial({ map: thimbleTex, metalness: 0.82, roughness: 0.22 })
+      );
+      thimble.rotation.z = -Math.PI / 2;
+      thimble.position.set(1.1, 0, 0);
+      screwThimbleGroup.add(thimble);
+
+      // Knurled grip & Ratchet knob
+      const ratchet = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.85, 24), materials.brass);
+      ratchet.rotation.z = -Math.PI / 2;
+      ratchet.position.set(2.55, 0, 0);
+      screwThimbleGroup.add(ratchet);
+
+      screwThimbleGroup.position.y = 0.3;
+      grp.add(screwThimbleGroup);
+
+      // 5. Test Object (Thin Wire or Sheet)
+      screwTestObjMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.4, 24), materials.copper);
+      grp.add(screwTestObjMesh);
+
+      updateScrewVisuals();
+    }
+
+    function updateScrewVisuals() {
+      if (!screwSpindleMesh || !screwThimbleGroup) return;
+      const anvilRightX = -2.025;
+      const gapWorld = screwState.readingMm * SCREW_WORLD_PER_MM;
+      const spindleTipX = anvilRightX + gapWorld;
+
+      // Spindle length is 3.2, so center is tip + 1.6
+      screwSpindleMesh.position.set(spindleTipX + 1.6, 0.3, 0);
+
+      // Thimble bevel edge moves along sleeve
+      const sleeveZeroX = 0.55;
+      screwThimbleGroup.position.x = sleeveZeroX + gapWorld;
+
+      // Rotate thimble realistically based on turns = readingMm / pitchMm
+      const turns = screwState.readingMm / screwState.pitchMm;
+      screwThimbleGroup.rotation.x = turns * Math.PI * 2;
+
+      // Update Test Object
+      if (screwState.objectType === 'none') {
+        screwTestObjMesh.visible = false;
+      } else {
+        screwTestObjMesh.visible = true;
+        const wSize = screwState.objectSizeMm * SCREW_WORLD_PER_MM;
+        screwTestObjMesh.geometry.dispose();
+        if (screwState.objectType === 'wire') {
+          // Horizontal wire perpendicular to spindle
+          screwTestObjMesh.geometry = new THREE.CylinderGeometry(wSize / 2, wSize / 2, 2.4, 24);
+          screwTestObjMesh.rotation.set(Math.PI / 2, 0, 0);
+          screwTestObjMesh.material = materials.copper;
+        } else {
+          // Thin metal sheet
+          screwTestObjMesh.geometry = new THREE.BoxGeometry(wSize, 1.8, 1.5);
+          screwTestObjMesh.rotation.set(0, 0, 0);
+          screwTestObjMesh.material = materials.brass;
+        }
+        screwTestObjMesh.position.set(anvilRightX + wSize / 2, 0.3, 0);
+      }
+
+      drawScrewZoomCanvas();
+      updateRightPanel();
+    }
+
+    function drawScrewZoomCanvas() {
+      const canvas = document.getElementById('screw-zoom-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = 420;
+      const h = canvas.height = 96;
+
+      ctx.fillStyle = '#091122';
+      ctx.fillRect(0, 0, w, h);
+
+      const lc = screwState.pitchMm / screwState.divisions;
+      const apparentMm = Math.max(0, screwState.readingMm + screwState.zeroError * lc);
+      const L = Math.floor(apparentMm / screwState.pitchMm) * screwState.pitchMm;
+      const C = Math.round((apparentMm - L) / lc) % screwState.divisions;
+
+      // Left side: Linear Sleeve Scale
+      const bevelX = 240;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(15, 16, bevelX - 15, 64);
+
+      // Horizontal datum line
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(15, 48);
+      ctx.lineTo(bevelX, 48);
+      ctx.stroke();
+
+      const pxPerMm = 26;
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+
+      for (let m = 0; m <= Math.floor(apparentMm); m++) {
+        const x = bevelX - (apparentMm - m) * pxPerMm;
+        if (x < 20) continue;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, 48);
+        ctx.lineTo(x, 30);
+        ctx.stroke();
+        if (m % 2 === 0 || m === Math.floor(apparentMm)) {
+          ctx.fillText(String(m), x, 26);
+        }
+      }
+
+      // Right side: Circular Thimble Scale
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(bevelX, 8, 165, 80);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bevelX, 8, 165, 80);
+
+      const stepPx = 14;
+      for (let offset = -3; offset <= 3; offset++) {
+        const divNum = (C + offset + screwState.divisions) % screwState.divisions;
+        const y = 48 - offset * stepPx;
+        const isMatch = offset === 0;
+        ctx.strokeStyle = isMatch ? '#10b981' : '#94a3b8';
+        ctx.lineWidth = isMatch ? 2.5 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(bevelX, y);
+        ctx.lineTo(bevelX + (isMatch ? 36 : 22), y);
+        ctx.stroke();
+
+        ctx.fillStyle = isMatch ? '#6ee7b7' : '#cbd5e1';
+        ctx.font = isMatch ? 'bold 14px "JetBrains Mono", monospace' : '12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(String(divNum), bevelX + 44, y + 4);
+      }
+    }
+
+    // =========================================================================
+    // MODULE 6: পরিমাপের ত্রুটি ও আপেক্ষিক ত্রুটি (MEASUREMENT & RELATIVE ERROR)
+    // =========================================================================
+    const errorState = {
+      shape: 'rod',       // 'rod' (1D length) | 'cube' (3D volume)
+      trueVal: 10.0,      // True length (cm)
+      measuredVal: 10.2   // Measured length (cm)
+    };
+
+    let mod6TrueMesh = null;
+    let mod6MeasMesh = null;
+
+    function buildModule6() {
+      const grp = moduleGroups[6];
+      grp.clear();
+
+      mod6TrueMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.35, roughness: 0.25 })
+      );
+      grp.add(mod6TrueMesh);
+
+      mod6MeasMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshPhysicalMaterial({
+          color: 0xf43f5e,
+          transparent: true,
+          opacity: 0.48,
+          roughness: 0.2
+        })
+      );
+      grp.add(mod6MeasMesh);
+
+      const legend = createTextSprite('সবুজ = প্রকৃত মান  |  লাল আবরণ = পরিমাপকৃত মান (ত্রুটি)', 'rgba(15,23,42,0.9)', '#fff', 1.5);
+      legend.position.set(0, 2.35, 0);
+      grp.add(legend);
+
+      updateModule6Visuals();
+    }
+
+    function updateModule6Visuals() {
+      if (!mod6TrueMesh || !mod6MeasMesh) return;
+      const tScale = errorState.trueVal * 0.35;
+      const mScale = errorState.measuredVal * 0.35;
+
+      if (errorState.shape === 'rod') {
+        mod6TrueMesh.scale.set(tScale, 0.55, 0.55);
+        mod6TrueMesh.position.set(0, 0.35, -0.45);
+
+        mod6MeasMesh.scale.set(mScale, 0.62, 0.62);
+        mod6MeasMesh.position.set(0, -0.45, 0.45);
+      } else {
+        const cTrue = errorState.trueVal * 0.24;
+        const cMeas = errorState.measuredVal * 0.24;
+        mod6TrueMesh.scale.set(cTrue, cTrue, cTrue);
+        mod6TrueMesh.position.set(0, 0.1, 0);
+
+        mod6MeasMesh.scale.set(cMeas, cMeas, cMeas);
+        mod6MeasMesh.position.set(0, 0.1, 0);
+      }
+      updateRightPanel();
+    }
+
+    // =========================================================================
+    // MODULE 7: সূত্রাবলি ও SSC পরীক্ষা প্রস্তুতি (QUIZ ENGINE)
+    // =========================================================================
+    const sscQuizzes = [
+      {
+        q: '১. নিচের কোনটি মৌলিক রাশি নয়?',
+        opts: ['ক) তাপমাত্রা', 'খ) দীপন তীব্রতা', 'গ) তড়িৎ বিভব', 'ঘ) পদার্থের পরিমাণ'],
+        ans: 2,
+        exp: 'তড়িৎ বিভব একটি লব্ধ রাশি (কাজ ÷ চার্জ)। বাকি তিনটিই ৭টি মৌলিক রাশির অন্তর্ভুক্ত।'
+      },
+      {
+        q: '২. একটি স্লাইড ক্যালিপার্সের ভার্নিয়ার স্কেলের ২০ ঘর মূল স্কেলের ১৯ ঘরের সমান হলে ভার্নিয়ার ধ্রুবক (VC) কত?',
+        opts: ['ক) ০.০১ mm', 'খ) ০.০৫ mm', 'গ) ০.১ mm', 'ঘ) ০.৫ mm'],
+        ans: 1,
+        exp: 'VC = s / n = 1 mm / 20 = 0.05 mm (বা 0.005 cm)।'
+      },
+      {
+        q: '৩. ক্ষমতার মাত্রাসমীকরণ কোনটি?',
+        opts: ['ক) [ML²T⁻²]', 'খ) [MLT⁻²]', 'গ) [ML²T⁻³]', 'ঘ) [ML⁻¹T⁻²]'],
+        ans: 2,
+        exp: 'ক্ষমতা = কাজ ÷ সময় = [ML²T⁻²] / [T] = [ML²T⁻³]।'
+      },
+      {
+        q: '৪. একটি ঘনকের বাহুর দৈর্ঘ্য পরিমাপে ২% ত্রুটি হলে, ঘনকটির আয়তন পরিমাপে শতকরা ত্রুটি কত হবে?',
+        opts: ['ক) ২%', 'খ) ৪%', 'গ) ৬%', 'ঘ) ৮%'],
+        ans: 2,
+        exp: 'আয়তন V = a³। তাই শতকরা ত্রুটি = ৩ × (বাহুর শতকরা ত্রুটি) = ৩ × ২% = ৬%।'
+      },
+      {
+        q: '৫. স্ক্রু গজের পিচ ০.৫ mm এবং বৃত্তাকার স্কেলের ভাগ সংখ্যা ৫০ হলে, লঘিষ্ঠ গণন (LC) কত?',
+        opts: ['ক) ০.০১ mm', 'খ) ০.০০১ mm', 'গ) ০.১ mm', 'ঘ) ০.০৫ mm'],
+        ans: 0,
+        exp: 'LC = পিচ ÷ বৃত্তাকার স্কেলের ভাগ সংখ্যা = 0.5 mm / 50 = 0.01 mm।'
+      }
+    ];
+    let currentQuizIdx = 0;
+    let quizAnswered = null;
+
+    // =========================================================================
+    // 5. DYNAMIC UI PANEL RENDERERS (LEFT & RIGHT GLASS PANELS)
+    // =========================================================================
+    const leftPanel = document.getElementById('left-panel');
+    const rightPanel = document.getElementById('right-panel');
+    const fullOverlay = document.getElementById('full-overlay-panel');
+    const centerHud = document.getElementById('center-hud');
+    const sceneCaption = document.getElementById('scene-caption');
+    const subtitleEl = document.getElementById('active-topic-subtitle');
+    const hintTextEl = document.getElementById('hint-text');
+
+    function renderModuleUI(modId) {
+      // Toggle standard side panels vs Module 7 full overlay
+      if (modId === 7) {
+        leftPanel.classList.add('panel-hidden');
+        rightPanel.classList.add('panel-hidden');
+        centerHud.style.display = 'none';
+        sceneCaption.style.display = 'none';
+        fullOverlay.classList.add('active');
+        renderModule7Overlay();
+        return;
+      } else {
+        leftPanel.classList.remove('panel-hidden');
+        rightPanel.classList.remove('panel-hidden');
+        centerHud.style.display = 'flex';
+        sceneCaption.style.display = 'block';
+        fullOverlay.classList.remove('active');
+      }
+
+      if (modId === 1) {
+        subtitleEl.textContent = 'মডিউল ১: ভৌত রাশি ও এর প্রকারভেদ (মৌলিক ও লব্ধ রাশি)';
+        hintTextEl.textContent = '১-আঙুলে ঘুরিয়ে দেখো • বাম প্যানেল থেকে রাশির ধরন পরিবর্তন করো';
+        sceneCaption.textContent = mod1State.category === 'fundamental'
+          ? 'ত্রিমাত্রিক দৃশ্য: ৭টি মৌলিক রাশি (প্রতিটি স্বাধীন ও স্বয়ংসম্পূর্ণ)'
+          : 'ত্রিমাত্রিক দৃশ্য: লব্ধ রাশি (মৌলিক রাশির সমন্বয়ে গঠিত গতিশীল ব্যবস্থা)';
+
+        leftPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">📐 ভৌত রাশির শ্রেণিবিভাগ</span>
+          </div>
+          <div class="info-card">
+            <strong>ভৌত রাশি:</strong> এই ভৌত জগতে যা কিছু পরিমাপ করা যায় তাকেই ভৌত রাশি বলে। পরিমাপের ওপর ভিত্তি করে রাশি ২ প্রকার:
+          </div>
+          <div class="pill-grid">
+            <button class="pill-btn ${mod1State.category === 'fundamental' ? 'active' : ''}" onclick="setMod1Cat('fundamental')">মৌলিক রাশি (৭টি)</button>
+            <button class="pill-btn emerald ${mod1State.category === 'derived' ? 'active' : ''}" onclick="setMod1Cat('derived')">লব্ধ রাশি</button>
+          </div>
+          <div class="section-label">রাশি নির্বাচন করো:</div>
+          <div class="pill-grid">
+            ${(mod1State.category === 'fundamental' ? fundamentalQuantities : derivedQuantities).map((item, idx) => `
+              <button class="pill-btn ${mod1State.selectedIdx === idx ? 'amber active' : ''}" onclick="setMod1Item(${idx})">
+                ${item.name.split(' ')[0]}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        updateRightPanel();
+      }
+
+      else if (modId === 2) {
+        subtitleEl.textContent = 'মডিউল ২: পরিমাপের একক, SI পদ্ধতি ও বৈজ্ঞানিক প্রতীক';
+        hintTextEl.textContent = 'নিচের স্লাইডার সরিয়ে ১০⁻¹⁵ m থেকে ১০²⁶ m পর্যন্ত মহাবিশ্বের স্কেল দেখো';
+        sceneCaption.textContent = 'ত্রিমাত্রিক দৃশ্য: আদর্শ মিটার দণ্ড, ১ kg সিলিন্ডার, স্টপওয়াচ ও বৈজ্ঞানিক স্কেল গোলক';
+
+        leftPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🌍 SI পদ্ধতি ও বৈজ্ঞানিক প্রতীক</span>
+          </div>
+          <div class="info-card">
+            <strong>আন্তর্জাতিক পদ্ধতি (SI):</strong> ১৯৬০ সালে সমগ্র বিশ্বে পরিমাপের অভিন্ন পদ্ধতি হিসেবে SI (System International) চালু হয়।
+          </div>
+          <div class="formula-box">বৈজ্ঞানিক রূপ: a × 10ⁿ (1 ≤ a &lt; 10)</div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>১০-এর ঘাত (Exponent, n):</span>
+              <span class="slider-val">10^${toBn(mod2State.exponent)} m</span>
+            </div>
+            <input type="range" min="-15" max="26" step="1" value="${mod2State.exponent}" oninput="setMod2Exp(this.value)">
+          </div>
+          <div class="section-label">দ্রুত স্কেল নির্বাচন:</div>
+          <div class="pill-grid cols-3">
+            <button class="pill-btn ${mod2State.exponent === -15 ? 'active' : ''}" onclick="setMod2Exp(-15)">১০⁻¹⁵ (নিউক্লিয়াস)</button>
+            <button class="pill-btn ${mod2State.exponent === 0 ? 'emerald active' : ''}" onclick="setMod2Exp(0)">১০⁰ (১ মিটার)</button>
+            <button class="pill-btn ${mod2State.exponent === 26 ? 'amber active' : ''}" onclick="setMod2Exp(26)">১০²⁶ (মহাবিশ্ব)</button>
+          </div>
+        `;
+        updateRightPanel();
+      }
+
+      else if (modId === 3) {
+        subtitleEl.textContent = 'মডিউল ৩: মাত্রা ও মাত্রাসমীকরণ (Dimensions & Dimensional Equations)';
+        hintTextEl.textContent = 'যেকোনো ভৌত রাশি নির্বাচন করে [M], [L], [T] ব্লকের 3D গঠন দেখো';
+        sceneCaption.textContent = 'ত্রিমাত্রিক দৃশ্য: [M], [L], [T] মাত্রা স্তম্ভ (নিচের লাল ব্লক ঋণাত্মক ঘাত নির্দেশ করে)';
+
+        leftPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🧱 মাত্রাসমীকরণ নির্মাতা</span>
+          </div>
+          <div class="info-card">
+            <strong>মাত্রা:</strong> কোনো ভৌত রাশিতে উপস্থিত মৌলিক রাশিগুলোর সূচককে ওই রাশির মাত্রা বলে। মাত্রাকে সর্বদা তৃতীয় বন্ধনী <strong>[ ]</strong> দিয়ে লেখা হয়।
+          </div>
+          <div class="section-label">রাশি নির্বাচন করো:</div>
+          <div class="pill-grid">
+            ${dimensionFormulas.map((f, idx) => `
+              <button class="pill-btn ${mod3State.selectedFormulaIdx === idx ? 'active' : ''}" onclick="setMod3Item(${idx})">
+                ${f.name.split(' ')[0]}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        updateRightPanel();
+      }
+
+      else if (modId === 4) {
+        subtitleEl.textContent = 'মডিউল ৪: স্লাইড ক্যালিপার্স (Slide / Vernier Calipers) — 3D ল্যাব';
+        hintTextEl.textContent = '১-আঙুলে সরাসরি ভার্নিয়ার স্কেল টেনে চোয়াল খোলো/বন্ধ করো অথবা বস্তু বসাও';
+        sceneCaption.textContent = 'ত্রিমাত্রিক দৃশ্য: ধাতব স্লাইড ক্যালিপার্স (মূল স্কেল, ভার্নিয়ার স্কেল ও পরিমাপ্য বস্তু)';
+
+        leftPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">📏 স্লাইড ক্যালিপার্স কন্ট্রোল</span>
+          </div>
+          <div class="section-label">পরিমাপ্য ত্রিমাত্রিক বস্তু:</div>
+          <div class="pill-grid">
+            <button class="pill-btn ${vernierState.objectType === 'none' ? 'active' : ''}" onclick="setVernierObj('none')">খালি (০ পাঠ)</button>
+            <button class="pill-btn amber ${vernierState.objectType === 'sphere' ? 'active' : ''}" onclick="setVernierObj('sphere')">গোলক (ব্যাস)</button>
+            <button class="pill-btn emerald ${vernierState.objectType === 'cylinder' ? 'active' : ''}" onclick="setVernierObj('cylinder')">সিলিন্ডার</button>
+            <button class="pill-btn ${vernierState.objectType === 'cube' ? 'active' : ''}" onclick="setVernierObj('cube')">ঘনক (বাহু)</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>ভার্নিয়ার স্কেল সরণ (L):</span>
+              <span class="slider-val">${toBn(vernierState.readingCm, 2)} cm</span>
+            </div>
+            <input type="range" min="0" max="6.0" step="0.01" value="${vernierState.readingCm}" oninput="setVernierSlide(this.value)">
+          </div>
+
+          <div class="section-label">যান্ত্রিক ত্রুটি (Zero Error):</div>
+          <div class="pill-grid cols-3">
+            <button class="pill-btn ${vernierState.zeroError === 0 ? 'emerald active' : ''}" onclick="setVernierZero(0)">শূন্য (0)</button>
+            <button class="pill-btn ${vernierState.zeroError === 3 ? 'amber active' : ''}" onclick="setVernierZero(3)">ধনাত্মক (+৩)</button>
+            <button class="pill-btn ${vernierState.zeroError === -3 ? 'active' : ''}" onclick="setVernierZero(-3)">ঋণাত্মক (-৩)</button>
+          </div>
+
+          <div class="info-card">
+            <strong>ভার্নিয়ার ধ্রুবক (VC):</strong> প্রধান স্কেলের ক্ষুদ্রতম ১ ভাগের চেয়ে ভার্নিয়ার স্কেলের ১ ভাগ যতটুকু ছোট। এখানে VC = <strong>০.০১ cm</strong>।
+          </div>
+        `;
+        updateRightPanel();
+      }
+
+      else if (modId === 5) {
+        subtitleEl.textContent = 'মডিউল ৫: স্ক্রু গজ (Screw Gauge / Micrometer) — 3D ল্যাব';
+        hintTextEl.textContent = '১-আঙুলে থিম্বল ঘুরিয়ে স্পিন্ডল চালাও এবং সূক্ষ্ম ব্যাস বা পুরুত্ব মাপো';
+        sceneCaption.textContent = 'ত্রিমাত্রিক দৃশ্য: স্ক্রু গজ (U-ফ্রেম, নেহাই, স্পিন্ডল, রৈখিক স্কেল ও বৃত্তাকার স্কেল)';
+
+        leftPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🔩 স্ক্রু গজ কন্ট্রোল</span>
+          </div>
+          <div class="section-label">সূক্ষ্ম পরিমাপ্য বস্তু:</div>
+          <div class="pill-grid cols-3">
+            <button class="pill-btn ${screwState.objectType === 'none' ? 'active' : ''}" onclick="setScrewObj('none')">খালি</button>
+            <button class="pill-btn amber ${screwState.objectType === 'wire' ? 'active' : ''}" onclick="setScrewObj('wire')">সরু তার</button>
+            <button class="pill-btn emerald ${screwState.objectType === 'sheet' ? 'active' : ''}" onclick="setScrewObj('sheet')">পাতলা পাত</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>থিম্বল ঘূর্ণন / পাঠ (D):</span>
+              <span class="slider-val">${toBn(screwState.readingMm, 2)} mm</span>
+            </div>
+            <input type="range" min="0" max="11.5" step="0.01" value="${screwState.readingMm}" oninput="setScrewSlide(this.value)">
+          </div>
+
+          <div class="section-label">পিচ ও ভাগ সংখ্যা:</div>
+          <div class="pill-grid">
+            <button class="pill-btn ${screwState.pitchMm === 1.0 && screwState.divisions === 100 ? 'active' : ''}" onclick="setScrewConfig(1.0, 100)">পিচ ১ mm / ১০০ ভাগ</button>
+            <button class="pill-btn ${screwState.pitchMm === 0.5 && screwState.divisions === 50 ? 'active' : ''}" onclick="setScrewConfig(0.5, 50)">পিচ ০.৫ mm / ৫০ ভাগ</button>
+          </div>
+
+          <div class="section-label">যান্ত্রিক ত্রুটি (Zero Error):</div>
+          <div class="pill-grid cols-3">
+            <button class="pill-btn ${screwState.zeroError === 0 ? 'emerald active' : ''}" onclick="setScrewZero(0)">শূন্য (0)</button>
+            <button class="pill-btn ${screwState.zeroError === 4 ? 'amber active' : ''}" onclick="setScrewZero(4)">ধনাত্মক (+৪)</button>
+            <button class="pill-btn ${screwState.zeroError === -4 ? 'active' : ''}" onclick="setScrewZero(-4)">ঋণাত্মক (-৪)</button>
+          </div>
+        `;
+        updateRightPanel();
+      }
+
+      else if (modId === 6) {
+        subtitleEl.textContent = 'মডিউল ৬: পরিমাপের ত্রুটি, চরম ত্রুটি ও আপেক্ষিক ত্রুটি';
+        hintTextEl.textContent = 'প্রকৃত মান ও পরিমাপকৃত মান পরিবর্তন করে চরম ও শতকরা ত্রুটির প্রভাব দেখো';
+        sceneCaption.textContent = 'ত্রিমাত্রিক দৃশ্য: প্রকৃত মান (সবুজ) বনাম পরিমাপকৃত মানের ত্রুটি আবরণ (লাল)';
+
+        leftPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">⚠️ পরিমাপের ত্রুটি বিশ্লেষণ</span>
+          </div>
+          <div class="pill-grid">
+            <button class="pill-btn ${errorState.shape === 'rod' ? 'active' : ''}" onclick="setErrorShape('rod')">১D: দণ্ডের দৈর্ঘ্য</button>
+            <button class="pill-btn emerald ${errorState.shape === 'cube' ? 'active' : ''}" onclick="setErrorShape('cube')">৩D: ঘনকের আয়তন</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>প্রকৃত মান (True Value):</span>
+              <span class="slider-val">${toBn(errorState.trueVal, 1)} cm</span>
+            </div>
+            <input type="range" min="5.0" max="15.0" step="0.1" value="${errorState.trueVal}" oninput="setErrorTrue(this.value)">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>পরিমাপকৃত মান (Measured):</span>
+              <span class="slider-val">${toBn(errorState.measuredVal, 1)} cm</span>
+            </div>
+            <input type="range" min="5.0" max="15.5" step="0.1" value="${errorState.measuredVal}" oninput="setErrorMeas(this.value)">
+          </div>
+
+          <div class="info-card">
+            <strong>গুরুত্বপূর্ণ নীতি:</strong> কোনো পরিমাপই শতভাগ নিখুঁত নয়। যন্ত্রের লঘিষ্ঠ গণনের অর্ধেক পর্যন্ত সম্ভাব্য ত্রুটি থাকতে পারে।
+          </div>
+        `;
+        updateRightPanel();
+      }
+    }
+
+    function updateRightPanel() {
+      if (currentModule === 1) {
+        const list = mod1State.category === 'fundamental' ? fundamentalQuantities : derivedQuantities;
+        const item = list[mod1State.selectedIdx];
+        rightPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">📊 নির্বাচিত রাশির বিবরণ</span>
+          </div>
+          <div class="formula-box">${item.name}</div>
+          <div class="calc-table">
+            <div class="calc-row"><span>ধরন:</span><span class="calc-num">${mod1State.category === 'fundamental' ? 'মৌলিক রাশি' : 'লব্ধ রাশি'}</span></div>
+            ${item.formula ? `<div class="calc-row"><span>গঠন সূত্র:</span><span class="calc-num">${item.formula}</span></div>` : ''}
+            <div class="calc-row"><span>SI একক:</span><span class="calc-num">${item.unit}</span></div>
+            <div class="calc-row"><span>মাত্রাসমীকরণ:</span><span class="calc-num">${item.dim}</span></div>
+          </div>
+          <div class="info-card">${item.desc}</div>
+        `;
+      }
+
+      else if (currentModule === 2) {
+        const exp = mod2State.exponent;
+        let closest = scaleMilestones[0];
+        let minDiff = Infinity;
+        scaleMilestones.forEach(m => {
+          const d = Math.abs(m.exp - exp);
+          if (d < minDiff) { minDiff = d; closest = m; }
+        });
+
+        rightPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🔭 স্কেল ও উপসর্গ বিশ্লেষণ</span>
+          </div>
+          <div class="formula-box">মান ≈ 10^${toBn(exp)} মিটার</div>
+          <div class="calc-table">
+            <div class="calc-row"><span>নিকটতম বাস্তব উদাহরণ:</span><span class="calc-num">${closest.label}</span></div>
+            <div class="calc-row"><span>বৈজ্ঞানিক মান:</span><span class="calc-num">${closest.val}</span></div>
+            <div class="calc-row"><span>SI উপসর্গ:</span><span class="calc-num">${closest.prefix}</span></div>
+          </div>
+          <div class="info-card">
+            <strong>মনে রাখো:</strong> খুব বড় বা খুব ছোট সংখ্যাকে ১০-এর ঘাত হিসেবে প্রকাশ করলে গণনা সহজ ও ত্রুটিমুক্ত হয়।
+          </div>
+        `;
+      }
+
+      else if (currentModule === 3) {
+        const item = dimensionFormulas[mod3State.selectedFormulaIdx];
+        rightPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🧮 ধাপে ধাপে মাত্রা নির্ণয়</span>
+          </div>
+          <div class="formula-box">${item.eq}</div>
+          <div class="calc-table">
+            ${item.steps.map((s, i) => `
+              <div class="calc-row"><span>ধাপ ${toBn(i + 1)}:</span><span style="color:#f8fafc; font-weight:600;">${s}</span></div>
+            `).join('')}
+          </div>
+          <div class="calc-result">${item.examNote}</div>
+        `;
+      }
+
+      else if (currentModule === 4) {
+        const apparentCm = Math.max(0, vernierState.readingCm + vernierState.zeroError * vernierState.vc);
+        const mmVal = apparentCm * 10;
+        const M_mm = Math.floor(mmVal + 1e-6);
+        const M_cm = M_mm / 10;
+        const V = Math.round((mmVal - M_mm) * 10) % 10;
+        const e_cm = vernierState.zeroError * vernierState.vc;
+        const finalL = M_cm + V * vernierState.vc - e_cm;
+
+        rightPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🔬 লাইভ স্কেল ও হিসাব</span>
+          </div>
+          <div class="zoom-canvas-wrap">
+            <div class="zoom-canvas-label"><span>জুম স্কেল ভিউ</span><span>সমপাতন V = ${toBn(V)}</span></div>
+            <canvas id="vernier-zoom-canvas" class="scale-zoom"></canvas>
+          </div>
+          <div class="formula-box">L = M + (V × VC) - (±e)</div>
+          <div class="calc-table">
+            <div class="calc-row"><span>মূল স্কেল পাঠ (M):</span><span class="calc-num">${toBn(M_cm, 1)} cm (${toBn(M_mm)} mm)</span></div>
+            <div class="calc-row"><span>ভার্নিয়ার সমপাতন (V):</span><span class="calc-num">${toBn(V)}</span></div>
+            <div class="calc-row"><span>ভার্নিয়ার ধ্রুবক (VC):</span><span class="calc-num">${toBn(vernierState.vc, 2)} cm</span></div>
+            <div class="calc-row"><span>যান্ত্রিক ত্রুটি (e):</span><span class="calc-num">${e_cm >= 0 ? '+' : ''}${toBn(e_cm, 2)} cm</span></div>
+          </div>
+          <div class="calc-result">
+            প্রকৃত দৈর্ঘ্য/ব্যাস (L) = ${toBn(Math.max(0, finalL), 2)} cm
+          </div>
+        `;
+        requestAnimationFrame(drawVernierZoomCanvas);
+      }
+
+      else if (currentModule === 5) {
+        const lc = screwState.pitchMm / screwState.divisions;
+        const apparentMm = Math.max(0, screwState.readingMm + screwState.zeroError * lc);
+        const L = Math.floor(apparentMm / screwState.pitchMm) * screwState.pitchMm;
+        const C = Math.round((apparentMm - L) / lc) % screwState.divisions;
+        const e_mm = screwState.zeroError * lc;
+        const finalD = L + C * lc - e_mm;
+
+        rightPanel.innerHTML = `
+          <div class="panel-header">
+            <span class="panel-title">🔬 লাইভ মাইক্রোমিটার হিসাব</span>
+          </div>
+          <div class="zoom-canvas-wrap">
+            <div class="zoom-canvas-label"><span>রৈখিক ও বৃত্তাকার স্কেল</span><span>C = ${toBn(C)}</span></div>
+            <canvas id="screw-zoom-canvas" class="scale-zoom"></canvas>
+          </div>
+          <div class="formula-box">D = L + (C × LC) - (±e)</div>
+          <div class="calc-table">
+            <div class="calc-row"><span>রৈখিক স্কেল পাঠ (L):</span><span class="calc-num">${toBn(L, 1)} mm</span></div>
+            <div class="calc-row"><span>বৃত্তাকার স্কেলের ভাগ (C):</span><span class="calc-num">${toBn(C)}</span></div>
+            <div class="calc-row"><span>লঘিষ্ঠ গণন (LC):</span><span class="calc-num">${toBn(lc, 2)} mm</span></div>
+            <div class="calc-row"><span>যান্ত্রিক ত্রুটি (e):</span><span class="calc-num">${e_mm >= 0 ? '+' : ''}${toBn(e_mm, 2)} mm</span></div>
+          </div>
+          <div class="calc-result">
+            প্রকৃত ব্যাস/পুরুত্ব (D) = ${toBn(Math.max(0, finalD), 2)} mm
+          </div>
+        `;
+        requestAnimationFrame(drawScrewZoomCanvas);
+      }
+
+      else if (currentModule === 6) {
+        if (errorState.shape === 'rod') {
+          const absErr = Math.abs(errorState.measuredVal - errorState.trueVal);
+          const relErr = absErr / errorState.trueVal;
+          const pctErr = relErr * 100;
+
+          rightPanel.innerHTML = `
+            <div class="panel-header">
+              <span class="panel-title">📉 দৈর্ঘ্য পরিমাপে ত্রুটি হিসাব</span>
+            </div>
+            <div class="formula-box">আপেক্ষিক ত্রুটি = চরম ত্রুটি ÷ প্রকৃত মান</div>
+            <div class="calc-table">
+              <div class="calc-row"><span>প্রকৃত দৈর্ঘ্য (L):</span><span class="calc-num">${toBn(errorState.trueVal, 1)} cm</span></div>
+              <div class="calc-row"><span>পরিমাপকৃত দৈর্ঘ্য (L'):</span><span class="calc-num">${toBn(errorState.measuredVal, 1)} cm</span></div>
+              <div class="calc-row"><span>চরম ত্রুটি (ΔL = |L' - L|):</span><span class="calc-num">${toBn(absErr, 2)} cm</span></div>
+              <div class="calc-row"><span>আপেক্ষিক ত্রুটি (ΔL / L):</span><span class="calc-num">${toBn(relErr, 4)}</span></div>
+            </div>
+            <div class="calc-result">শতকরা ত্রুটি = ${toBn(pctErr, 2)}%</div>
+          `;
+        } else {
+          const vTrue = Math.pow(errorState.trueVal, 3);
+          const vMeas = Math.pow(errorState.measuredVal, 3);
+          const absVErr = Math.abs(vMeas - vTrue);
+          const relVErr = absVErr / vTrue;
+          const pctVErr = relVErr * 100;
+
+          rightPanel.innerHTML = `
+            <div class="panel-header">
+              <span class="panel-title">🧊 আয়তন পরিমাপে ত্রুটি (V = a³)</span>
+            </div>
+            <div class="formula-box">ΔV / V ≈ 3 × (Δa / a)</div>
+            <div class="calc-table">
+              <div class="calc-row"><span>প্রকৃত আয়তন (V):</span><span class="calc-num">${toBn(vTrue, 1)} cm³</span></div>
+              <div class="calc-row"><span>পরিমাপকৃত আয়তন (V'):</span><span class="calc-num">${toBn(vMeas, 1)} cm³</span></div>
+              <div class="calc-row"><span>আয়তনে চরম ত্রুটি (ΔV):</span><span class="calc-num">${toBn(absVErr, 1)} cm³</span></div>
+              <div class="calc-row"><span>আপেক্ষিক ত্রুটি (ΔV / V):</span><span class="calc-num">${toBn(relVErr, 4)}</span></div>
+            </div>
+            <div class="calc-result">আয়তনে শতকরা ত্রুটি = ${toBn(pctVErr, 2)}%</div>
+          `;
+        }
+      }
+    }
+
+    function renderModule7Overlay() {
+      const q = sscQuizzes[currentQuizIdx];
+      fullOverlay.innerHTML = `
+        <div>
+          <div class="panel-header">
+            <span class="panel-title">📘 অধ্যায় ১: সকল গাণিতিক সূত্রাবলি (Formula Hub)</span>
+          </div>
+          <div class="formula-grid">
+            <div class="f-card">
+              <div class="f-card-title">১. ভার্নিয়ার ধ্রুবক (VC)</div>
+              <div class="f-card-eq">VC = s / n</div>
+              <div class="f-card-note">s = প্রধান স্কেলের ১ ভাগ, n = ভার্নিয়ার ভাগ সংখ্যা</div>
+            </div>
+            <div class="f-card">
+              <div class="f-card-title">২. স্লাইড ক্যালিপার্স পাঠ</div>
+              <div class="f-card-eq">L = M + (V × VC) - (±e)</div>
+              <div class="f-card-note">M = মূল স্কেল, V = ভার্নিয়ার সমপাতন, e = যান্ত্রিক ত্রুটি</div>
+            </div>
+            <div class="f-card">
+              <div class="f-card-title">৩. স্ক্রু গজের লঘিষ্ঠ গণন (LC)</div>
+              <div class="f-card-eq">LC = পিচ / বৃত্তাকার ভাগ সংখ্যা</div>
+              <div class="f-card-note">সাধারণত পিচ = 1 mm ও ভাগ = 100 হলে LC = 0.01 mm</div>
+            </div>
+            <div class="f-card">
+              <div class="f-card-title">৪. স্ক্রু গজের সাহায্যে ব্যাস</div>
+              <div class="f-card-eq">D = L + (C × LC) - (±e)</div>
+              <div class="f-card-note">L = রৈখিক স্কেল পাঠ, C = বৃত্তাকার স্কেলের ভাগ</div>
+            </div>
+            <div class="f-card">
+              <div class="f-card-title">৫. গোলক ও সিলিন্ডারের আয়তন</div>
+              <div class="f-card-eq">V = (4/3)πr³  |  V = πr²h</div>
+              <div class="f-card-note">ব্যাসার্ধ r = D / 2 বসিয়ে ঘনত্ব ρ = m / V নির্ণয়</div>
+            </div>
+            <div class="f-card">
+              <div class="f-card-title">৬. আপেক্ষিক ও শতকরা ত্রুটি</div>
+              <div class="f-card-eq">শতকরা ত্রুটি = (Δx / x) × ১০০%</div>
+              <div class="f-card-note">চরম ত্রুটি Δx = |পরিমাপকৃত মান - প্রকৃত মান|</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-box">
+          <div class="panel-header">
+            <span class="panel-title">🎯 SSC বোর্ড পরীক্ষা প্রস্তুতি কুইজ (${toBn(currentQuizIdx + 1)}/${toBn(sscQuizzes.length)})</span>
+          </div>
+          <div style="font-size: 1.02em; font-weight: 700; color: #f8fafc; line-height: 1.45;">
+            ${q.q}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.5em;">
+            ${q.opts.map((opt, i) => {
+              let cls = 'quiz-option';
+              if (quizAnswered !== null) {
+                if (i === q.ans) cls += ' correct';
+                else if (i === quizAnswered) cls += ' wrong';
+              }
+              return `<button class="${cls}" onclick="answerQuiz(${i})">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${quizAnswered !== null ? `
+            <div class="info-card" style="border-color: #10b981; color: #d1fae5;">
+              <strong>ব্যাখ্যা:</strong> ${q.exp}
+            </div>
+          ` : ''}
+          <div style="display: flex; justify-content: space-between; margin-top: auto;">
+            <button class="btn-top" onclick="prevQuiz()">⬅ পূর্ববর্তী প্রশ্ন</button>
+            <button class="btn-top btn-fullscreen" onclick="nextQuiz()">পরবর্তী প্রশ্ন ➡</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. GLOBAL UI ACTION HANDLERS
+    // =========================================================================
+    window.setMod1Cat = (cat) => {
+      mod1State.category = cat;
+      mod1State.selectedIdx = 0;
+      buildModule1();
+      renderModuleUI(1);
+    };
+    window.setMod1Item = (idx) => {
+      mod1State.selectedIdx = idx;
+      buildModule1();
+      updateRightPanel();
+    };
+    window.setMod2Exp = (val) => {
+      mod2State.exponent = parseInt(val, 10);
+      updateModule2Visuals();
+      renderModuleUI(2);
+    };
+    window.setMod3Item = (idx) => {
+      mod3State.selectedFormulaIdx = idx;
+      buildModule3();
+      renderModuleUI(3);
+    };
+    window.setVernierObj = (type) => {
+      vernierState.objectType = type;
+      if (type === 'none') { vernierState.objectSizeCm = 0; vernierState.readingCm = 0; }
+      else if (type === 'sphere') { vernierState.objectSizeCm = 2.34; vernierState.readingCm = 2.34; }
+      else if (type === 'cylinder') { vernierState.objectSizeCm = 1.86; vernierState.readingCm = 1.86; }
+      else if (type === 'cube') { vernierState.objectSizeCm = 3.12; vernierState.readingCm = 3.12; }
+      updateVernierVisuals();
+      renderModuleUI(4);
+    };
+    window.setVernierSlide = (val) => {
+      const minAllowed = vernierState.objectType === 'none' ? 0 : vernierState.objectSizeCm;
+      vernierState.readingCm = Math.max(minAllowed, parseFloat(val));
+      updateVernierVisuals();
+      renderModuleUI(4);
+    };
+    window.setVernierZero = (z) => {
+      vernierState.zeroError = z;
+      updateVernierVisuals();
+      renderModuleUI(4);
+    };
+    window.setScrewObj = (type) => {
+      screwState.objectType = type;
+      if (type === 'none') { screwState.objectSizeMm = 0; screwState.readingMm = 0; }
+      else if (type === 'wire') { screwState.objectSizeMm = 4.68; screwState.readingMm = 4.68; }
+      else if (type === 'sheet') { screwState.objectSizeMm = 2.35; screwState.readingMm = 2.35; }
+      updateScrewVisuals();
+      renderModuleUI(5);
+    };
+    window.setScrewSlide = (val) => {
+      const minAllowed = screwState.objectType === 'none' ? 0 : screwState.objectSizeMm;
+      screwState.readingMm = Math.max(minAllowed, parseFloat(val));
+      updateScrewVisuals();
+      renderModuleUI(5);
+    };
+    window.setScrewConfig = (pitch, divs) => {
+      screwState.pitchMm = pitch;
+      screwState.divisions = divs;
+      updateScrewVisuals();
+      renderModuleUI(5);
+    };
+    window.setScrewZero = (z) => {
+      screwState.zeroError = z;
+      updateScrewVisuals();
+      renderModuleUI(5);
+    };
+    window.setErrorShape = (s) => {
+      errorState.shape = s;
+      updateModule6Visuals();
+      renderModuleUI(6);
+    };
+    window.setErrorTrue = (v) => {
+      errorState.trueVal = parseFloat(v);
+      updateModule6Visuals();
+      renderModuleUI(6);
+    };
+    window.setErrorMeas = (v) => {
+      errorState.measuredVal = parseFloat(v);
+      updateModule6Visuals();
+      renderModuleUI(6);
+    };
+    window.answerQuiz = (idx) => {
+      quizAnswered = idx;
+      renderModule7Overlay();
+    };
+    window.nextQuiz = () => {
+      currentQuizIdx = (currentQuizIdx + 1) % sscQuizzes.length;
+      quizAnswered = null;
+      renderModule7Overlay();
+    };
+    window.prevQuiz = () => {
+      currentQuizIdx = (currentQuizIdx - 1 + sscQuizzes.length) % sscQuizzes.length;
+      quizAnswered = null;
+      renderModule7Overlay();
+    };
+
+    // Module Switcher
+    function switchModule(modId) {
+      currentModule = modId;
+      for (let i = 1; i <= 7; i++) {
+        moduleGroups[i].visible = (i === modId);
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.mod, 10) === modId);
+      });
+      resetCameraView(moduleCameraPresets[modId]);
+      renderModuleUI(modId);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchModule(parseInt(btn.dataset.mod, 10)));
+    });
+
+    // =========================================================================
+    // 7. MULTI-TOUCH & SMART BOARD POINTER GESTURE ENGINE (1, 2, 3 FINGERS)
+    // =========================================================================
+    const activePointers = new Map();
+    const raycaster = new THREE.Raycaster();
+    let draggingInstrument = false;
+    let prevPinchDist = 0;
+    let prevCenter = { x: 0, y: 0 };
+    let prevAngle = 0;
+
+    function getPointerNDC(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      return new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+    }
+
+    function checkInstrumentHit(clientX, clientY) {
+      const ndc = getPointerNDC(clientX, clientY);
+      raycaster.setFromCamera(ndc, camera);
+      if (currentModule === 4 && vernierMovableGroup) {
+        const hits = raycaster.intersectObjects(vernierMovableGroup.children, true);
+        return hits.length > 0;
+      }
+      if (currentModule === 5 && screwThimbleGroup) {
+        const hits = raycaster.intersectObjects(screwThimbleGroup.children, true);
+        return hits.length > 0;
+      }
+      return false;
+    }
+
+    const canvasEl = renderer.domElement;
+
+    canvasEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      canvasEl.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        draggingInstrument = checkInstrumentHit(e.clientX, e.clientY);
+      } else {
+        draggingInstrument = false;
+        const pts = Array.from(activePointers.values());
+        prevCenter = {
+          x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
+          y: pts.reduce((s, p) => s + p.y, 0) / pts.length
+        };
+        if (pts.length === 2) {
+          prevPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          prevAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+        }
+      }
+    });
+
+    canvasEl.addEventListener('pointermove', (e) => {
+      e.preventDefault();
+      if (!activePointers.has(e.pointerId)) return;
+      const prevPt = activePointers.get(e.pointerId);
+      const dx = e.clientX - prevPt.x;
+      const dy = e.clientY - prevPt.y;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      const count = activePointers.size;
+
+      if (count === 1) {
+        // 1-Finger Drag: Direct Instrument Control OR Orbit
+        if (draggingInstrument && currentModule === 4) {
+          const minAllowed = vernierState.objectType === 'none' ? 0 : vernierState.objectSizeCm;
+          vernierState.readingCm = Math.max(minAllowed, Math.min(6.0, vernierState.readingCm + dx * 0.012));
+          updateVernierVisuals();
+          renderModuleUI(4);
+        } else if (draggingInstrument && currentModule === 5) {
+          const minAllowed = screwState.objectType === 'none' ? 0 : screwState.objectSizeMm;
+          const delta = (dx - dy) * 0.02;
+          screwState.readingMm = Math.max(minAllowed, Math.min(11.5, screwState.readingMm + delta));
+          updateScrewVisuals();
+          renderModuleUI(5);
+        } else {
+          camState.theta -= dx * 0.0065;
+          camState.phi -= dy * 0.0065;
+          updateCameraTransform();
+        }
+      } else if (count === 2) {
+        // 2-Finger Pinch-to-Zoom & 2-Finger Rotate
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const angle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+        const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+
+        if (prevPinchDist > 0) {
+          const zoomFactor = prevPinchDist / dist;
+          camState.radius *= zoomFactor;
+        }
+        camState.theta -= (angle - prevAngle) * 0.85;
+        camState.phi -= (center.y - prevCenter.y) * 0.005;
+        updateCameraTransform();
+
+        prevPinchDist = dist;
+        prevAngle = angle;
+        prevCenter = center;
+      } else if (count >= 3) {
+        // 3-Finger Pan (Reposition 3D Scene / Camera Target)
+        const pts = Array.from(activePointers.values());
+        const center = {
+          x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
+          y: pts.reduce((s, p) => s + p.y, 0) / pts.length
+        };
+        const panDx = (center.x - prevCenter.x) * 0.012;
+        const panDy = (center.y - prevCenter.y) * 0.012;
+
+        const rightVec = new THREE.Vector3();
+        camera.getWorldDirection(rightVec);
+        rightVec.cross(camera.up).normalize();
+
+        camState.target.addScaledVector(rightVec, -panDx);
+        camState.target.y += panDy;
+        updateCameraTransform();
+        prevCenter = center;
+      }
+    });
+
+    function handlePointerEnd(e) {
+      activePointers.delete(e.pointerId);
+      draggingInstrument = false;
+      if (activePointers.size < 2) prevPinchDist = 0;
+    }
+
+    canvasEl.addEventListener('pointerup', handlePointerEnd);
+    canvasEl.addEventListener('pointercancel', handlePointerEnd);
+
+    // Mouse Wheel Zoom for Desktop / Smart Board Stylus
+    canvasEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camState.radius += e.deltaY * 0.008;
+      updateCameraTransform();
+    }, { passive: false });
+
+    // =========================================================================
+    // 8. RESIZE & 60 FPS RENDER LOOP
+    // =========================================================================
+    function onWindowResize() {
+      const rect = appWrapper.getBoundingClientRect();
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(rect.width, rect.height, false);
+    }
+    window.addEventListener('resize', onWindowResize);
+
+    // Build all 3D modules upfront for zero-lag classroom switching
+    buildModule1();
+    buildModule2();
+    buildModule3();
+    buildModule4();
+    buildModule5();
+    buildModule6();
+
+    onWindowResize();
+    switchModule(1);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (currentModule === 1) {
+        mod1Meshes.forEach(item => {
+          item.mesh.rotation.y = t * 0.9 + item.idx;
+          item.mesh.position.y = Math.sin(t * 2 + item.idx) * 0.08;
+        });
+        if (mod1AnimatedCart) {
+          mod1AnimatedCart.position.x = Math.sin(t * 1.4) * 1.8;
+        }
+      } else if (currentModule === 2 && mod2ScaleOrb) {
+        mod2ScaleOrb.rotation.y = t * 0.6;
+        mod2ScaleOrb.rotation.x = t * 0.3;
+      } else if (currentModule === 6 && mod6MeasMesh) {
+        mod6MeasMesh.rotation.y = t * 0.45;
+        if (mod6TrueMesh) mod6TrueMesh.rotation.y = t * 0.45;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
