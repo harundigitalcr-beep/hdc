@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="nocturne">
+<title>Harun Sir Physics — নবম শ্রেণি পদার্থবিজ্ঞান (3D সিমুলেশন স্লাইড)</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+:root {
+  color-scheme: dark;
+
+  /* 1. Nocturne style tokens */
+  --background: #0a101d;
+  --surface-container-low: #0e1626;
+  --surface-container: #111b2e;
+  --surface-container-high: #17243c;
+
+  --on-surface: #f2ece1;
+  --on-surface-variant: #9ba8bf;
+
+  --outline: #384d73;
+  --outline-variant: #21304d;
+
+  --primary: #dfaa5b;
+  --on-primary: #0a101d;
+  --primary-container: #2b261c;
+  --on-primary-container: #f5dcb0;
+  --secondary: #687a99;
+  --tertiary: #7cc4e8;
+  --error: #f27474;
+  --on-error: #1a0606;
+
+  --data-1: #dfaa5b;
+  --data-2: #7cc4e8;
+  --data-3: #52d19c;
+  --data-4: #e07a5f;
+  --data-context: #4a5d80;
+
+  --font-headline: 'Noto Serif Bengali', 'EB Garamond', serif;
+  --font-body: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'JetBrains Mono', 'Noto Sans Bengali', monospace;
+
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 9999px;
+
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+  --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+  --heading-tracking: 0em;
+  --label-tracking: 0em;
+  --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+  --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+  --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+
+  /* 3. Shared design foundation tokens */
+  --positive: #52d19c;
+  --warning: #dfaa5b;
+  --focus: #dfaa5b;
+
+  --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1rem + 0.8vw, 1.65rem);
+  --subhead-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+  --body-size: clamp(0.875rem, 0.82rem + 0.22vw, 1rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  height: 100%;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+/* Stage Viewport Wrapper */
+.deck-viewport {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm);
+  background-color: var(--background);
+  background-image: var(--brass-glow);
+}
+.deck-viewport.theater-mode {
+  padding: 0;
+}
+
+/* Strict 16:9 Slide Container */
+.slide-stage {
+  position: relative;
+  width: min(100%, calc((100vh - 1rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background-color: var(--surface-container-low);
+  background-image: var(--brass-glow);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--panel-highlight);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.deck-viewport.theater-mode .slide-stage {
+  width: min(100vw, calc(100vh * 16 / 9));
+  border-radius: 0;
+}
+
+/* Top Slide Bar */
+.slide-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background-color: var(--background);
+  border-bottom: var(--hairline);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--sky-tint);
+  color: var(--tertiary);
+  border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+  border-radius: var(--rounded);
+  padding: 0.2rem 0.55rem;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  white-space: nowrap;
+}
+.badge-brass {
+  background: var(--brass-tint);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.badge-mint {
+  background: var(--mint-tint);
+  color: var(--positive);
+  border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+}
+.topic-crumb {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--rounded);
+  font-size: var(--label-size);
+  font-weight: 500;
+  cursor: pointer;
+  border: var(--hairline-strong);
+  background: transparent;
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background-color: var(--surface-container-high);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--on-primary-container);
+  border-color: var(--on-primary-container);
+}
+.btn-sm {
+  min-height: 30px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+}
+.btn.is-active {
+  background-color: var(--brass-tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Main Slide Canvas Area */
+.slide-body {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-md) var(--space-lg);
+}
+.slide {
+  display: none;
+  height: 100%;
+  animation: slideEnter var(--dur-short) var(--ease-out);
+}
+.slide.active {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+.slide.active.slide-wide-left {
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+}
+@keyframes slideEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Left Content Column */
+.content-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.slide-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--headline-size);
+  line-height: 1.18;
+  color: var(--on-surface);
+  margin: 0;
+}
+.slide-title em {
+  font-style: italic;
+  color: var(--primary);
+  font-weight: 500;
+}
+.slide-deck {
+  font-size: var(--label-size);
+  color: var(--primary);
+  margin: 0;
+  letter-spacing: var(--label-tracking);
+}
+
+/* Midnight Panels */
+.panel {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+}
+.panel-compact {
+  padding: 0.75rem 0.95rem;
+}
+.panel-title {
+  font-size: var(--label-size);
+  color: var(--tertiary);
+  font-weight: 600;
+  margin: 0 0 0.45rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* Right 3D Observation Well */
+.sim-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 0;
+}
+.sim-well {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 270px;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.sim-canvas-host {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 220px;
+  cursor: grab;
+  touch-action: none;
+}
+.sim-canvas-host:active {
+  cursor: grabbing;
+}
+.sim-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sim-hud-top {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  right: var(--space-sm);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  pointer-events: none;
+  z-index: 2;
+}
+.sim-hud-pill {
+  background: color-mix(in srgb, var(--background) 84%, transparent);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.25rem 0.55rem;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.sim-hud-hint {
+  background: color-mix(in srgb, var(--background) 80%, transparent);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+  color: var(--on-surface-variant);
+}
+.sim-controls-bar {
+  background: var(--surface-container);
+  border-top: var(--hairline);
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1 1 110px;
+  min-width: 90px;
+}
+.field-label {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.field-label strong {
+  font-family: var(--font-label);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+input[type="number"], select {
+  background: var(--background);
+  color: var(--on-surface);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: 0.35rem 0.55rem;
+  font-size: var(--label-size);
+  min-height: 34px;
+}
+select {
+  padding-right: 1.5rem;
+}
+input[type="number"]:focus-visible, select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Interactive Blank Reveal Chips */
+.blank-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--rounded);
+  border: 1px dashed var(--primary);
+  background: var(--brass-tint);
+  color: var(--primary);
+  font-family: var(--font-body);
+  font-size: 0.92em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  vertical-align: baseline;
+}
+.blank-btn:hover {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+.blank-btn.revealed {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--positive) 55%, transparent);
+  background: var(--mint-tint);
+  color: var(--positive);
+}
+.blank-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.data-table th {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  color: var(--tertiary);
+  padding: 0.42rem 0.5rem;
+  border-bottom: var(--hairline-strong);
+  font-weight: 600;
+}
+.data-table td {
+  padding: 0.42rem 0.5rem;
+  border-bottom: var(--hairline);
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.mono {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Math Problem Grid */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.45rem;
+}
+.problem-card {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.48rem 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+  color: var(--on-surface);
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.problem-card:hover {
+  background: var(--surface-container-high);
+  border-color: var(--outline);
+}
+.problem-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.problem-card.revealed {
+  border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+}
+.problem-q {
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  color: var(--on-surface);
+}
+.problem-a {
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.problem-card.revealed .problem-a {
+  color: var(--positive);
+}
+
+/* Math Fraction Layout */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.15rem;
+  line-height: 1.08;
+  font-family: var(--font-label);
+}
+.frac > span:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.22rem 0.08rem;
+}
+.frac > span:last-child {
+  padding: 0.08rem 0.22rem 0;
+}
+
+/* Metric / Definition List */
+.def-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.def-item {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.5rem 0.7rem;
+  font-size: 0.88rem;
+}
+.def-item strong {
+  color: var(--primary);
+}
+.formula-box {
+  background: var(--background);
+  border-left: 3px solid var(--primary);
+  border-top: var(--hairline);
+  border-right: var(--hairline);
+  border-bottom: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.6rem 0.85rem;
+  font-family: var(--font-label);
+  font-size: 0.96rem;
+  color: var(--on-surface);
+}
+
+/* Tabs inside a slide */
+.subtab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.subtab-panel {
+  display: none;
+}
+.subtab-panel.active {
+  display: block;
+}
+
+/* Dedicated 16:9 Slide Footer with "Harun Sir Physics" */
+.slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 0.55rem var(--space-lg);
+  background-color: var(--background);
+  border-top: var(--hairline);
+  min-height: 48px;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.footer-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rounded-full);
+  background-color: var(--primary);
+}
+.footer-title {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--primary);
+  margin: 0;
+}
+.footer-subtitle {
+  font-size: 0.76rem;
+  color: var(--on-surface-variant);
+}
+.footer-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.slide-counter {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--tertiary);
+  min-width: 5.2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.progress-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.dot-btn {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--outline);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.dot-btn.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  transform: scale(1.2);
+}
+.dot-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Slide Directory Drawer Overlay */
+.drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(6px);
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  padding: var(--space-lg);
+  overflow-y: auto;
+}
+.drawer-overlay.open {
+  display: flex;
+}
+.drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.drawer-card {
+  background: var(--surface-container);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  text-align: left;
+  cursor: pointer;
+  color: var(--on-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.drawer-card:hover {
+  background: var(--surface-container-high);
+  border-color: var(--primary);
+}
+.drawer-card.active {
+  border-color: var(--primary);
+  background: var(--primary-container);
+}
+.drawer-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Inline status toast */
+.status-toast {
+  position: absolute;
+  bottom: 60px;
+  right: var(--space-lg);
+  background: var(--surface-container-high);
+  border: 1px solid var(--primary);
+  color: var(--on-surface);
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--rounded);
+  font-size: 0.8rem;
+  z-index: 30;
+  display: none;
+}
+.status-toast.show {
+  display: block;
+}
+
+/* Responsive mobile / narrow preview pane adaptation */
+@media (max-width: 640px) {
+  .deck-viewport {
+    padding: 0;
+    align-items: stretch;
+  }
+  .slide-stage {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
+  .slide.active,
+  .slide.active.slide-wide-left {
+    grid-template-columns: 1fr;
+  }
+  .sim-well {
+    min-height: 290px;
+  }
+  .progress-dots,
+  .footer-subtitle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="deck-viewport" id="deck-viewport">
+  <main class="slide-stage" id="slide-stage" aria-label="নবম শ্রেণি পদার্থবিজ্ঞান ৩ডি স্লাইড প্রেজেন্টেশন">
+
+    <!-- Top Bar -->
+    <header class="slide-topbar">
+      <div class="topbar-left">
+        <span class="badge badge-brass" id="top-lecture-badge">Lecture-1</span>
+        <span class="badge">শ্রেণি: নবম · পদার্থবিজ্ঞান</span>
+        <span class="topic-crumb" id="top-topic-crumb">পদার্থবিজ্ঞানের সূচনা ও ধারণা</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="btn-reveal-all" onclick="revealAllOnSlide()" aria-label="এই স্লাইডের সব উত্তর দেখান">
+          সব উত্তর দেখান
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-drawer" onclick="toggleDrawer()" aria-label="স্লাইড তালিকা খুলুন">
+          স্লাইড তালিকা
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-fullscreen" onclick="toggleFullscreen()" aria-label="ফুলস্ক্রিন চালু বা বন্ধ করুন">
+          <span id="fullscreen-label">ফুলস্ক্রিন</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slide Body -->
+    <div class="slide-body" id="slide-body">
+
+      <!-- SLIDE 1: Lecture 1 - Intro to Physics -->
+      <section class="slide active" data-slide="0" data-lecture="Lecture-1" data-title="পদার্থবিজ্ঞানের সূচনা ও ধারণা">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-1 · Academic &amp; Admission Care · শ্রেণি: নবম</p>
+            <h1 class="slide-title">পদার্থবিজ্ঞান: <em>প্রকৃতি</em> ও শক্তির বিজ্ঞান</h1>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>শ্রেণিকক্ষ প্রশ্ন ও মূল ধারণা (ক্লিক করে উত্তর দেখুন)</span>
+              <span class="badge">৫টি মূল পয়েন্ট</span>
+            </div>
+            <ul class="def-list">
+              <li class="def-item">
+                <strong>ⅰ.</strong> Physics শব্দটি এসেছে গ্রিক শব্দ
+                <button type="button" class="blank-btn" onclick="toggleBlank(this, 'Phusis / Phasis')">[উত্তর দেখুন]</button>
+                থেকে।
+              </li>
+              <li class="def-item">
+                <strong>ⅱ.</strong> Phasis / Phusis শব্দের অর্থ
+                <button type="button" class="blank-btn" onclick="toggleBlank(this, 'প্রকৃতি (Nature)')">[উত্তর দেখুন]</button>।
+              </li>
+              <li class="def-item">
+                <strong>ⅲ.</strong> Physics শব্দের অর্থ
+                <button type="button" class="blank-btn" onclick="toggleBlank(this, 'প্রকৃতি বিষয়ক বিজ্ঞান')">[উত্তর দেখুন]</button>।
+              </li>
+              <li class="def-item">
+                <strong>ⅳ.</strong> বিজ্ঞানের যে শাখায়
+                <button type="button" class="blank-btn" onclick="toggleBlank(this, 'পদার্থ')">[ ? ]</button>
+                ও
+                <button type="button" class="blank-btn" onclick="toggleBlank(this, 'শক্তি')">[ ? ]</button>
+                এবং এদের গুণাবলি, বৈশিষ্ট্য, সম্পর্ক ও রূপান্তর নিয়ে আলোচনা করা হয় তাকে <strong>পদার্থবিজ্ঞান</strong> বলে।
+              </li>
+              <li class="def-item">
+                <strong>ⅴ.</strong> পদার্থবিজ্ঞানের অপর নাম
+                <button type="button" class="blank-btn" onclick="toggleBlank(this, 'প্রকৃতি বিজ্ঞান')">[উত্তর দেখুন]</button>
+                — অর্থাৎ প্রকৃতি বিজ্ঞান।
+              </li>
+            </ul>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>লেকচার সারসংক্ষেপ</span><span class="mono">Lect. 1–4</span></div>
+            <p style="margin:0;font-size:0.85rem;color:var(--on-surface-variant);">
+              এই প্রেজেন্টেশনে <strong>Lecture-1</strong> (পরিমাপ, একক ও উপসর্গ), <strong>Lecture-2</strong> (সূচক ও বৈজ্ঞানিক সংকেত), <strong>Lecture-3</strong> (রাশি, দূরত্ব, সরণ, দ্রুতি, বেগ, ত্বরণ) এবং <strong>Lecture-4</strong> (গতির ৪টি সমীকরণ) — প্রতিটি টপিক 3D সিমুলেশনসহ সাজানো হয়েছে।
+            </p>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s0">3D পরমাণু ও শক্তি মডেল · পদার্থ + শক্তি</div>
+              <div class="sim-hud-hint">মাউস/টাচ দিয়ে ঘোরান</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-0"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s0-speed">শক্তি ও কক্ষপথ বেগ <strong id="s0-speed-val">1.0×</strong></label>
+                  <input type="range" id="s0-speed" min="0.2" max="3.0" step="0.1" value="1.0" oninput="setSimParam('s0Speed', this.value, 's0-speed-val', '×')">
+                </div>
+                <button type="button" class="btn btn-sm" onclick="toggleSimVar('s0ShowOrbits', this)">কক্ষপথ টগল</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Lecture 1 - Measurement & Unit Systems -->
+      <section class="slide" data-slide="1" data-lecture="Lecture-1" data-title="পরিমাপ ও এককের পদ্ধতি (CGS, MKS/SI, FPS)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-1 · পরিমাপ ও আদর্শ একক</p>
+            <h2 class="slide-title">পরিমাপ ও এককের <em>তিনটি পদ্ধতি</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>পরিমাপের একক (Unit of Measurement)</span></div>
+            <p style="margin:0 0 0.45rem 0;font-size:0.86rem;">
+              যার সঙ্গে তুলনা করে পরিমাপ করা হয়, পরিমাপের সেই <strong>আদর্শ মানকেই</strong> পরিমাপের একক বলে।
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <span class="badge">চিত্র-১: আলু</span>
+              <span class="badge badge-brass">চিত্র-২: বেগুন</span>
+              <span class="badge badge-mint">চিত্র-৩: গাজর</span>
+            </div>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title">
+              <span>এককের পদ্ধতি তিনটি</span>
+              <span class="badge badge-brass">MKS ⇒ S.I (<button type="button" class="blank-btn" onclick="toggleBlank(this, '১৯৬০')">[ ? ]</button> সালে প্রতিষ্ঠিত)</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>পদ্ধতি</th>
+                  <th>দৈর্ঘ্য</th>
+                  <th>ভর</th>
+                  <th>সময়</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>CGS</strong></td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'সেন্টিমিটার (cm)')">[ ? ]</button></td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'গ্রাম (g)')">[ ? ]</button></td>
+                  <td>সেকেন্ড (s)</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>MKS (SI)</strong></td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'মিটার (m)')">[ ? ]</button></td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'কিলোগ্রাম (kg)')">[ ? ]</button></td>
+                  <td>সেকেন্ড (s)</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>FPS</strong></td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'ফুট (ft)')">[ ? ]</button></td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'পাউন্ড (lb)')">[ ? ]</button></td>
+                  <td>সেকেন্ড (s)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s1">বাম পাল্লা: আলু (500 g) | ডান বাটখারা: 500 g</div>
+              <div class="sim-hud-hint">3D দাড়িপাল্লা পরীক্ষা</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-1"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s1-item">বস্তু নির্বাচন (বাম পাল্লা)</label>
+                  <select id="s1-item" onchange="updateScaleSim()">
+                    <option value="500">চিত্র-১: আলু (আদর্শ ভর 500 g)</option>
+                    <option value="300">চিত্র-২: বেগুন (আদর্শ ভর 300 g)</option>
+                    <option value="200">চিত্র-৩: গাজর (আদর্শ ভর 200 g)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s1-weight">বাটখারা (ডান পাল্লা) <strong id="s1-weight-val">500 g</strong></label>
+                  <input type="range" id="s1-weight" min="100" max="800" step="50" value="500" oninput="updateScaleSim()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Lecture 1 - Metric Ladder & Prefixes (হিসাব-০১, ০২, ০৩) -->
+      <section class="slide" data-slide="2" data-lecture="Lecture-1" data-title="মেট্রিক সিঁড়ি ও উপসর্গ (হিসাব-০১, ০২, ০৩)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-1 · হিসাব-০১, হিসাব-০২ ও হিসাব-০৩</p>
+            <h2 class="slide-title">মেট্রিক সিঁড়ি ও <em>বড়-ছোট উপসর্গ</em></h2>
+          </div>
+          <div class="subtab-bar">
+            <button type="button" class="btn btn-sm is-active" onclick="switchSubtab(2, 's2-t1', this)">হিসাব-০১ (মেট্রিক সিঁড়ি)</button>
+            <button type="button" class="btn btn-sm" onclick="switchSubtab(2, 's2-t2', this)">হিসাব-০২ (বড় উপসর্গ)</button>
+            <button type="button" class="btn btn-sm" onclick="switchSubtab(2, 's2-t3', this)">হিসাব-০৩ (ছোট উপসর্গ)</button>
+          </div>
+          <div id="s2-t1" class="subtab-panel active panel panel-compact">
+            <div class="panel-title">
+              <span>মিলি → সেন্টি → ডেসি → মিটার → ডেকা → হেক্টো → কিলো</span>
+              <span class="mono">→ ÷10 | ← ×10</span>
+            </div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" data-ans="10³ m (1000 m)" onclick="revealCard(this)"><span class="problem-q">1 কিলোমিটার =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" data-ans="10² m (100 m)" onclick="revealCard(this)"><span class="problem-q">1 হেক্টোমিটার =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" data-ans="10¹ m (10 m)" onclick="revealCard(this)"><span class="problem-q">1 ডেকামিটার =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" data-ans="10⁻¹ m (0.1 m)" onclick="revealCard(this)"><span class="problem-q">1 ডেসিমিটার =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" data-ans="10⁻² m (0.01 m)" onclick="revealCard(this)"><span class="problem-q">1 সেন্টিমিটার =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" data-ans="10⁻³ m (0.001 m)" onclick="revealCard(this)"><span class="problem-q">1 মিলিমিটার =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div id="s2-t2" class="subtab-panel panel panel-compact">
+            <div class="panel-title"><span>হিসাব-০২: বড় উপসর্গ</span><span class="mono">গ্রাম (gm), ওয়াট (W), ভোল্ট (volt), জুল (J), নিউটন (N)</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '10¹⁸ m')"><span class="problem-q">ⅰ. 1 এক্সামিটার (Em) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10¹⁵ m')"><span class="problem-q">ⅱ. 1 পেটামিটার (Pm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10¹² m')"><span class="problem-q">ⅲ. 1 টেরামিটার (Tm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁹ m')"><span class="problem-q">ⅳ. 1 গিগামিটার (Gm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁶ m')"><span class="problem-q">ⅴ. 1 মেগামিটার (Mm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10³ m')"><span class="problem-q">ⅵ. 1 কিলোমিটার (Km) =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div id="s2-t3" class="subtab-panel panel panel-compact">
+            <div class="panel-title"><span>হিসাব-০৩: ছোট উপসর্গ</span><span class="mono">10⁻³ থেকে 10⁻¹⁸</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻³ m')"><span class="problem-q">ⅰ. 1 মিলিমিটার (mm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻⁶ m')"><span class="problem-q">ⅱ. 1 মাইক্রোমিটার (μm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻⁹ m')"><span class="problem-q">ⅲ. 1 ন্যানোমিটার (nm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻¹² m')"><span class="problem-q">ⅳ. 1 পিকোমিটার (pm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻¹⁵ m')"><span class="problem-q">ⅴ. 1 ফেমটোমিটার (fm) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻¹⁸ m')"><span class="problem-q">ⅵ. 1 অ্যাটোমিটার (am) =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s2">সিঁড়ি ধাপ: মিটার (10⁰ m)</div>
+              <div class="sim-hud-hint">3D মেট্রিক সিঁড়ি</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-2"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s2-step">ধাপ নির্বাচন <strong id="s2-step-val">মিটার (0)</strong></label>
+                  <input type="range" id="s2-step" min="-3" max="3" step="1" value="0" oninput="updateStairSim()">
+                </div>
+              </div>
+              <div style="font-size:0.78rem;color:var(--on-surface-variant);" id="s2-calc-note">
+                উপরে (ডানে) গেলে প্রতি ধাপে ÷ 10, নিচে (বামে) নামলে প্রতি ধাপে × 10।
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Lecture 1 - Prefix Conversion Drill (হিসাব-০৪: ৫টা আমার ৫টা তোমার) -->
+      <section class="slide slide-wide-left" data-slide="3" data-lecture="Lecture-1" data-title="উপসর্গ রূপান্তর — ৫টা আমার ৫টা তোমার (হিসাব-০৪)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-1 · হিসাব-০৪ · ৫টা আমার ৫টা তোমার</p>
+            <h2 class="slide-title">উপসর্গ রূপান্তর অনুশীলন: <em>যেকোনো একক থেকে এককে</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title">
+              <span>হিসাব-০৪: সহজ সূত্র — 10<sup>(যেখান থেকে − যেখানে)</sup></span>
+              <span class="badge badge-brass">ক্লিক করে উত্তর দেখান</span>
+            </div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '10¹⁸⁻⁹ = 10⁹ Gm')"><span class="problem-q">ⅰ. 1 Em = কত Gm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁶⁻¹⁵ = 10⁻⁹ Pm')"><span class="problem-q">ⅱ. 1 Mm = কত Pm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10¹⁵⁻⁽⁻¹⁸⁾ = 10³³ am')"><span class="problem-q">ⅲ. 1 Pm = কত am ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻¹⁵⁻⁽⁻⁶⁾ = 10⁻⁹ μm')"><span class="problem-q">ⅳ. 1 fm = কত μm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻⁶⁻⁽⁻¹⁵⁾ = 10⁹ fm')"><span class="problem-q">ⅴ. 1 μm = কত fm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁶⁻⁽⁻⁹⁾ = 10¹⁵ nm')"><span class="problem-q">ⅵ. 1 Mm = কত nm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁹⁻¹⁵ = 10⁻⁶ Pm')"><span class="problem-q">ⅶ. 1 Gm = কত Pm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10¹²⁻⁽⁻¹²⁾ = 10²⁴ pm')"><span class="problem-q">ⅷ. 1 Tm = কত pm ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻³⁻⁽⁻¹⁸⁾ = 10¹⁵ am')"><span class="problem-q">ⅸ. 1 mm = কত am ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻¹⁵⁻⁹ = 10⁻²⁴ Gm')"><span class="problem-q">ⅹ. 1 fm = কত Gm ?</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>লাইভ রূপান্তর ক্যালকুলেটর (শ্রেণিকক্ষে পরীক্ষার জন্য)</span></div>
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="conv-from">প্রদত্ত একক</label>
+                <select id="conv-from" onchange="updatePrefixConverter()">
+                  <option value="18">Em (10¹⁸)</option>
+                  <option value="15">Pm (10¹⁵)</option>
+                  <option value="12">Tm (10¹²)</option>
+                  <option value="9">Gm (10⁹)</option>
+                  <option value="6">Mm (10⁶)</option>
+                  <option value="3">Km (10³)</option>
+                  <option value="0">m (10⁰)</option>
+                  <option value="-3">mm (10⁻³)</option>
+                  <option value="-6">μm (10⁻⁶)</option>
+                  <option value="-9">nm (10⁻⁹)</option>
+                  <option value="-12">pm (10⁻¹²)</option>
+                  <option value="-15">fm (10⁻¹⁵)</option>
+                  <option value="-18">am (10⁻¹⁸)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="conv-to">রূপান্তরিত একক</label>
+                <select id="conv-to" onchange="updatePrefixConverter()">
+                  <option value="9" selected>Gm (10⁹)</option>
+                  <option value="18">Em (10¹⁸)</option>
+                  <option value="15">Pm (10¹⁵)</option>
+                  <option value="12">Tm (10¹²)</option>
+                  <option value="6">Mm (10⁶)</option>
+                  <option value="3">Km (10³)</option>
+                  <option value="0">m (10⁰)</option>
+                  <option value="-3">mm (10⁻³)</option>
+                  <option value="-6">μm (10⁻⁶)</option>
+                  <option value="-9">nm (10⁻⁹)</option>
+                  <option value="-12">pm (10⁻¹²)</option>
+                  <option value="-15">fm (10⁻¹⁵)</option>
+                  <option value="-18">am (10⁻¹⁸)</option>
+                </select>
+              </div>
+              <div class="formula-box" id="conv-result" style="flex:1 1 200px;">1 Em = 10⁹ Gm</div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s3">10¹⁸ → 10⁹ (পার্থক্য: +9)</div>
+              <div class="sim-hud-hint">3D পাওয়ার টাওয়ার</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Lecture 2 - Power Sign Flip (হিসাব-০৫ ও ০৬) -->
+      <section class="slide" data-slide="4" data-lecture="Lecture-2" data-title="সূচকের চিহ্ন পরিবর্তন (হিসাব-০৫ ও ০৬)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-2 · সূচকীয় নিয়ম (Power Rule)</p>
+            <h2 class="slide-title"><em>Power + থাকলে −</em> আর <em>− থাকলে +</em></h2>
+          </div>
+          <div class="subtab-bar">
+            <button type="button" class="btn btn-sm is-active" onclick="switchSubtab(4, 's4-t1', this)">হিসাব-০৫ (হর → লব)</button>
+            <button type="button" class="btn btn-sm" onclick="switchSubtab(4, 's4-t2', this)">হিসাব-০৬ (লব → হর)</button>
+          </div>
+          <div id="s4-t1" class="subtab-panel active panel panel-compact">
+            <div class="panel-title"><span>হিসাব-০৫: নিচ থেকে উপরে বা উপর থেকে নিচে নিলে চিহ্ন বদলায়</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, 'x·y⁻¹')"><span class="problem-q">ⅰ. x / y =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '5×10⁻⁵')"><span class="problem-q">ⅱ. 5 / 10⁵ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'p⁻³')"><span class="problem-q">ⅲ. 1 / p³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'm·n³')"><span class="problem-q">ⅳ. m / n⁻³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'x³·y³')"><span class="problem-q">ⅴ. x³ / y⁻³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'pⁿ·Q⁻ᵐ')"><span class="problem-q">ⅵ. pⁿ / Qᵐ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '9×10¹⁵')"><span class="problem-q">ⅶ. 9 / 10⁻¹⁵ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10×10⁵ = 10⁶')"><span class="problem-q">ⅷ. 10 / 10⁻⁵ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(x+y)⁻³')"><span class="problem-q">ⅸ. 1 / (x+y)³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(p+q)(x+y)⁻⁵')"><span class="problem-q">ⅹ. (p+q)/(x+y)⁵ =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div id="s4-t2" class="subtab-panel panel panel-compact">
+            <div class="panel-title"><span>হিসাব-০৬: ঋণাত্মক সূচককে ভগ্নাংশে রূপান্তর</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '1 / 10³')"><span class="problem-q">ⅰ. 10⁻³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '1 / pⁿ')"><span class="problem-q">ⅱ. p⁻ⁿ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '1 / x⁴')"><span class="problem-q">ⅲ. x⁻⁴ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '5 / 10³')"><span class="problem-q">ⅳ. 5×10⁻³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'P / q³')"><span class="problem-q">ⅴ. P×q⁻³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '1 / x¹²')"><span class="problem-q">ⅵ. x⁻¹² =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '1 / (x+y)ᵖ')"><span class="problem-q">ⅶ. (x+y)⁻ᵖ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '155 / 10⁹')"><span class="problem-q">ⅷ. 155×10⁻⁹ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '750 / 10¹³')"><span class="problem-q">ⅸ. 750×10⁻¹³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(M×N) / X³')"><span class="problem-q">ⅹ. M×N×X⁻³ =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s4">অবস্থান: লব (উপরে) → 10⁺³</div>
+              <div class="sim-hud-hint">3D ভগ্নাংশ লিফট</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-4"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <button type="button" class="btn btn-sm btn-primary" onclick="togglePowerElevator()">উপরে ⇅ নিচে পাঠান</button>
+                <span class="mono" style="font-size:0.8rem;color:var(--tertiary);" id="s4-elev-eq">1 / 10⁻³ = 10⁺³</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Lecture 2 - Multiplication, Division & Combined (হিসাব-০৭, ০৮, ০৯) -->
+      <section class="slide slide-wide-left" data-slide="5" data-lecture="Lecture-2" data-title="সূচকের গুণ, ভাগ ও সরল (হিসাব-০৭, ০৮, ০৯)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-2 · হিসাব-০৭, হিসাব-০৮ ও হিসাব-০৯</p>
+            <h2 class="slide-title">একই ভিত্তির <em>গুণ, ভাগ</em> ও মিশ্র সরল</h2>
+          </div>
+          <div class="subtab-bar">
+            <button type="button" class="btn btn-sm is-active" onclick="switchSubtab(5, 's5-t1', this)">হিসাব-০৭ (গুণ)</button>
+            <button type="button" class="btn btn-sm" onclick="switchSubtab(5, 's5-t2', this)">হিসাব-০৮ (ভাগ)</button>
+            <button type="button" class="btn btn-sm" onclick="switchSubtab(5, 's5-t3', this)">হিসাব-০৯ (মিশ্র সরল)</button>
+          </div>
+          <div id="s5-t1" class="subtab-panel active panel panel-compact">
+            <div class="panel-title"><span>সূত্র: Xᵃ × Xᵇ = Xᵃ⁺ᵇ (ভিত্তি একই হলে গুণের সময় পাওয়ার যোগ হয়)</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁸')"><span class="problem-q">ⅰ. 10⁵ × 10³ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10³⁹')"><span class="problem-q">ⅱ. 10⁹×10⁵⁰×10⁻²⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'Pˣ⁺ʸ')"><span class="problem-q">ⅲ. Pˣ × Pʸ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'Xᵐ⁺ⁿ')"><span class="problem-q">ⅳ. Xᵐ × Xⁿ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'P⁸')"><span class="problem-q">ⅴ. P²⁰×P⁻¹⁰×P⁻² =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(x+y)³⁰')"><span class="problem-q">ⅵ. (x+y)⁵⁺¹⁰⁺¹⁵ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(m+n)²⁵')"><span class="problem-q">ⅶ. (m+n)⁻¹⁰×⁻¹⁵×⁵⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'Mᵖ⁺ᵍ⁺ʳ')"><span class="problem-q">ⅷ. Mᵖ × Mᵍ × Mʳ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁸')"><span class="problem-q">ⅸ. 10⁻⁹×10¹⁰×10¹³×10⁻⁶ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(x+y)⁹⁵')"><span class="problem-q">ⅹ. (x+y)⁻⁵×(x+y)¹⁰⁰ =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div id="s5-t2" class="subtab-panel panel panel-compact">
+            <div class="panel-title"><span>সূত্র: Xᵃ / Xᵇ = Xᵃ⁻ᵇ (ভাগের সময় নিচের পাওয়ারের চিহ্ন বদলে যোগ)</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁵')"><span class="problem-q">ⅰ. 10¹⁰ / 10⁵ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'xᵐ⁻ⁿ')"><span class="problem-q">ⅱ. xᵐ / xⁿ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'P²⁰')"><span class="problem-q">ⅲ. P⁵⁰ / P³⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'm⁻¹³')"><span class="problem-q">ⅳ. m⁻³ / m¹⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10³⁰⁰')"><span class="problem-q">ⅴ. 10²⁰⁰ / 10⁻¹⁰⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(p+q)²⁰')"><span class="problem-q">ⅵ. (p+q)³⁰/(p+q)¹⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '(x+y)ᵖ⁻ᵍ')"><span class="problem-q">ⅶ. (x+y)ᵖ/(x+y)ᵍ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁴⁵')"><span class="problem-q">ⅷ. 10¹⁵ / 10⁻³⁰ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'xᵐ⁺ⁿ')"><span class="problem-q">ⅸ. xᵐ / x⁻ⁿ =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'P³⁰')"><span class="problem-q">ⅹ. P¹⁵⁰ / P¹²⁰ =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div id="s5-t3" class="subtab-panel panel panel-compact">
+            <div class="panel-title"><span>হিসাব-০৯: ভগ্নাংশের মিশ্র সরল</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁻⁸/10⁻¹⁵ = 10⁷')"><span class="problem-q">ⅰ. (10⁻⁹×10¹²×10⁻¹¹)/(10⁵×10⁻¹⁴×10⁻⁶) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'x⁶/x⁷ = x⁻¹')"><span class="problem-q">ⅱ. (x³×x⁵×x⁻²)/(x¹⁵×x¹³×x⁻²¹) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'Pᵐ⁺ⁿ⁻ˣ⁺ʸ')"><span class="problem-q">ⅲ. (Pᵐ×Pⁿ)/(Pˣ×P⁻ʸ) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, 'mᵖ⁺ᵍ⁻ᵃ⁻ᵇ')"><span class="problem-q">ⅳ. (mᵖ×mᵍ)/(mᵃ×mᵇ) =</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '10⁵⁰/10³⁰ = 10²⁰')"><span class="problem-q">ⅴ. (10¹⁰⁰×10¹⁵⁰×10⁻²⁰⁰)/(10²⁰⁰×10⁻¹⁵⁰×10⁻²⁰) =</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s5">10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ</div>
+              <div class="sim-hud-hint">3D সূচক ব্লক ল্যাব</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-5"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s5-a">সূচক a <strong id="s5-a-val">3</strong></label>
+                  <input type="range" id="s5-a" min="-4" max="5" step="1" value="3" oninput="updateExpBlocks()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s5-b">সূচক b <strong id="s5-b-val">2</strong></label>
+                  <input type="range" id="s5-b" min="-4" max="5" step="1" value="2" oninput="updateExpBlocks()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: Lecture 2 - Scientific Notation & Decimal Shifting (হিসাব-১০ ও ১১) -->
+      <section class="slide" data-slide="6" data-lecture="Lecture-2" data-title="বৈজ্ঞানিক সংকেত ও দশমিক স্থানান্তর (হিসাব-১০ ও ১১)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-2 · হিসাব-১০ ও হিসাব-১১</p>
+            <h2 class="slide-title">দশমিক স্থানান্তর: <em>বামে (+)</em> ও <em>ডানে (−)</em></h2>
+          </div>
+          <div class="subtab-bar">
+            <button type="button" class="btn btn-sm is-active" onclick="switchSubtab(6, 's6-t1', this)">হিসাব-১০ (দশমিক বামে)</button>
+            <button type="button" class="btn btn-sm" onclick="switchSubtab(6, 's6-t2', this)">হিসাব-১১ (দশমিক ডানে)</button>
+          </div>
+          <div id="s6-t1" class="subtab-panel active panel panel-compact">
+            <div class="panel-title"><span>বড় সংখ্যায় দশমিক বামে সরলে 10 এর ঘাত (+) বাড়ে</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '573.57×10² = 5.7357×10⁴')"><span class="problem-q">ⅰ) 57357 = 573.57×? / 5.7357×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '57.357×10³ = 5735.7×10¹')"><span class="problem-q">ⅰ) 57357 = 57.357×? / 5735.7×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '5×10⁵ = 500×10³ = 5000×10²')"><span class="problem-q">ⅱ) 500000 = 5×? / 500×? / 5000×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '237×10⁵ = 2.37×10⁷ = 23.7×10⁶')"><span class="problem-q">ⅲ) 23700000 = 237×? / 2.37×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '85.937×10⁶ = 85937×10³ = 8.5937×10⁷')"><span class="problem-q">ⅳ) 85937000 = 85.937×? / 8.5937×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '25×10⁵ = 2.5×10⁶ = 2500×10³')"><span class="problem-q">ⅴ) 2500000 = 25×? / 2.5×?</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+          <div id="s6-t2" class="subtab-panel panel panel-compact">
+            <div class="panel-title"><span>ছোট সংখ্যায় দশমিক ডানে সরলে 10 এর ঘাত (−) হয়</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="revealCard(this, '235×10⁻⁵ = 2.35×10⁻³ = 0.0235×10⁻¹')"><span class="problem-q">(i) .00235 = 235×? / 2.35×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '57×10⁻⁶ = 5.7×10⁻⁵ = 0.57×10⁻⁴')"><span class="problem-q">(ii) .000057 = 57×? / 5.7×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '97357×10⁻⁷ = 97.357×10⁻⁴')"><span class="problem-q">(iii) .0097357 = 97357×? / 97.357×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '9735.7×10⁻⁶ = 0.97357×10⁻²')"><span class="problem-q">(iii) .0097357 = 9735.7×? / 0.97357×?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '5×10⁻⁶')"><span class="problem-q">(iv) .000005 = 5 × ?</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="revealCard(this, '7×10⁻² | 9×10⁻¹')"><span class="problem-q">(v) .07 = 7×?  (vi) 0.9 = 9×?</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s6">57357 = 5.7357 × 10⁴</div>
+              <div class="sim-hud-hint">3D দশমিক স্থানান্তর</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-6"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s6-shift">দশমিক স্থান (বামে + / ডানে −) <strong id="s6-shift-val">4 ঘর বামে</strong></label>
+                  <input type="range" id="s6-shift" min="0" max="4" step="1" value="4" oninput="updateDecimalSim()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: Lecture 3 - Scalar & Vector Quantities -->
+      <section class="slide" data-slide="7" data-lecture="Lecture-3" data-title="রাশি: স্কেলার রাশি ও ভেক্টর রাশি">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-3 · ১। রাশি (Physical Quantities)</p>
+            <h2 class="slide-title">দিক বিবেচনায় রাশি: <em>স্কেলার</em> ও <em>ভেক্টর</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>(i) স্কেলার রাশি (Scalar Quantity)</span><span class="badge">শুধু মান</span></div>
+            <p style="margin:0 0 0.45rem 0;font-size:0.86rem;">
+              যেসব রাশি প্রকাশের জন্য <strong>মানের প্রয়োজন হয় কিন্তু দিকের প্রয়োজন হয় না</strong> তাকে স্কেলার রাশি বলে।
+            </p>
+            <p style="margin:0;font-size:0.82rem;color:var(--tertiary);">
+              উদাহরণ: দূরত্ব, কাজ, দ্রুতি, তড়িৎ প্রবাহ, ভর (1 kg), দৈর্ঘ্য, ক্ষেত্রফল, ঘনত্ব, আয়তন, সময়, তাপ ইত্যাদি।
+            </p>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>(ii) ভেক্টর রাশি (Vector Quantity)</span><span class="badge badge-brass">মান + দিক</span></div>
+            <p style="margin:0 0 0.45rem 0;font-size:0.86rem;">
+              যেসব রাশি প্রকাশের জন্য
+              <button type="button" class="blank-btn" onclick="toggleBlank(this, 'মান')">[ ? ]</button>
+              ও
+              <button type="button" class="blank-btn" onclick="toggleBlank(this, 'দিক')">[ ? ]</button>
+              উভয়ই প্রয়োজন হয় তাকে ভেক্টর রাশি বলে।
+            </p>
+            <p style="margin:0;font-size:0.82rem;color:var(--primary);">
+              উদাহরণ: সরণ, বেগ (10 ms⁻¹), ত্বরণ, ভরবেগ, বল, ওজন (W), মহাকর্ষ বল ইত্যাদি।
+            </p>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s7">ভেক্টর মোড · বেগ = 10 ms⁻¹, কোণ 35°</div>
+              <div class="sim-hud-hint">3D স্কেলার ও ভেক্টর</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-7"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <button type="button" class="btn btn-sm" id="s7-mode-scalar" onclick="setVectorMode('scalar')">স্কেলার (1 kg ভর)</button>
+                <button type="button" class="btn btn-sm btn-primary" id="s7-mode-vector" onclick="setVectorMode('vector')">ভেক্টর (মান + দিক)</button>
+                <div class="field-group">
+                  <label class="field-label" for="s7-angle">দিক কোণ <strong id="s7-angle-val">35°</strong></label>
+                  <input type="range" id="s7-angle" min="0" max="360" step="5" value="35" oninput="updateVectorSim()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: Lecture 3 - Distance, Displacement & Circular Track -->
+      <section class="slide" data-slide="8" data-lecture="Lecture-3" data-title="দূরত্ব ও সরণ — বৃত্তাকার পথের মজার কাজ">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-3 · ২। দূরত্ব ও ৩। সরণ</p>
+            <h2 class="slide-title">দূরত্ব বনাম সরণ: <em>বৃত্তাকার পথের মজার কাজ</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>বৈশিষ্ট্য</th>
+                  <th>দূরত্ব (Distance, d/s)</th>
+                  <th>সরণ (Displacement, s)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>সংজ্ঞা</td>
+                  <td>যেকোনো দিকে অতিক্রান্ত মোট পথ</td>
+                  <td>নির্দিষ্ট দিকে সরলরৈখিক দূরত্ব</td>
+                </tr>
+                <tr>
+                  <td>প্রকৃতি ও একক</td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'স্কেলার')">[ ? ]</button> · cm / m / ft</td>
+                  <td><button type="button" class="blank-btn" onclick="toggleBlank(this, 'ভেক্টর')">[ ? ]</button> · cm / m / ft</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>মজার কাজ: r ব্যাসার্ধের বৃত্তাকার পথ (ক্লিক করে ডানপাশে 3D দেখুন)</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card" onclick="selectCircularCase(1, this, 'সরণ = 0 | দূরত্ব = 2πr')"><span class="problem-q">01. 1 পাক ঘুরলে</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="selectCircularCase(7, this, 'সরণ = 0 | দূরত্ব = 14πr')"><span class="problem-q">02. 7 পাক ঘুরলে</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="selectCircularCase(4.5, this, 'সরণ = 2r | দূরত্ব = 9πr')"><span class="problem-q">03. 4½ পাক ঘুরলে</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="selectCircularCase(3.25, this, 'সরণ = √2 r | দূরত্ব = 6.5πr')"><span class="problem-q">04. 3¼ পাক ঘুরলে</span><span class="problem-a">?</span></button>
+              <button type="button" class="problem-card" onclick="selectCircularCase(6.75, this, 'সরণ = √2 r | দূরত্ব = 13.5πr')"><span class="problem-q">05. 6¾ পাক ঘুরলে</span><span class="problem-a">?</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s8">পাক: 1.00 | দূরত্ব = 2.00πr | সরণ = 0.00r</div>
+              <div class="sim-hud-hint">নীল = দূরত্ব | সোনালি = সরণ</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-8"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s8-turns">ঘূর্ণন সংখ্যা (পাক) <strong id="s8-turns-val">1.00</strong></label>
+                  <input type="range" id="s8-turns" min="0.25" max="7" step="0.25" value="1" oninput="updateCircularFromSlider()">
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="replayCircular()">পুনরায় ঘোরান</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: Lecture 3 - Speed & Velocity -->
+      <section class="slide" data-slide="9" data-lecture="Lecture-3" data-title="দ্রুতি (Speed) ও বেগ (Velocity)">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-3 · ৪। দ্রুতি ও ৫। বেগ</p>
+            <h2 class="slide-title">দ্রুতি ও বেগ: <em>দিক বদলালে বেগ বদলায়</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>৪। দ্রুতি (Speed)</span><span class="badge">স্কেলার রাশি</span></div>
+            <p style="margin:0 0 0.35rem 0;font-size:0.86rem;">
+              পারিপার্শ্বিকের সাপেক্ষে কোনো বস্তু একক সময়ে যেকোনো দিকে যে পথ অতিক্রম করে তাকে <strong>দ্রুতি</strong> বলে। দ্রুতিকে <button type="button" class="blank-btn" onclick="toggleBlank(this, 'v')">[ ? ]</button> দ্বারা প্রকাশ করা হয়।
+            </p>
+            <p style="margin:0;font-size:0.8rem;color:var(--on-surface-variant);">
+              একক: CGS = cm s⁻¹ · MKS = m s⁻¹ · FPS = ft s⁻¹ · যন্ত্র: <button type="button" class="blank-btn" onclick="toggleBlank(this, 'স্পিডোমিটার')">[ ? ]</button>
+            </p>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>৫। বেগ (Velocity)</span><span class="badge badge-brass">ভেক্টর রাশি</span></div>
+            <p style="margin:0 0 0.35rem 0;font-size:0.86rem;">
+              একক সময়ে বস্তু কোনো <strong>নির্দিষ্ট দিকে</strong> যে দূরত্ব অতিক্রম করে তাকে <strong>বেগ</strong> বলে। বেগকে <button type="button" class="blank-btn" onclick="toggleBlank(this, 'v')">[ ? ]</button> দ্বারা প্রকাশ করা হয়।
+            </p>
+            <p style="margin:0;font-size:0.8rem;color:var(--on-surface-variant);">
+              একক: CGS = cm s⁻¹ · MKS = m s⁻¹ · FPS = ft s⁻¹ · যন্ত্র: <button type="button" class="blank-btn" onclick="toggleBlank(this, 'ভেলোসিমিটার')">[ ? ]</button>
+            </p>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s9">বৃত্তাকার পথে দ্রুতি ধ্রুব, কিন্তু বেগ পরিবর্তনশীল</div>
+              <div class="sim-hud-hint">সবুজ তীর = বেগ ভেক্টর</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-9"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s9-speed">দ্রুতি (v) <strong id="s9-speed-val">10 m/s</strong></label>
+                  <input type="range" id="s9-speed" min="2" max="20" step="1" value="10" oninput="setSimParam('s9Speed', this.value, 's9-speed-val', ' m/s')">
+                </div>
+                <button type="button" class="btn btn-sm" onclick="toggleSimVar('s9Paused', this)">বিরতি / চালু</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: Lecture 3 - Acceleration & Derivation -->
+      <section class="slide" data-slide="10" data-lecture="Lecture-3" data-title="ত্বরণ (Acceleration) ও গাণিতিক প্রমাণ">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-3 · ৬। ত্বরণ (Acceleration)</p>
+            <h2 class="slide-title">ত্বরণ: <em>অসম বেগ পরিবর্তনের হার</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>সংজ্ঞা ও গাণিতিক প্রতিপাদন</span><span class="badge badge-mint">ভেক্টর রাশি</span></div>
+            <p style="margin:0 0 0.45rem 0;font-size:0.86rem;">
+              কোনো বস্তুর অসম বেগ পরিবর্তনের হারকে <strong>ত্বরণ</strong> বলে। মনে করি, একটি বস্তু <span class="mono">u</span> আদিবেগে চলছে। বস্তুটি <span class="mono">t</span> সময়ে শেষ বেগ <span class="mono">v</span> প্রাপ্ত হয়।
+            </p>
+            <div class="formula-box" style="display:grid;gap:0.3rem;">
+              <div>বেগের পরিবর্তন = শেষবেগ − আদিবেগ = <span style="color:var(--primary);">v − u</span></div>
+              <div>বেগ পরিবর্তনের হার = <span class="frac"><span>v − u</span><span>t</span></span></div>
+              <div>∴ ত্বরণ, <strong style="color:var(--positive);">a = <span class="frac"><span>v − u</span><span>t</span></span></strong></div>
+            </div>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>গুরুত্বপূর্ণ নোট</span></div>
+            <ul class="def-list">
+              <li class="def-item">(ⅰ) ত্বরণকে <button type="button" class="blank-btn" onclick="toggleBlank(this, 'a')">[ ? ]</button> দ্বারা প্রকাশ করা হয়।</li>
+              <li class="def-item">(ⅱ–ⅳ) একক: CGS: <span class="mono">cm s⁻²</span> · MKS: <span class="mono">m s⁻²</span> · FPS: <span class="mono">ft s⁻²</span></li>
+              <li class="def-item">(ⅴ–ⅵ) ত্বরণ একটি <strong>ভেক্টর রাশি</strong>। পরিমাপের যন্ত্র: <button type="button" class="blank-btn" onclick="toggleBlank(this, 'অ্যাক্সিলারোমিটার')">[ ? ]</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s10">a = (20 − 4) / 4 = 4.00 m/s²</div>
+              <div class="sim-hud-hint">3D ত্বরণ রানওয়ে</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-10"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s10-u">আদিবেগ u <strong id="s10-u-val">4 m/s</strong></label>
+                  <input type="range" id="s10-u" min="0" max="15" step="1" value="4" oninput="updateAccelSim()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s10-v">শেষবেগ v <strong id="s10-v-val">20 m/s</strong></label>
+                  <input type="range" id="s10-v" min="5" max="35" step="1" value="20" oninput="updateAccelSim()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s10-t">সময় t <strong id="s10-t-val">4 s</strong></label>
+                  <input type="range" id="s10-t" min="1" max="10" step="1" value="4" oninput="updateAccelSim()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: Lecture 4 - 5 Quantities & 4 Equations of Motion -->
+      <section class="slide" data-slide="11" data-lecture="Lecture-4" data-title="গতির ৫টি রাশি ও ৪টি সমীকরণ">
+        <div class="content-col">
+          <div>
+            <p class="slide-deck">Lecture-4 · গতির সমীকরণ ও প্রমাণ</p>
+            <h2 class="slide-title">৫টি রাশি ও গতির <em>৪টি মূল সমীকরণ</em></h2>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>গতির ৫টি রাশি</span><span class="badge badge-brass">u, a, t, s, v</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+              <span class="badge">১। আদিবেগ = <button type="button" class="blank-btn" onclick="toggleBlank(this, 'u')">[ ? ]</button></span>
+              <span class="badge">২। সুষম ত্বরণ = <button type="button" class="blank-btn" onclick="toggleBlank(this, 'a')">[ ? ]</button></span>
+              <span class="badge">৩। সময় = <button type="button" class="blank-btn" onclick="toggleBlank(this, 't')">[ ? ]</button></span>
+              <span class="badge">৪। দূরত্ব = <button type="button" class="blank-btn" onclick="toggleBlank(this, 's')">[ ? ]</button></span>
+              <span class="badge">৫। শেষবেগ = <button type="button" class="blank-btn" onclick="toggleBlank(this, 'v')">[ ? ]</button></span>
+            </div>
+          </div>
+          <div class="panel panel-compact">
+            <div class="panel-title"><span>৪টি সমীকরণ ও প্রমাণ (লাইভ মানসহ যাচাই)</span></div>
+            <div class="problem-grid">
+              <button type="button" class="problem-card revealed" onclick="showProofNote(1)">
+                <span class="problem-q">ⅰ. v = u + at</span>
+                <span class="problem-a" id="eq1-val">18 m/s</span>
+              </button>
+              <button type="button" class="problem-card revealed" onclick="showProofNote(2)">
+                <span class="problem-q">ⅱ. s = <span class="frac"><span>u + v</span><span>2</span></span> t</span>
+                <span class="problem-a" id="eq2-val">44 m</span>
+              </button>
+              <button type="button" class="problem-card revealed" onclick="showProofNote(3)">
+                <span class="problem-q">ⅲ. s = ut + ½at²</span>
+                <span class="problem-a" id="eq3-val">44 m</span>
+              </button>
+              <button type="button" class="problem-card revealed" onclick="showProofNote(4)">
+                <span class="problem-q">ⅳ. v² = u² + 2as</span>
+                <span class="problem-a" id="eq4-val">v = 18 m/s</span>
+              </button>
+            </div>
+            <div class="formula-box" id="proof-box" style="margin-top:0.5rem;font-size:0.82rem;">
+              প্রমাণ (ⅰ): ত্বরণ a = (v − u)/t ⇒ at = v − u ⇒ <strong>v = u + at</strong> (যেকোনো সমীকরণে ক্লিক করে প্রমাণ দেখুন)
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <div class="sim-hud-pill" id="hud-s11">t = 0.0 s | s = 0.0 m | v = 5.0 m/s</div>
+              <div class="sim-hud-hint">3D গতি সিমুলেশন ল্যাব</div>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-11"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="field-group">
+                  <label class="field-label" for="s11-u">u <strong id="s11-u-val">5 m/s</strong></label>
+                  <input type="range" id="s11-u" min="0" max="15" step="1" value="5" oninput="updateKinematicsSim()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s11-a">a <strong id="s11-a-val">3 m/s²</strong></label>
+                  <input type="range" id="s11-a" min="0" max="8" step="0.5" value="3" oninput="updateKinematicsSim()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s11-t">t <strong id="s11-t-val">4 s</strong></label>
+                  <input type="range" id="s11-t" min="1" max="8" step="0.5" value="4" oninput="updateKinematicsSim()">
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="replayKinematics()">চালান / রিসেট</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Dedicated Footer inside 16:9 Slide -->
+    <footer class="slide-footer">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true"></span>
+        <h2 class="footer-title">Harun Sir Physics</h2>
+        <span class="footer-subtitle">Academic &amp; Admission Care · নবম শ্রেণি (পদার্থবিজ্ঞান)</span>
+      </div>
+      <div class="progress-dots" id="progress-dots" aria-label="স্লাইড নির্দেশক"></div>
+      <div class="footer-nav">
+        <button type="button" class="btn btn-sm" id="btn-prev" onclick="changeSlide(-1)" aria-label="পূর্ববর্তী স্লাইড">পূর্ববর্তী</button>
+        <span class="slide-counter" id="slide-counter">০১ / ১২</span>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-next" onclick="changeSlide(1)" aria-label="পরবর্তী স্লাইড">পরবর্তী</button>
+      </div>
+    </footer>
+
+    <!-- Slide Directory Drawer -->
+    <div class="drawer-overlay" id="slide-drawer" role="dialog" aria-label="স্লাইড তালিকা">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <h3 style="margin:0;font-family:var(--font-headline);font-size:var(--headline-size);color:var(--primary);">সকল স্লাইড ও ৩ডি টপিক তালিকা</h3>
+          <p style="margin:0.2rem 0 0;font-size:0.85rem;color:var(--on-surface-variant);">লেকচার ১ থেকে ৪ — যেকোনো স্লাইডে সরাসরি যেতে ক্লিক করুন</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" onclick="toggleDrawer()">বন্ধ করুন</button>
+      </div>
+      <div class="drawer-grid" id="drawer-grid"></div>
+    </div>
+
+    <!-- Inline Toast Message -->
+    <div class="status-toast" id="status-toast" role="status" aria-live="polite"></div>
+
+  </main>
+</div>
+
+<script>
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+function toBn(numStr) {
+  return String(numStr).replace(/\d/g, function(d) { return BN_DIGITS[Number(d)]; });
+}
+
+const SLIDE_META = [
+  { lec: `Lecture-1`, title: `১. পদার্থবিজ্ঞানের সূচনা`, sub: `শব্দের উৎপত্তি, সংজ্ঞা ও ৩ডি পরমাণু মডেল` },
+  { lec: `Lecture-1`, title: `২. পরিমাপ ও এককের পদ্ধতি`, sub: `আলু-বেগুন-গাজর ও ৩ডি দাড়িপাল্লা (CGS/MKS/FPS)` },
+  { lec: `Lecture-1`, title: `৩. মেট্রিক সিঁড়ি ও উপসর্গ`, sub: `হিসাব-০১, ০২, ০৩ ও ৩ডি মেট্রিক সিঁড়ি` },
+  { lec: `Lecture-1`, title: `৪. উপসর্গ রূপান্তর (হিসাব-০৪)`, sub: `৫টা আমার ৫টা তোমার + ৩ডি পাওয়ার টাওয়ার` },
+  { lec: `Lecture-2`, title: `৫. সূচকের চিহ্ন পরিবর্তন`, sub: `হিসাব-০৫, ০৬ ও ৩ডি ভগ্নাংশ লিফট` },
+  { lec: `Lecture-2`, title: `৬. সূচকের গুণ, ভাগ ও সরল`, sub: `হিসাব-০৭, ০৮, ০৯ ও ৩ডি সূচক ব্লক` },
+  { lec: `Lecture-2`, title: `৭. বৈজ্ঞানিক সংকেত ও দশমিক`, sub: `হিসাব-১০, ১১ ও ৩ডি দশমিক স্থানান্তর` },
+  { lec: `Lecture-3`, title: `৮. স্কেলার ও ভেক্টর রাশি`, sub: `মান ও দিক + ৩ডি ভেক্টর স্যান্ডবক্স` },
+  { lec: `Lecture-3`, title: `৯. দূরত্ব ও সরণ (মজার কাজ)`, sub: `বৃত্তাকার পথ ও ৩ডি সরণ-দূরত্ব অ্যানিমেশন` },
+  { lec: `Lecture-3`, title: `১০. দ্রুতি ও বেগ`, sub: `বক্রপথে ধ্রুব দ্রুতি বনাম পরিবর্তনশীল বেগ` },
+  { lec: `Lecture-3`, title: `১১. ত্বরণ ও গাণিতিক প্রমাণ`, sub: `a = (v − u)/t ও ৩ডি ত্বরণ রানওয়ে` },
+  { lec: `Lecture-4`, title: `১২. গতির ৫ রাশি ও ৪ সমীকরণ`, sub: `সব সূত্রের প্রমাণ ও ৩ডি গতি ল্যাব` }
+];
+
+let currentSlide = 0;
+const totalSlides = 12;
+
+/* Shared Simulation State */
+const simState = {
+  s0Speed: 1.0,
+  s0ShowOrbits: true,
+  s1ItemMass: 500,
+  s1WeightMass: 500,
+  s1CurrentTilt: 0,
+  s2Step: 0,
+  s3From: 18,
+  s3To: 9,
+  s4InNumerator: true,
+  s4AnimProgress: 1,
+  s5A: 3,
+  s5B: 2,
+  s6Shift: 4,
+  s7Mode: 'vector',
+  s7Angle: 35,
+  s8Turns: 1.0,
+  s8Progress: 0,
+  s9Speed: 10,
+  s9Paused: false,
+  s9Theta: 0,
+  s10U: 4,
+  s10V: 20,
+  s10T: 4,
+  s10Timer: 0,
+  s11U: 5,
+  s11A: 3,
+  s11T: 4,
+  s11Timer: 0,
+  s11Running: true
+};
+
+/* Three.js Shared Engine */
+let renderer = null;
+let scene = null;
+let camera = null;
+let currentHost = null;
+let animFrameId = null;
+let lastTime = 0;
+let activeGroups = [];
+const orbit = { theta: 0.65, phi: 1.05, radius: 9.5, dragging: false, lastX: 0, lastY: 0, targetY: 0 };
+
+function initThreeEngine() {
+  if (typeof THREE === 'undefined') return;
+  if (renderer) return;
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(44, 1.4, 0.1, 100);
+
+  const amb = new THREE.AmbientLight(0xf2ece1, 0.72);
+  scene.add(amb);
+  const dir1 = new THREE.DirectionalLight(0xdfaa5b, 1.1);
+  dir1.position.set(6, 10, 7);
+  scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0x7cc4e8, 0.65);
+  dir2.position.set(-7, 4, -5);
+  scene.add(dir2);
+
+  updateCameraOrbit();
+  lastTime = performance.now();
+  loopThree(lastTime);
+}
+
+function updateCameraOrbit() {
+  if (!camera) return;
+  const sinPhi = Math.sin(orbit.phi);
+  camera.position.x = orbit.radius * sinPhi * Math.sin(orbit.theta);
+  camera.position.y = orbit.targetY + orbit.radius * Math.cos(orbit.phi);
+  camera.position.z = orbit.radius * sinPhi * Math.cos(orbit.theta);
+  camera.lookAt(0, orbit.targetY, 0);
+}
+
+function bindOrbitToHost(host) {
+  if (!host || host.dataset.orbitBound === '1') return;
+  host.dataset.orbitBound = '1';
+  host.addEventListener('pointerdown', function(e) {
+    orbit.dragging = true;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    if (host.setPointerCapture) {
+      try { host.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  host.addEventListener('pointermove', function(e) {
+    if (!orbit.dragging) return;
+    const dx = e.clientX - orbit.lastX;
+    const dy = e.clientY - orbit.lastY;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    orbit.theta -= dx * 0.009;
+    orbit.phi = Math.max(0.25, Math.min(Math.PI * 0.48, orbit.phi - dy * 0.008));
+    updateCameraOrbit();
+  });
+  host.addEventListener('pointerup', function() { orbit.dragging = false; });
+  host.addEventListener('pointercancel', function() { orbit.dragging = false; });
+  host.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    orbit.radius = Math.max(4.5, Math.min(18, orbit.radius + e.deltaY * 0.008));
+    updateCameraOrbit();
+  }, { passive: false });
+}
+
+function clearSceneObjects() {
+  if (!scene) return;
+  for (let i = 0; i < activeGroups.length; i++) {
+    const obj = activeGroups[i];
+    scene.remove(obj);
+    if (obj.traverse) {
+      obj.traverse(function(child) {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) {
+            child.material.forEach(function(m) { m.dispose(); });
+          } else {
+            child.material.dispose();
+          }
+        }
+      });
+    }
+  }
+  activeGroups = [];
+}
+
+function addFloorGrid(size, div) {
+  const grid = new THREE.GridHelper(size, div, 0x384d73, 0x21304d);
+  grid.position.y = -1.6;
+  scene.add(grid);
+  activeGroups.push(grid);
+  return grid;
+}
+
+function create3DArrow(colorHex, length, radius) {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.4 });
+  const shaftLen = Math.max(0.2, length - 0.42);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 16), mat);
+  shaft.position.y = shaftLen / 2;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.4, 0.45, 18), mat);
+  head.position.y = shaftLen + 0.22;
+  group.add(shaft);
+  group.add(head);
+  return group;
+}
+
+/* Scene Builders per Slide */
+const slideSimRefs = {};
+
+function mountSlideSimulation(idx) {
+  initThreeEngine();
+  if (!renderer || !scene) return;
+  const host = document.getElementById('sim-host-' + idx);
+  if (!host) return;
+
+  if (currentHost && currentHost !== host && renderer.domElement.parentNode === currentHost) {
+    currentHost.removeChild(renderer.domElement);
+  }
+  currentHost = host;
+  host.appendChild(renderer.domElement);
+  bindOrbitToHost(host);
+  resizeThreeToHost();
+
+  clearSceneObjects();
+
+  if (idx === 0) buildSlide0Sim();
+  else if (idx === 1) buildSlide1Sim();
+  else if (idx === 2) buildSlide2Sim();
+  else if (idx === 3) buildSlide3Sim();
+  else if (idx === 4) buildSlide4Sim();
+  else if (idx === 5) buildSlide5Sim();
+  else if (idx === 6) buildSlide6Sim();
+  else if (idx === 7) buildSlide7Sim();
+  else if (idx === 8) buildSlide8Sim();
+  else if (idx === 9) buildSlide9Sim();
+  else if (idx === 10) buildSlide10Sim();
+  else if (idx === 11) buildSlide11Sim();
+}
+
+function resizeThreeToHost() {
+  if (!renderer || !camera || !currentHost) return;
+  const w = Math.max(100, currentHost.clientWidth);
+  const h = Math.max(100, currentHost.clientHeight);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+/* 0: Atom (Matter & Energy) */
+function buildSlide0Sim() {
+  orbit.theta = 0.5; orbit.phi = 1.1; orbit.radius = 8.2; orbit.targetY = 0; updateCameraOrbit();
+  const root = new THREE.Group();
+  const nucMat = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, emissive: 0x5c3e12, roughness: 0.3, metalness: 0.5 });
+  const protMat = new THREE.MeshStandardMaterial({ color: 0xe07a5f, roughness: 0.35 });
+  for (let i = 0; i < 6; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), i % 2 === 0 ? nucMat : protMat);
+    const a = (i / 6) * Math.PI * 2;
+    s.position.set(Math.cos(a) * 0.28, (i % 3 - 1) * 0.24, Math.sin(a) * 0.28);
+    root.add(s);
+  }
+  const electrons = [];
+  const rings = [];
+  const tilts = [[0.4, 0.2, 0], [-0.5, 0.6, 0.3], [0.8, -0.4, 0.7]];
+  for (let i = 0; i < 3; i++) {
+    const ringGroup = new THREE.Group();
+    ringGroup.rotation.set(tilts[i][0], tilts[i][1], tilts[i][2]);
+    const torus = new THREE.Mesh(
+      new THREE.TorusGeometry(2.5 + i * 0.45, 0.025, 12, 72),
+      new THREE.MeshBasicMaterial({ color: 0x384d73 })
+    );
+    torus.rotation.x = Math.PI / 2;
+    ringGroup.add(torus);
+    rings.push(torus);
+
+    const eMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0x7cc4e8, emissive: 0x205b78, roughness: 0.2 })
+    );
+    ringGroup.add(eMesh);
+    electrons.push({ mesh: eMesh, radius: 2.5 + i * 0.45, phase: i * 2.1, speed: 1.5 - i * 0.25 });
+    root.add(ringGroup);
+  }
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s0 = { root: root, electrons: electrons, rings: rings };
+}
+
+/* 1: 3D Balance Scale */
+function buildSlide1Sim() {
+  orbit.theta = 0.2; orbit.phi = 1.25; orbit.radius = 9.0; orbit.targetY = 0.3; updateCameraOrbit();
+  addFloorGrid(10, 10);
+  const root = new THREE.Group();
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, metalness: 0.65, roughness: 0.3 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9ba8bf, metalness: 0.5, roughness: 0.35 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.3, 24), brassMat);
+  base.position.y = -1.45;
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 3.2, 16), brassMat);
+  pillar.position.y = 0.15;
+  root.add(base, pillar);
+
+  const beamGroup = new THREE.Group();
+  beamGroup.position.y = 1.75;
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.14, 0.18), brassMat);
+  beamGroup.add(beam);
+
+  const leftPanGroup = new THREE.Group();
+  leftPanGroup.position.set(-2.4, 0, 0);
+  const lRod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 8), steelMat);
+  lRod.position.y = -0.7;
+  const lPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.75, 0.12, 24), steelMat);
+  lPlate.position.y = -1.4;
+  leftPanGroup.add(lRod, lPlate);
+
+  const itemMesh = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 18), new THREE.MeshStandardMaterial({ color: 0xd4a359, roughness: 0.6 }));
+  itemMesh.position.y = -1.0;
+  leftPanGroup.add(itemMesh);
+
+  const rightPanGroup = new THREE.Group();
+  rightPanGroup.position.set(2.4, 0, 0);
+  const rRod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 8), steelMat);
+  rRod.position.y = -0.7;
+  const rPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.75, 0.12, 24), steelMat);
+  rPlate.position.y = -1.4;
+  const weightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.55, 20), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, metalness: 0.6, roughness: 0.25 }));
+  weightMesh.position.y = -1.08;
+  rightPanGroup.add(rRod, rPlate, weightMesh);
+
+  beamGroup.add(leftPanGroup, rightPanGroup);
+  root.add(beamGroup);
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s1 = { beamGroup: beamGroup, leftPanGroup: leftPanGroup, rightPanGroup: rightPanGroup, itemMesh: itemMesh, weightMesh: weightMesh };
+  updateScaleSim();
+}
+
+/* 2: 3D Metric Staircase */
+function buildSlide2Sim() {
+  orbit.theta = 0.6; orbit.phi = 1.1; orbit.radius = 10.5; orbit.targetY = 0.2; updateCameraOrbit();
+  addFloorGrid(12, 12);
+  const root = new THREE.Group();
+  const steps = [];
+  for (let i = -3; i <= 3; i++) {
+    const h = 0.35 + (i + 3) * 0.42;
+    const mat = new THREE.MeshStandardMaterial({
+      color: i === 0 ? 0x52d19c : 0x17243c,
+      emissive: i === 0 ? 0x133829 : 0x000000,
+      roughness: 0.45
+    });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.95, h, 1.6), mat);
+    box.position.set(i * 1.15, -1.6 + h / 2, 0);
+    root.add(box);
+    steps.push({ idx: i, mesh: box, topY: -1.6 + h });
+  }
+  const marker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 20, 20),
+    new THREE.MeshStandardMaterial({ color: 0xdfaa5b, emissive: 0x5c3e12, roughness: 0.25 })
+  );
+  root.add(marker);
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s2 = { steps: steps, marker: marker };
+  updateStairSim();
+}
+
+/* 3: 3D Power Tower (Prefix Conversion) */
+function buildSlide3Sim() {
+  orbit.theta = 0.5; orbit.phi = 1.15; orbit.radius = 9.5; orbit.targetY = 0.2; updateCameraOrbit();
+  addFloorGrid(10, 10);
+  const root = new THREE.Group();
+  const barFrom = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1, 1.1), new THREE.MeshStandardMaterial({ color: 0xdfaa5b, roughness: 0.35 }));
+  const barTo = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1, 1.1), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, roughness: 0.35 }));
+  barFrom.position.set(-1.6, 0, 0);
+  barTo.position.set(1.6, 0, 0);
+  const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 12), new THREE.MeshStandardMaterial({ color: 0x52d19c }));
+  bridge.rotation.z = Math.PI / 2;
+  root.add(barFrom, barTo, bridge);
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s3 = { barFrom: barFrom, barTo: barTo, bridge: bridge };
+  updatePrefixConverter();
+}
+
+/* 4: 3D Fraction Elevator */
+function buildSlide4Sim() {
+  orbit.theta = 0.35; orbit.phi = 1.2; orbit.radius = 8.5; orbit.targetY = 0; updateCameraOrbit();
+  const root = new THREE.Group();
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.14, 1.4), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, roughness: 0.3 }));
+  root.add(bar);
+
+  const block = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.0), new THREE.MeshStandardMaterial({ color: 0xdfaa5b, roughness: 0.3 }));
+  block.position.set(0, 1.3, 0);
+  root.add(block);
+
+  const upZone = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.06, 1.8), new THREE.MeshBasicMaterial({ color: 0x21304d }));
+  upZone.position.y = 2.4;
+  const dnZone = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.06, 1.8), new THREE.MeshBasicMaterial({ color: 0x21304d }));
+  dnZone.position.y = -2.4;
+  root.add(upZone, dnZone);
+
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s4 = { block: block };
+}
+
+/* 5: 3D Exponent Blocks */
+function buildSlide5Sim() {
+  orbit.theta = 0.65; orbit.phi = 1.08; orbit.radius = 9.5; orbit.targetY = 0.2; updateCameraOrbit();
+  addFloorGrid(10, 10);
+  const root = new THREE.Group();
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s5 = { root: root };
+  updateExpBlocks();
+}
+
+/* 6: 3D Decimal Shift Visualizer */
+function buildSlide6Sim() {
+  orbit.theta = 0.45; orbit.phi = 1.15; orbit.radius = 10.0; orbit.targetY = 0; updateCameraOrbit();
+  addFloorGrid(12, 12);
+  const root = new THREE.Group();
+  const digits = [];
+  for (let i = 0; i < 5; i++) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 0.45), new THREE.MeshStandardMaterial({ color: 0x17243c, roughness: 0.4 }));
+    mesh.position.set((i - 2) * 1.2, 0, 0);
+    root.add(mesh);
+    digits.push(mesh);
+  }
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 20, 20),
+    new THREE.MeshStandardMaterial({ color: 0xdfaa5b, emissive: 0x6b4712 })
+  );
+  dot.position.set(2.4, -0.9, 0.5);
+  root.add(dot);
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s6 = { digits: digits, dot: dot };
+  updateDecimalSim();
+}
+
+/* 7: 3D Scalar vs Vector */
+function buildSlide7Sim() {
+  orbit.theta = 0.6; orbit.phi = 1.1; orbit.radius = 8.5; orbit.targetY = 0.2; updateCameraOrbit();
+  addFloorGrid(10, 10);
+  const root = new THREE.Group();
+
+  const scalarBox = new THREE.Mesh(
+    new THREE.BoxGeometry(1.7, 1.7, 1.7),
+    new THREE.MeshStandardMaterial({ color: 0x7cc4e8, roughness: 0.3, metalness: 0.25 })
+  );
+  scalarBox.position.y = 0.1;
+  root.add(scalarBox);
+
+  const vectorGroup = new THREE.Group();
+  const originSphere = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf2ece1 }));
+  const arrow = create3DArrow(0xdfaa5b, 3.2, 0.12);
+  arrow.rotation.z = -Math.PI / 2;
+  vectorGroup.add(originSphere, arrow);
+  root.add(vectorGroup);
+
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s7 = { scalarBox: scalarBox, vectorGroup: vectorGroup };
+  updateVectorSim();
+}
+
+/* 8: 3D Circular Track (Distance vs Displacement) */
+function buildSlide8Sim() {
+  orbit.theta = 0.4; orbit.phi = 0.85; orbit.radius = 9.5; orbit.targetY = 0; updateCameraOrbit();
+  addFloorGrid(10, 10);
+  const root = new THREE.Group();
+  const R = 2.6;
+
+  const track = new THREE.Mesh(
+    new THREE.TorusGeometry(R, 0.06, 12, 80),
+    new THREE.MeshStandardMaterial({ color: 0x384d73 })
+  );
+  track.rotation.x = Math.PI / 2;
+  root.add(track);
+
+  const startMarker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x52d19c, emissive: 0x164a34 })
+  );
+  startMarker.position.set(R, 0, 0);
+  root.add(startMarker);
+
+  const runner = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 20, 20),
+    new THREE.MeshStandardMaterial({ color: 0x7cc4e8, emissive: 0x1e5c7a })
+  );
+  root.add(runner);
+
+  const dispArrow = create3DArrow(0xdfaa5b, 1.0, 0.08);
+  root.add(dispArrow);
+
+  const maxPts = 180;
+  const arcPositions = new Float32Array(maxPts * 3);
+  const arcGeo = new THREE.BufferGeometry();
+  arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPositions, 3));
+  arcGeo.setDrawRange(0, 0);
+  const arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0x7cc4e8 }));
+  arcLine.position.y = 0.09;
+  root.add(arcLine);
+
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s8 = { root: root, runner: runner, dispArrow: dispArrow, R: R, arcLine: arcLine, maxPts: maxPts };
+  simState.s8Progress = 0;
+}
+
+/* 9: 3D Speed vs Velocity */
+function buildSlide9Sim() {
+  orbit.theta = 0.35; orbit.phi = 0.92; orbit.radius = 9.8; orbit.targetY = 0; updateCameraOrbit();
+  addFloorGrid(12, 12);
+  const root = new THREE.Group();
+  const R = 2.5;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.06, 12, 72), new THREE.MeshStandardMaterial({ color: 0x384d73 }));
+  ring.rotation.x = Math.PI / 2;
+  root.add(ring);
+
+  const pod = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 0.4), new THREE.MeshStandardMaterial({ color: 0x7cc4e8 }));
+  const velArrow = create3DArrow(0x52d19c, 2.0, 0.08);
+  velArrow.rotation.x = Math.PI / 2;
+  pod.add(velArrow);
+  root.add(pod);
+
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s9 = { pod: pod, R: R };
+}
+
+/* 10: 3D Acceleration Runway */
+function buildSlide10Sim() {
+  orbit.theta = 0.3; orbit.phi = 1.15; orbit.radius = 10.5; orbit.targetY = 0; updateCameraOrbit();
+  addFloorGrid(14, 14);
+  const root = new THREE.Group();
+  const runway = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.15, 1.8), new THREE.MeshStandardMaterial({ color: 0x17243c }));
+  runway.position.y = -0.3;
+  root.add(runway);
+
+  const sled = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.6), new THREE.MeshStandardMaterial({ color: 0xdfaa5b }));
+  const vArrow = create3DArrow(0x7cc4e8, 1.8, 0.07);
+  vArrow.rotation.z = -Math.PI / 2;
+  vArrow.position.y = 0.45;
+  sled.add(body, vArrow);
+  root.add(sled);
+
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s10 = { sled: sled, vArrow: vArrow };
+  simState.s10Timer = 0;
+}
+
+/* 11: 3D Kinematics Lab */
+function buildSlide11Sim() {
+  orbit.theta = 0.35; orbit.phi = 1.12; orbit.radius = 11.2; orbit.targetY = 0; updateCameraOrbit();
+  addFloorGrid(14, 14);
+  const root = new THREE.Group();
+  const track = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.16, 2.0), new THREE.MeshStandardMaterial({ color: 0x17243c }));
+  track.position.y = -0.32;
+  root.add(track);
+
+  for (let i = -5; i <= 5; i += 2) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.4, 0.08), new THREE.MeshStandardMaterial({ color: 0x384d73 }));
+    post.position.set(i, -0.05, -0.9);
+    root.add(post);
+  }
+
+  const car = new THREE.Group();
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.42, 0.65), new THREE.MeshStandardMaterial({ color: 0x52d19c }));
+  const vArrow = create3DArrow(0xdfaa5b, 1.5, 0.07);
+  vArrow.rotation.z = -Math.PI / 2;
+  vArrow.position.y = 0.45;
+  car.add(chassis, vArrow);
+  root.add(car);
+
+  scene.add(root);
+  activeGroups.push(root);
+  slideSimRefs.s11 = { car: car, vArrow: vArrow };
+  updateKinematicsSim();
+}
+
+/* Animation Loop */
+function loopThree(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (renderer && scene && camera) {
+    if (currentSlide === 0 && slideSimRefs.s0) {
+      const s0 = slideSimRefs.s0;
+      s0.root.rotation.y += dt * 0.25 * simState.s0Speed;
+      for (let i = 0; i < s0.electrons.length; i++) {
+        const el = s0.electrons[i];
+        el.phase += dt * el.speed * simState.s0Speed * 1.5;
+        el.mesh.position.set(Math.cos(el.phase) * el.radius, 0, Math.sin(el.phase) * el.radius);
+      }
+      for (let i = 0; i < s0.rings.length; i++) {
+        s0.rings[i].visible = simState.s0ShowOrbits;
+      }
+    } else if (currentSlide === 1 && slideSimRefs.s1) {
+      const s1 = slideSimRefs.s1;
+      const diff = simState.s1ItemMass - simState.s1WeightMass;
+      const targetTilt = Math.max(-0.28, Math.min(0.28, diff / 900));
+      simState.s1CurrentTilt += (targetTilt - simState.s1CurrentTilt) * Math.min(1, dt * 6);
+      s1.beamGroup.rotation.z = simState.s1CurrentTilt;
+      s1.leftPanGroup.rotation.z = -simState.s1CurrentTilt;
+      s1.rightPanGroup.rotation.z = -simState.s1CurrentTilt;
+    } else if (currentSlide === 4 && slideSimRefs.s4) {
+      const s4 = slideSimRefs.s4;
+      const targetY = simState.s4InNumerator ? 1.3 : -1.3;
+      s4.block.position.y += (targetY - s4.block.position.y) * Math.min(1, dt * 6);
+      s4.block.rotation.y += dt * 0.4;
+    } else if (currentSlide === 8 && slideSimRefs.s8) {
+      const s8 = slideSimRefs.s8;
+      if (simState.s8Progress < 1) {
+        simState.s8Progress = Math.min(1, simState.s8Progress + dt * 0.45);
+      }
+      const totalAngle = simState.s8Turns * Math.PI * 2 * simState.s8Progress;
+      const x = Math.cos(totalAngle) * s8.R;
+      const z = -Math.sin(totalAngle) * s8.R;
+      s8.runner.position.set(x, 0, z);
+
+      if (s8.arcLine) {
+        const posAttr = s8.arcLine.geometry.attributes.position;
+        const steps = Math.max(2, Math.min(s8.maxPts, Math.ceil(totalAngle * 14) + 2));
+        for (let k = 0; k < steps; k++) {
+          const ang = (k / (steps - 1)) * Math.min(totalAngle, Math.PI * 2);
+          posAttr.setXYZ(k, Math.cos(ang) * s8.R, 0, -Math.sin(ang) * s8.R);
+        }
+        posAttr.needsUpdate = true;
+        s8.arcLine.geometry.setDrawRange(0, steps);
+      }
+
+      const dx = x - s8.R;
+      const dz = z;
+      const dispLen = Math.hypot(dx, dz);
+      if (dispLen > 0.08) {
+        s8.dispArrow.visible = true;
+        s8.dispArrow.position.set(s8.R, 0, 0);
+        s8.dispArrow.scale.set(1, dispLen / 1.0, 1);
+        const dir = new THREE.Vector3(dx, 0, dz).normalize();
+        s8.dispArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      } else {
+        s8.dispArrow.visible = false;
+      }
+    } else if (currentSlide === 9 && slideSimRefs.s9) {
+      const s9 = slideSimRefs.s9;
+      if (!simState.s9Paused) {
+        simState.s9Theta += dt * (simState.s9Speed / 8);
+      }
+      const px = Math.cos(simState.s9Theta) * s9.R;
+      const pz = -Math.sin(simState.s9Theta) * s9.R;
+      s9.pod.position.set(px, 0.2, pz);
+      s9.pod.rotation.y = simState.s9Theta + Math.PI / 2;
+    } else if (currentSlide === 10 && slideSimRefs.s10) {
+      const s10 = slideSimRefs.s10;
+      const T = Math.max(1, simState.s10T);
+      simState.s10Timer = (simState.s10Timer + dt) % (T + 1.0);
+      const tCur = Math.min(T, simState.s10Timer);
+      const a = (simState.s10V - simState.s10U) / T;
+      const sCur = simState.s10U * tCur + 0.5 * a * tCur * tCur;
+      const sMax = Math.max(1, simState.s10U * T + 0.5 * a * T * T);
+      const normX = -4.5 + (sCur / sMax) * 9.0;
+      s10.sled.position.set(Math.max(-4.5, Math.min(4.5, normX)), 0, 0);
+      const vCur = simState.s10U + a * tCur;
+      s10.vArrow.scale.set(1, Math.max(0.25, Math.abs(vCur) / 14), 1);
+    } else if (currentSlide === 11 && slideSimRefs.s11) {
+      const s11 = slideSimRefs.s11;
+      const T = Math.max(0.5, simState.s11T);
+      if (simState.s11Running) {
+        simState.s11Timer += dt;
+        if (simState.s11Timer >= T) {
+          simState.s11Timer = T;
+          simState.s11Running = false;
+        }
+      }
+      const tCur = simState.s11Timer;
+      const vCur = simState.s11U + simState.s11A * tCur;
+      const sCur = simState.s11U * tCur + 0.5 * simState.s11A * tCur * tCur;
+      const sTotal = Math.max(1, simState.s11U * T + 0.5 * simState.s11A * T * T);
+      const xPos = -5.0 + (sCur / sTotal) * 10.0;
+      s11.car.position.set(xPos, 0, 0);
+      s11.vArrow.scale.set(1, Math.max(0.25, vCur / 22), 1);
+      const hud11 = document.getElementById('hud-s11');
+      if (hud11) {
+        hud11.textContent = `t = ${tCur.toFixed(1)} s | s = ${sCur.toFixed(1)} m | v = ${vCur.toFixed(1)} m/s`;
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+  animFrameId = requestAnimationFrame(loopThree);
+}
+
+/* Interactive Control Handlers (Hoisted function declarations) */
+function setSimParam(key, val, labelId, suffix) {
+  simState[key] = parseFloat(val);
+  const el = document.getElementById(labelId);
+  if (el) el.textContent = val + (suffix || '');
+}
+
+function toggleSimVar(key, btn) {
+  simState[key] = !simState[key];
+  if (btn) btn.classList.toggle('is-active');
+}
+
+function updateScaleSim() {
+  const itemSel = document.getElementById('s1-item');
+  const weightRange = document.getElementById('s1-weight');
+  const weightVal = document.getElementById('s1-weight-val');
+  const hud = document.getElementById('hud-s1');
+  if (!itemSel || !weightRange) return;
+
+  const mItem = parseFloat(itemSel.value);
+  const mWeight = parseFloat(weightRange.value);
+  simState.s1ItemMass = mItem;
+  simState.s1WeightMass = mWeight;
+  if (weightVal) weightVal.textContent = mWeight + ' g';
+
+  const itemName = mItem === 500 ? 'আলু' : (mItem === 300 ? 'বেগুন' : 'গাজর');
+  const itemColor = mItem === 500 ? 0xd4a359 : (mItem === 300 ? 0x9c6ade : 0xe07a5f);
+  if (slideSimRefs.s1) {
+    slideSimRefs.s1.itemMesh.material.color.setHex(itemColor);
+    const sc = 0.7 + (mItem / 600) * 0.45;
+    slideSimRefs.s1.itemMesh.scale.set(sc, sc, sc);
+    const wSc = 0.65 + (mWeight / 800) * 0.65;
+    slideSimRefs.s1.weightMesh.scale.set(wSc, wSc, wSc);
+  }
+  const status = mItem === mWeight ? 'সুষম (সমান!)' : (mItem > mWeight ? 'বাম পাল্লা ভারী' : 'ডান পাল্লা ভারী');
+  if (hud) hud.textContent = `বাম: ${itemName} (${mItem} g) | ডান: ${mWeight} g — ${status}`;
+}
+
+function updateStairSim() {
+  const slider = document.getElementById('s2-step');
+  const valEl = document.getElementById('s2-step-val');
+  const hud = document.getElementById('hud-s2');
+  const note = document.getElementById('s2-calc-note');
+  if (!slider) return;
+  const step = parseInt(slider.value, 10);
+  simState.s2Step = step;
+  const names = { '-3': 'মিলি (mm)', '-2': 'সেন্টি (cm)', '-1': 'ডেসি (dm)', '0': 'মিটার (m)', '1': 'ডেকা (dam)', '2': 'হেক্টো (hm)', '3': 'কিলো (km)' };
+  if (valEl) valEl.textContent = `${names[String(step)]} (${step >= 0 ? '+' : ''}${step})`;
+  if (hud) hud.textContent = `ধাপ: 1 ${names[String(step)]} = 10^(${step}) মিটার`;
+  if (note) {
+    if (step > 0) note.textContent = `মিটার থেকে ${step} ধাপ উপরে → 1 মিটার = 10⁻${step} ${names[String(step)]}`;
+    else if (step < 0) note.textContent = `মিটার থেকে ${Math.abs(step)} ধাপ নিচে → 1 মিটার = 10⁺${Math.abs(step)} ${names[String(step)]}`;
+    else note.textContent = `মূল একক: মিটার (10⁰ m)। ডানে ÷ 10, বামে × 10।`;
+  }
+  if (slideSimRefs.s2) {
+    const s2 = slideSimRefs.s2;
+    for (let i = 0; i < s2.steps.length; i++) {
+      const st = s2.steps[i];
+      if (st.idx === step) {
+        st.mesh.material.color.setHex(0x7cc4e8);
+        s2.marker.position.set(st.idx * 1.15, st.topY + 0.38, 0);
+      } else {
+        st.mesh.material.color.setHex(st.idx === 0 ? 0x52d19c : 0x17243c);
+      }
+    }
+  }
+}
+
+function updatePrefixConverter() {
+  const fSel = document.getElementById('conv-from');
+  const tSel = document.getElementById('conv-to');
+  const res = document.getElementById('conv-result');
+  const hud = document.getElementById('hud-s3');
+  if (!fSel || !tSel) return;
+  const fExp = parseInt(fSel.value, 10);
+  const tExp = parseInt(tSel.value, 10);
+  const diff = fExp - tExp;
+  const fLabel = fSel.options[fSel.selectedIndex].text.split(' ')[0];
+  const tLabel = tSel.options[tSel.selectedIndex].text.split(' ')[0];
+  if (res) res.innerHTML = `1 ${fLabel} = 10<sup>${diff}</sup> ${tLabel}`;
+  if (hud) hud.textContent = `10^(${fExp}) → 10^(${tExp}) (পার্থক্য: ${diff >= 0 ? '+' : ''}${diff})`;
+  if (slideSimRefs.s3) {
+    const hF = Math.max(0.4, (fExp + 20) / 10);
+    const hT = Math.max(0.4, (tExp + 20) / 10);
+    slideSimRefs.s3.barFrom.scale.y = hF;
+    slideSimRefs.s3.barFrom.position.y = -1.6 + hF / 2;
+    slideSimRefs.s3.barTo.scale.y = hT;
+    slideSimRefs.s3.barTo.position.y = -1.6 + hT / 2;
+    slideSimRefs.s3.bridge.position.y = -1.6 + (hF + hT) / 2;
+  }
+}
+
+function togglePowerElevator() {
+  simState.s4InNumerator = !simState.s4InNumerator;
+  const hud = document.getElementById('hud-s4');
+  const eq = document.getElementById('s4-elev-eq');
+  if (simState.s4InNumerator) {
+    if (hud) hud.textContent = `অবস্থান: লব (উপরে) → 10⁺³`;
+    if (eq) eq.textContent = `1 / 10⁻³ = 10⁺³`;
+  } else {
+    if (hud) hud.textContent = `অবস্থান: হর (নিচে) → 1 / 10⁻³`;
+    if (eq) eq.textContent = `10⁺³ = 1 / 10⁻³`;
+  }
+}
+
+function updateExpBlocks() {
+  const aEl = document.getElementById('s5-a');
+  const bEl = document.getElementById('s5-b');
+  const aVal = document.getElementById('s5-a-val');
+  const bVal = document.getElementById('s5-b-val');
+  const hud = document.getElementById('hud-s5');
+  if (!aEl || !bEl) return;
+  const a = parseInt(aEl.value, 10);
+  const b = parseInt(bEl.value, 10);
+  simState.s5A = a;
+  simState.s5B = b;
+  if (aVal) aVal.textContent = String(a);
+  if (bVal) bVal.textContent = String(b);
+  if (hud) hud.textContent = `10^(${a}) × 10^(${b}) = 10^(${a + b})`;
+
+  if (slideSimRefs.s5 && slideSimRefs.s5.root) {
+    const root = slideSimRefs.s5.root;
+    while (root.children.length > 0) {
+      const ch = root.children[0];
+      root.remove(ch);
+      if (ch.geometry) ch.geometry.dispose();
+      if (ch.material) ch.material.dispose();
+    }
+    const hA = Math.max(0.35, Math.abs(a) * 0.45 + 0.4);
+    const hB = Math.max(0.35, Math.abs(b) * 0.45 + 0.4);
+    const hSum = Math.max(0.35, Math.abs(a + b) * 0.45 + 0.4);
+    const mA = new THREE.Mesh(new THREE.BoxGeometry(1.0, hA, 1.0), new THREE.MeshStandardMaterial({ color: a >= 0 ? 0xdfaa5b : 0xe07a5f }));
+    mA.position.set(-2.0, -1.6 + hA / 2, 0);
+    const mB = new THREE.Mesh(new THREE.BoxGeometry(1.0, hB, 1.0), new THREE.MeshStandardMaterial({ color: b >= 0 ? 0x7cc4e8 : 0xe07a5f }));
+    mB.position.set(0, -1.6 + hB / 2, 0);
+    const mS = new THREE.Mesh(new THREE.BoxGeometry(1.2, hSum, 1.2), new THREE.MeshStandardMaterial({ color: 0x52d19c }));
+    mS.position.set(2.1, -1.6 + hSum / 2, 0);
+    root.add(mA, mB, mS);
+  }
+}
+
+function updateDecimalSim() {
+  const slider = document.getElementById('s6-shift');
+  const valEl = document.getElementById('s6-shift-val');
+  const hud = document.getElementById('hud-s6');
+  if (!slider) return;
+  const shift = parseInt(slider.value, 10);
+  simState.s6Shift = shift;
+  const forms = ['57357 × 10⁰', '5735.7 × 10¹', '573.57 × 10²', '57.357 × 10³', '5.7357 × 10⁴'];
+  if (valEl) valEl.textContent = `${shift} ঘর বামে`;
+  if (hud) hud.textContent = `57357 = ${forms[shift]}`;
+  if (slideSimRefs.s6) {
+    const dotX = 2.4 - shift * 1.2 + 0.6;
+    slideSimRefs.s6.dot.position.x = dotX;
+    for (let i = 0; i < slideSimRefs.s6.digits.length; i++) {
+      const active = i >= (5 - shift);
+      slideSimRefs.s6.digits[i].material.color.setHex(active ? 0x2b261c : 0x17243c);
+    }
+  }
+}
+
+function setVectorMode(mode) {
+  simState.s7Mode = mode;
+  const bS = document.getElementById('s7-mode-scalar');
+  const bV = document.getElementById('s7-mode-vector');
+  if (bS && bV) {
+    bS.classList.toggle('btn-primary', mode === 'scalar');
+    bV.classList.toggle('btn-primary', mode === 'vector');
+  }
+  updateVectorSim();
+}
+
+function updateVectorSim() {
+  const angEl = document.getElementById('s7-angle');
+  const angVal = document.getElementById('s7-angle-val');
+  const hud = document.getElementById('hud-s7');
+  if (angEl) simState.s7Angle = parseFloat(angEl.value);
+  if (angVal) angVal.textContent = `${simState.s7Angle}°`;
+  if (hud) {
+    hud.textContent = simState.s7Mode === 'scalar'
+      ? `স্কেলার মোড · 1 kg ভর (দিক নেই)`
+      : `ভেক্টর মোড · বেগ = 10 ms⁻¹, কোণ ${simState.s7Angle}°`;
+  }
+  if (slideSimRefs.s7) {
+    const s7 = slideSimRefs.s7;
+    s7.scalarBox.visible = simState.s7Mode === 'scalar';
+    s7.vectorGroup.visible = simState.s7Mode === 'vector';
+    s7.vectorGroup.rotation.y = (simState.s7Angle * Math.PI) / 180;
+  }
+}
+
+function selectCircularCase(turns, btn, ansText) {
+  revealCard(btn, ansText);
+  simState.s8Turns = turns;
+  simState.s8Progress = 0;
+  const slider = document.getElementById('s8-turns');
+  const valEl = document.getElementById('s8-turns-val');
+  if (slider) slider.value = String(turns);
+  if (valEl) valEl.textContent = String(turns);
+  updateCircularHud(turns);
+}
+
+function updateCircularFromSlider() {
+  const slider = document.getElementById('s8-turns');
+  const valEl = document.getElementById('s8-turns-val');
+  if (!slider) return;
+  const turns = parseFloat(slider.value);
+  simState.s8Turns = turns;
+  simState.s8Progress = 0;
+  if (valEl) valEl.textContent = turns.toFixed(2);
+  updateCircularHud(turns);
+}
+
+function updateCircularHud(turns) {
+  const hud = document.getElementById('hud-s8');
+  if (!hud) return;
+  const frac = turns % 1;
+  const distPi = (turns * 2).toFixed(2);
+  let dispStr = '0';
+  if (Math.abs(frac - 0.5) < 0.01) dispStr = '2r';
+  else if (Math.abs(frac - 0.25) < 0.01 || Math.abs(frac - 0.75) < 0.01) dispStr = '√2 r (1.41r)';
+  else if (Math.abs(frac) < 0.01) dispStr = '0';
+  else dispStr = `${(2 * Math.sin(frac * Math.PI)).toFixed(2)}r`;
+  hud.textContent = `পাক: ${turns} | দূরত্ব = ${distPi}πr | সরণ = ${dispStr}`;
+}
+
+function replayCircular() {
+  simState.s8Progress = 0;
+}
+
+function updateAccelSim() {
+  const uEl = document.getElementById('s10-u');
+  const vEl = document.getElementById('s10-v');
+  const tEl = document.getElementById('s10-t');
+  if (!uEl || !vEl || !tEl) return;
+  const u = parseFloat(uEl.value);
+  const v = parseFloat(vEl.value);
+  const t = parseFloat(tEl.value);
+  simState.s10U = u; simState.s10V = v; simState.s10T = t;
+  const uVal = document.getElementById('s10-u-val');
+  const vVal = document.getElementById('s10-v-val');
+  const tVal = document.getElementById('s10-t-val');
+  const hud = document.getElementById('hud-s10');
+  if (uVal) uVal.textContent = `${u} m/s`;
+  if (vVal) vVal.textContent = `${v} m/s`;
+  if (tVal) tVal.textContent = `${t} s`;
+  const a = (v - u) / t;
+  if (hud) hud.textContent = `a = (${v} − ${u}) / ${t} = ${a.toFixed(2)} m/s²`;
+}
+
+function updateKinematicsSim() {
+  const uEl = document.getElementById('s11-u');
+  const aEl = document.getElementById('s11-a');
+  const tEl = document.getElementById('s11-t');
+  if (!uEl || !aEl || !tEl) return;
+  const u = parseFloat(uEl.value);
+  const a = parseFloat(aEl.value);
+  const t = parseFloat(tEl.value);
+  simState.s11U = u; simState.s11A = a; simState.s11T = t;
+  const uVal = document.getElementById('s11-u-val');
+  const aVal = document.getElementById('s11-a-val');
+  const tVal = document.getElementById('s11-t-val');
+  if (uVal) uVal.textContent = `${u} m/s`;
+  if (aVal) aVal.textContent = `${a} m/s²`;
+  if (tVal) tVal.textContent = `${t} s`;
+
+  const v = u + a * t;
+  const s = u * t + 0.5 * a * t * t;
+  const eq1 = document.getElementById('eq1-val');
+  const eq2 = document.getElementById('eq2-val');
+  const eq3 = document.getElementById('eq3-val');
+  const eq4 = document.getElementById('eq4-val');
+  if (eq1) eq1.textContent = `${v.toFixed(1)} m/s`;
+  if (eq2) eq2.textContent = `${s.toFixed(1)} m`;
+  if (eq3) eq3.textContent = `${s.toFixed(1)} m`;
+  if (eq4) eq4.textContent = `v = ${Math.sqrt(u * u + 2 * a * s).toFixed(1)} m/s`;
+}
+
+function replayKinematics() {
+  simState.s11Timer = 0;
+  simState.s11Running = true;
+}
+
+function showProofNote(n) {
+  const box = document.getElementById('proof-box');
+  if (!box) return;
+  const proofs = {
+    1: `প্রমাণ (ⅰ): ত্বরণ a = (v − u)/t ⇒ at = v − u ⇒ <strong>v = u + at</strong>`,
+    2: `প্রমাণ (ⅱ): গড়বেগ v̄ = (u + v)/2 এবং s = v̄t ⇒ <strong>s = ((u + v)/2)t</strong>`,
+    3: `প্রমাণ (ⅲ): s = ((u + v)/2)t এ v = u + at বসিয়ে ⇒ s = ((u + u + at)/2)t ⇒ <strong>s = ut + ½at²</strong>`,
+    4: `প্রমাণ (ⅳ): v = u + at কে বর্গ করে ⇒ v² = u² + 2uat + a²t² = u² + 2a(ut + ½at²) ⇒ <strong>v² = u² + 2as</strong>`
+  };
+  box.innerHTML = proofs[n] || proofs[1];
+}
+
+/* Classroom Interactive Reveals & Subtabs */
+function toggleBlank(btn, answerText) {
+  if (!btn) return;
+  if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+  const isRev = btn.classList.toggle('revealed');
+  btn.textContent = isRev ? answerText : btn.dataset.orig;
+}
+
+function revealCard(btn, ansText) {
+  if (!btn) return;
+  const finalAns = ansText !== undefined ? ansText : (btn.getAttribute('data-ans') || '');
+  btn.classList.add('revealed');
+  const aSpan = btn.querySelector('.problem-a');
+  if (aSpan) aSpan.textContent = finalAns;
+}
+
+function revealAllOnSlide() {
+  const slides = document.querySelectorAll('.slide');
+  const activeSlide = slides[currentSlide];
+  if (!activeSlide) return;
+  const blanks = activeSlide.querySelectorAll('.blank-btn');
+  blanks.forEach(function(b) {
+    if (!b.classList.contains('revealed')) b.click();
+  });
+  const cards = activeSlide.querySelectorAll('.problem-card');
+  cards.forEach(function(c) {
+    if (!c.classList.contains('revealed')) c.click();
+  });
+}
+
+function switchSubtab(slideIdx, panelId, btn) {
+  const slideEl = document.querySelector(`.slide[data-slide="${slideIdx}"]`);
+  if (!slideEl) return;
+  const panels = slideEl.querySelectorAll('.subtab-panel');
+  panels.forEach(function(p) { p.classList.remove('active'); });
+  const target = document.getElementById(panelId);
+  if (target) target.classList.add('active');
+  const btns = slideEl.querySelectorAll('.subtab-bar .btn');
+  btns.forEach(function(b) { b.classList.remove('is-active'); });
+  if (btn) btn.classList.add('is-active');
+}
+
+/* Slide Navigation */
+function goToSlide(idx) {
+  if (idx < 0 || idx >= totalSlides) return;
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach(function(s, i) {
+    s.classList.toggle('active', i === idx);
+  });
+  currentSlide = idx;
+
+  const meta = SLIDE_META[idx];
+  const lecBadge = document.getElementById('top-lecture-badge');
+  const crumb = document.getElementById('top-topic-crumb');
+  const counter = document.getElementById('slide-counter');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  if (lecBadge && meta) lecBadge.textContent = meta.lec;
+  if (crumb && meta) crumb.textContent = meta.title;
+  if (counter) counter.textContent = `${toBn(String(idx + 1).padStart(2, '0'))} / ${toBn(totalSlides)}`;
+  if (btnPrev) btnPrev.disabled = idx === 0;
+  if (btnNext) btnNext.disabled = idx === totalSlides - 1;
+
+  const dots = document.querySelectorAll('.dot-btn');
+  dots.forEach(function(d, i) { d.classList.toggle('active', i === idx); });
+
+  const dCards = document.querySelectorAll('.drawer-card');
+  dCards.forEach(function(c, i) { c.classList.toggle('active', i === idx); });
+
+  mountSlideSimulation(idx);
+}
+
+function changeSlide(delta) {
+  goToSlide(currentSlide + delta);
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('slide-drawer');
+  if (drawer) drawer.classList.toggle('open');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('status-toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(function() { toast.classList.remove('show'); }, 3000);
+}
+
+function toggleFullscreen() {
+  const stage = document.getElementById('slide-stage');
+  const viewport = document.getElementById('deck-viewport');
+  const label = document.getElementById('fullscreen-label');
+  if (!stage || !viewport) return;
+
+  if (!document.fullscreenElement) {
+    if (stage.requestFullscreen) {
+      stage.requestFullscreen().then(function() {
+        if (label) label.textContent = 'ফুলস্ক্রিন বন্ধ';
+        setTimeout(resizeThreeToHost, 120);
+      }).catch(function() {
+        const tm = viewport.classList.toggle('theater-mode');
+        if (label) label.textContent = tm ? 'থিয়েটার বন্ধ' : 'ফুলস্ক্রিন';
+        showToast('প্রিভিউ ফ্রেম সীমাবদ্ধতার কারণে থিয়েটার মোড চালু করা হয়েছে');
+        setTimeout(resizeThreeToHost, 120);
+      });
+    } else {
+      const tm = viewport.classList.toggle('theater-mode');
+      if (label) label.textContent = tm ? 'থিয়েটার বন্ধ' : 'ফুলস্ক্রিন';
+      setTimeout(resizeThreeToHost, 120);
+    }
+  } else {
+    document.exitFullscreen().then(function() {
+      if (label) label.textContent = 'ফুলস্ক্রিন';
+      setTimeout(resizeThreeToHost, 120);
+    }).catch(function() {});
+  }
+}
+
+document.addEventListener('fullscreenchange', function() {
+  const label = document.getElementById('fullscreen-label');
+  if (label) label.textContent = document.fullscreenElement ? 'ফুলস্ক্রিন বন্ধ' : 'ফুলস্ক্রিন';
+  setTimeout(resizeThreeToHost, 120);
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if (e.key === 'Escape') {
+    const drawer = document.getElementById('slide-drawer');
+    if (drawer && drawer.classList.contains('open')) drawer.classList.remove('open');
+  }
+});
+
+/* Build Dots & Drawer */
+function buildNavChrome() {
+  const dotsWrap = document.getElementById('progress-dots');
+  const drawerGrid = document.getElementById('drawer-grid');
+  if (dotsWrap) {
+    dotsWrap.innerHTML = '';
+    for (let i = 0; i < totalSlides; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot-btn' + (i === 0 ? ' active' : '');
+      b.setAttribute('aria-label', `স্লাইড ${i + 1}`);
+      b.onclick = (function(index) { return function() { goToSlide(index); }; })(i);
+      dotsWrap.appendChild(b);
+    }
+  }
+  if (drawerGrid) {
+    drawerGrid.innerHTML = '';
+    for (let i = 0; i < SLIDE_META.length; i++) {
+      const m = SLIDE_META[i];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'drawer-card' + (i === 0 ? ' active' : '');
+      card.innerHTML = `<span class="badge">${m.lec}</span><strong style="font-size:0.95rem;">${m.title}</strong><span style="font-size:0.78rem;color:var(--on-surface-variant);">${m.sub}</span>`;
+      card.onclick = (function(index) {
+        return function() {
+          goToSlide(index);
+          toggleDrawer();
+        };
+      })(i);
+      drawerGrid.appendChild(card);
+    }
+  }
+}
+
+window.addEventListener('resize', resizeThreeToHost);
+window.addEventListener('DOMContentLoaded', function() {
+  buildNavChrome();
+  goToSlide(0);
+});
+</script>
+</body>
+</html>
