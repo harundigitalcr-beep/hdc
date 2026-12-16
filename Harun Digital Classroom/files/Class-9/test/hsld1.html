@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Harun Sir Physics - স্লাইড ক্যালির্পাস</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora dark mineral-slate palette */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Source-matched default 3D simulation background */
+      --canvas-bg-default: rgb(0, 64, 84);
+      --canvas-bg: var(--canvas-bg-default);
+
+      /* Fonts (Noto Sans Bengali prioritized for Bangla legibility) */
+      --font-headline: 'Noto Sans Bengali', 'Instrument Sans', sans-serif;
+      --font-body: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans Bengali', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', monospace;
+
+      /* Type scale for Focused Tool */
+      --display-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.5rem);
+      --headline-size: clamp(1rem, 0.9rem + 0.35vw, 1.2rem);
+      --subhead-size: clamp(0.9375rem, 0.88rem + 0.2vw, 1.0625rem);
+      --body-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+
+      /* Aurora effects & semantic surfaces */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --hud-backdrop: rgba(12, 18, 20, 0.84);
+      --hud-backdrop-soft: rgba(17, 26, 30, 0.74);
+      --sage-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 16%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 40%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 42%, transparent);
+      --amber-border: color-mix(in srgb, var(--warning) 42%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+      --swatch-teal: rgb(0, 64, 84);
+      --swatch-slate: #0c1214;
+      --swatch-navy: #102033;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      letter-spacing: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Outer viewport centering */
+    .app-shell {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+      background-color: var(--background);
+    }
+
+    /* 16:9 Aspect Ratio Container */
+    .sim-frame {
+      width: min(100%, calc((100dvh - 1rem) * 16 / 9));
+      max-width: 1480px;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+
+    .sim-frame.is-fullscreen,
+    .sim-frame:fullscreen {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: none;
+    }
+
+    /* Top Header */
+    header.sim-header {
+      position: static !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--panel-gradient);
+      border-bottom: var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-md);
+      min-width: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-subtitle {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-active {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: var(--amber-border);
+    }
+
+    .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Main Workspace Grid */
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(290px, 27%, 360px);
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sim-workspace * {
+      min-width: 0;
+    }
+
+    /* 3D Viewport Stage */
+    .viewport-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      background-color: var(--canvas-bg);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #caliper-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #caliper-canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    #caliper-canvas.is-hover-interactive {
+      cursor: ew-resize;
+    }
+
+    #caliper-canvas.is-hover-object {
+      cursor: move;
+    }
+
+    /* HUD Overlays */
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: min(360px, calc(100% - 1rem));
+      pointer-events: none;
+    }
+
+    .readout-card {
+      pointer-events: auto;
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .readout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .readout-title {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .readout-formula {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs) var(--space-md);
+    }
+
+    .readout-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+    }
+
+    .readout-label {
+      color: var(--on-surface-variant);
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .readout-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+    }
+
+    .readout-total-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .readout-hidden-badge {
+      pointer-events: auto;
+      background: var(--hud-backdrop-soft);
+      backdrop-filter: blur(6px);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Top-right Snap Status */
+    .hud-top-right {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+
+    .snap-pill {
+      pointer-events: auto;
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--cyan-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .snap-pill.is-contact {
+      border-color: var(--sage-border);
+      background: var(--hud-backdrop);
+      color: var(--tertiary);
+    }
+
+    /* Bottom Viewport Control Strip */
+    .hud-bottom {
+      position: absolute;
+      left: var(--space-sm);
+      right: var(--space-sm);
+      bottom: var(--space-sm);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-cluster {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+
+    .fine-slider-cluster {
+      flex: 1 1 240px;
+      max-width: 440px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .fine-slider-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      min-height: 30px;
+      min-width: 30px;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .mini-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .mini-btn.is-active {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--cyan-border);
+    }
+
+    /* Guide Overlay Drawer inside viewport */
+    .guide-drawer {
+      position: absolute;
+      inset: var(--space-sm);
+      z-index: 10;
+      background: var(--hud-backdrop);
+      backdrop-filter: blur(10px);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .guide-drawer.is-open {
+      display: flex;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .guide-box {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .guide-box h3 {
+      margin: 0 0 var(--space-xs) 0;
+      font-size: var(--subhead-size);
+      color: var(--primary);
+    }
+
+    .guide-box ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Right Control Rail */
+    .control-rail {
+      background: var(--surface-container-low);
+      border-left: var(--hairline);
+      padding: var(--space-sm);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .panel-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .badge-chip {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .badge-chip.is-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--sage-border);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 22px;
+      margin: 0;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: 6px var(--space-sm);
+      font-size: var(--label-size);
+      min-height: 34px;
+    }
+
+    input[type="number"] {
+      width: 68px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    select {
+      width: 100%;
+      padding-right: 1.5rem;
+    }
+
+    /* Toggle Switch & Checkboxes */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 32px;
+      cursor: pointer;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs) var(--space-sm);
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Problem Box */
+    .problem-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .problem-hint {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .snap-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .feedback-msg {
+      font-size: var(--label-size);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: none;
+    }
+
+    .feedback-msg.is-success {
+      display: block;
+      background: var(--sage-tint);
+      border: 1px solid var(--sage-border);
+      color: var(--tertiary);
+    }
+
+    .feedback-msg.is-error {
+      display: block;
+      background: var(--error-tint);
+      border: 1px solid var(--error-border);
+      color: var(--error);
+    }
+
+    /* RGB Color Controls */
+    .rgb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .rgb-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .color-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    input[type="color"] {
+      width: 38px;
+      height: 32px;
+      padding: 2px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      cursor: pointer;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-btn.swatch-teal { background-color: var(--swatch-teal); }
+    .swatch-btn.swatch-slate { background-color: var(--swatch-slate); }
+    .swatch-btn.swatch-navy { background-color: var(--swatch-navy); }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 0;
+        align-items: stretch;
+      }
+
+      .sim-frame {
+        width: 100%;
+        aspect-ratio: auto;
+        min-height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+
+      header.sim-header {
+        padding: var(--space-xs) var(--space-sm);
+      }
+
+      .header-subtitle {
+        display: none;
+      }
+
+      .sim-workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        overflow: visible;
+        height: auto;
+      }
+
+      .viewport-stage {
+        aspect-ratio: 16 / 9;
+        min-height: 260px;
+      }
+
+      .control-rail {
+        border-left: none;
+        border-top: var(--hairline);
+        overflow-y: visible;
+      }
+
+      .btn, .mini-btn {
+        min-height: 44px;
+      }
+
+      .hud-top-left {
+        max-width: calc(100% - 1rem);
+      }
+
+      .readout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main id="sim-frame" class="sim-frame">
+      <header class="sim-header">
+        <div class="header-title-group">
+          <h1 class="header-title">Harun Sir Physics - স্লাইড ক্যালির্পাস</h1>
+          <span class="header-subtitle">থ্রিডি ভার্নিয়ার স্কেল সিমুলেশন</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btn-lock" class="btn" onclick="toggleLock()" aria-pressed="false">
+            <i data-lucide="unlock" class="btn-icon" aria-hidden="true"></i>
+            <span id="btn-lock-text">আনলক</span>
+          </button>
+          <button type="button" class="btn" onclick="zeroJaws()">
+            <i data-lucide="minimize" class="btn-icon" aria-hidden="true"></i>
+            <span>চোয়াল বন্ধ</span>
+          </button>
+          <button type="button" class="btn" onclick="resetCameraView()">
+            <i data-lucide="rotate-ccw" class="btn-icon" aria-hidden="true"></i>
+            <span>রিসেট ভিউ</span>
+          </button>
+          <button type="button" id="btn-guide" class="btn" onclick="toggleGuide()" aria-expanded="false">
+            <i data-lucide="help-circle" class="btn-icon" aria-hidden="true"></i>
+            <span>নির্দেশিকা</span>
+          </button>
+          <button type="button" id="btn-fullscreen" class="btn btn-primary" onclick="toggleFullscreen()">
+            <i data-lucide="maximize-2" class="btn-icon" aria-hidden="true"></i>
+            <span id="btn-fullscreen-text">পূর্ণস্ক্রিন</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="sim-workspace">
+        <!-- 3D Viewport Stage -->
+        <section class="viewport-stage" aria-label="থ্রিডি স্লাইড ক্যালির্পাস ক্যানভাস">
+          <canvas id="caliper-canvas"></canvas>
+
+          <!-- Live Reading HUD -->
+          <div class="hud-top-left">
+            <div id="readout-card" class="readout-card">
+              <div class="readout-header">
+                <span class="readout-title">পরিমাপ পাঠ (Live Reading)</span>
+                <span class="readout-formula">L = M + V × VC − e</span>
+              </div>
+              <div class="readout-grid">
+                <div class="readout-item">
+                  <span class="readout-label">মূল স্কেল (M):</span>
+                  <span id="val-msd" class="mono-num">0 mm</span>
+                </div>
+                <div class="readout-item">
+                  <span class="readout-label">সমপাতন (V):</span>
+                  <span id="val-vsd" class="mono-num">0</span>
+                </div>
+                <div class="readout-item">
+                  <span class="readout-label">ভার্নিয়ার ধ্রুবক (VC):</span>
+                  <span id="val-vc" class="mono-num">0.10 mm</span>
+                </div>
+                <div class="readout-item">
+                  <span class="readout-label">যান্ত্রিক ত্রুটি (e):</span>
+                  <span id="val-ze" class="mono-num">0.00 mm</span>
+                </div>
+              </div>
+              <div class="readout-total-row">
+                <span class="readout-label">প্রকৃত পাঠ (L):</span>
+                <span id="val-total" class="readout-total-value">0.00 mm (0.000 cm)</span>
+              </div>
+            </div>
+
+            <div id="readout-hidden-badge" class="readout-hidden-badge" style="display: none;">
+              <i data-lucide="eye-off" class="btn-icon" aria-hidden="true"></i>
+              <span>মান প্রদর্শন বন্ধ আছে — স্কেল দেখে নিজেই পাঠ নির্ণয় করুন</span>
+            </div>
+          </div>
+
+          <!-- Active Object / Snap Status -->
+          <div class="hud-top-right">
+            <div id="snap-status-pill" class="snap-pill" style="display: none;">
+              <i data-lucide="magnet" class="btn-icon" aria-hidden="true"></i>
+              <span id="snap-status-text">বস্তু সংযুক্ত</span>
+            </div>
+          </div>
+
+          <!-- Bottom Viewport Controls -->
+          <div class="hud-bottom">
+            <div class="hud-cluster" role="group" aria-label="ক্যামেরা ভিউ">
+              <button type="button" id="view-front" class="mini-btn" onclick="setCameraPreset('front')">সামনে</button>
+              <button type="button" id="view-3d" class="mini-btn is-active" onclick="setCameraPreset('3d')">৩ডি</button>
+              <button type="button" id="view-scale" class="mini-btn" onclick="setCameraPreset('scale')">স্কেল জুম</button>
+              <button type="button" class="mini-btn" onclick="stepZoom(-0.15)" aria-label="জুম আউট">
+                <i data-lucide="zoom-out" class="btn-icon" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="mini-btn" onclick="stepZoom(0.15)" aria-label="জুম ইন">
+                <i data-lucide="zoom-in" class="btn-icon" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="hud-cluster fine-slider-cluster">
+              <span class="fine-slider-label">ভার্নিয়ার স্লাইড</span>
+              <button type="button" class="mini-btn" onclick="nudgeJaw(-1)" title="১ ভার্নিয়ার ঘর বামে">−১</button>
+              <input type="range" id="slider-jaw" min="0" max="50" step="0.02" value="12.4" oninput="syncJawFromSlider(this.value)" aria-label="ভার্নিয়ার অবস্থান (মিলিমিটার)">
+              <button type="button" class="mini-btn" onclick="nudgeJaw(1)" title="১ ভার্নিয়ার ঘর ডানে">+১</button>
+            </div>
+          </div>
+
+          <!-- Inline Guide Overlay -->
+          <div id="guide-drawer" class="guide-drawer" role="region" aria-label="ব্যবহারের নির্দেশিকা">
+            <div class="readout-header">
+              <h2 style="margin: 0; font-size: var(--headline-size);">স্লাইড ক্যালির্পাস ব্যবহারের নির্দেশিকা</h2>
+              <button type="button" class="btn" onclick="toggleGuide()">বন্ধ করুন</button>
+            </div>
+            <div class="guide-grid">
+              <div class="guide-box">
+                <h3>ভার্নিয়ার নিয়ন্ত্রণ</h3>
+                <ul>
+                  <li><strong>ড্র্যাগ করুন:</strong> ভার্নিয়ার স্কেল, চোয়াল অথবা থাম্ব হুইল ধরে ডানে-বামে টানুন।</li>
+                  <li><strong>মাউস হুইল ও অ্যারো কী:</strong> মাউস হুইল ঘুরিয়ে অথবা কীবোর্ডের বাম/ডান (← / →) অ্যারো কী দিয়ে সূক্ষ্মভাবে সরান।</li>
+                  <li><strong>ক্যামেরা ও জুম:</strong> ফাঁকা জায়গায় ড্র্যাগ করে ৩ডি ঘোরান; পিঞ্চ, <span class="mono-num">PageUp/PageDown</span> বা জুম বাটনে কাছে-দূরে আনুন।</li>
+                </ul>
+              </div>
+              <div class="guide-box">
+                <h3>সমস্যা সমাধান ও স্ন্যাপ</h3>
+                <ul>
+                  <li><strong>বস্তু তৈরি:</strong> ডান প্যানেল থেকে <em>"সমস্যা তৈরি করুন"</em> বাটনে ক্লিক করুন।</li>
+                  <li><strong>ড্র্যাগ ও স্ন্যাপ:</strong> তৈরি হওয়া বস্তুটিকে টেনে <strong>বহিঃস্থ চোয়াল</strong>, <strong>অভ্যন্তরীণ চোয়াল</strong> অথবা <strong>ডেপথ ব্লেডের</strong> কাছে নিলে আপনাআপনি আটকে যাবে।</li>
+                  <li><strong>পরিমাপ:</strong> চোয়ালটি বস্তুর গায়ে স্পর্শ করিয়ে পাঠ নিন এবং <em>"উত্তর যাচাই"</em> বক্সে আপনার মান লিখে পরীক্ষা করুন।</li>
+                </ul>
+              </div>
+              <div class="guide-box">
+                <h3>ভার্নিয়ার পরিমাপ সূত্র</h3>
+                <ul>
+                  <li><strong>ভার্নিয়ার ধ্রুবক:</strong> <span class="mono-num">VC = s / n</span> (১ মূল স্কেল ঘর ÷ মোট ভার্নিয়ার ঘর)।</li>
+                  <li><strong>প্রকৃত পাঠ:</strong> <span class="mono-num">L = M + (V × VC) − e</span></li>
+                  <li>এখানে <span class="mono-num">M</span> = মূল স্কেল পাঠ, <span class="mono-num">V</span> = ভার্নিয়ার সমপাতন, এবং <span class="mono-num">e</span> = যান্ত্রিক ত্রুটি।</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Control Rail -->
+        <aside class="control-rail" aria-label="নিয়ন্ত্রণ প্যানেল">
+          <!-- 1. Create Problem Section -->
+          <section class="panel-card">
+            <h2 class="panel-title">
+              <span>সমস্যা তৈরি করুন</span>
+              <span id="problem-score-chip" class="badge-chip is-sage">সঠিক: 0 / 0</span>
+            </h2>
+
+            <div class="field-group">
+              <label for="select-object-mode" class="field-label-row">
+                <span>বস্তুর ধরন (পরিমাপ অংশ)</span>
+              </label>
+              <select id="select-object-mode" onchange="onObjectModeChange(this.value)">
+                <option value="auto">র‍্যান্ডম (যেকোনো ধরন)</option>
+                <option value="external">সিলিন্ডার — বহিঃস্থ চোয়াল</option>
+                <option value="internal">ফাঁপা নল — অভ্যন্তরীণ চোয়াল</option>
+                <option value="depth">গভীর কাপ — ডেপথ ব্লেড</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <button type="button" class="btn btn-primary" style="flex: 1;" onclick="createProblem()">
+                <i data-lucide="box" class="btn-icon" aria-hidden="true"></i>
+                <span>সমস্যা তৈরি করুন</span>
+              </button>
+              <button type="button" id="btn-remove-obj" class="btn" onclick="removeProblemObject()" disabled>
+                <i data-lucide="trash-2" class="btn-icon" aria-hidden="true"></i>
+                <span>সরান</span>
+              </button>
+            </div>
+
+            <div id="problem-well" class="problem-well" style="display: none;">
+              <p id="problem-instruction" class="problem-hint">বস্তুটিকে ড্র্যাগ করে বহিঃস্থ চোয়াল, অভ্যন্তরীণ চোয়াল বা ডেপথ ব্লেডের কাছে নিন।</p>
+              <div class="snap-btn-row">
+                <button type="button" class="mini-btn" onclick="snapObjectTo('external')">বহিঃস্থ</button>
+                <button type="button" class="mini-btn" onclick="snapObjectTo('internal')">অভ্যন্তরীণ</button>
+                <button type="button" class="mini-btn" onclick="snapObjectTo('depth')">গভীরতা</button>
+              </div>
+              <div class="field-group" style="margin-top: var(--space-xs);">
+                <label for="input-user-answer" class="field-label-row">
+                  <span>আপনার নির্ণীত পাঠ (mm)</span>
+                </label>
+                <div class="control-row">
+                  <input type="number" id="input-user-answer" step="0.01" placeholder="যেমন: 14.30" style="flex: 1; text-align: left;">
+                  <button type="button" class="btn btn-primary" onclick="checkUserAnswer()">যাচাই করুন</button>
+                </div>
+              </div>
+              <div id="answer-feedback" class="feedback-msg"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label-row">র‍্যান্ডমাইজ করতে টিক দিন (Check to randomize)</span>
+              <div class="checkbox-grid">
+                <label class="check-label">
+                  <input type="checkbox" id="chk-rand-ze" checked onchange="onRandomizeChange()">
+                  <span>যান্ত্রিক ত্রুটি</span>
+                </label>
+                <label class="check-label">
+                  <input type="checkbox" id="chk-rand-msd" checked onchange="onRandomizeChange()">
+                  <span>মূল স্কেল দাগ</span>
+                </label>
+                <label class="check-label">
+                  <input type="checkbox" id="chk-rand-vsd" checked onchange="onRandomizeChange()">
+                  <span>ভার্নিয়ার দাগ</span>
+                </label>
+                <label class="check-label">
+                  <input type="checkbox" id="chk-rand-dim" checked onchange="onRandomizeChange()">
+                  <span>বস্তুর মাপ</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Vernier Settings -->
+          <section class="panel-card">
+            <h2 class="panel-title">
+              <span>ভার্নিয়ার সেটিংস</span>
+              <span id="badge-vc" class="badge-chip">VC: 0.10 mm</span>
+            </h2>
+
+            <div class="field-group">
+              <label for="slider-msd" class="field-label-row">
+                <span>মূল স্কেল দাগ (MSD Count)</span>
+                <span id="lbl-msd-cm" class="mono-num">5.0 cm</span>
+              </label>
+              <div class="control-row">
+                <input type="range" id="slider-msd" min="20" max="100" step="5" value="50" oninput="syncMsdFromSlider(this.value)">
+                <input type="number" id="input-msd" min="20" max="100" step="1" value="50" oninput="syncMsdFromNumber(this.value)" aria-label="MSD সংখ্যা">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="slider-vsd" class="field-label-row">
+                <span>ভার্নিয়ার দাগ (VSD Count)</span>
+                <span id="lbl-vsd-desc" class="mono-num">10 ঘর</span>
+              </label>
+              <div class="control-row">
+                <input type="range" id="slider-vsd" min="5" max="50" step="1" value="10" oninput="syncVsdFromSlider(this.value)">
+                <input type="number" id="input-vsd" min="5" max="50" step="1" value="10" oninput="syncVsdFromNumber(this.value)" aria-label="VSD সংখ্যা">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="slider-ze" class="field-label-row">
+                <span>যান্ত্রিক ত্রুটি (Zero Error)</span>
+                <span id="lbl-ze-mm" class="mono-num">0.00 mm</span>
+              </label>
+              <div class="control-row">
+                <input type="range" id="slider-ze" min="-9" max="9" step="1" value="0" oninput="syncZeFromSlider(this.value)">
+                <input type="number" id="input-ze" min="-9" max="9" step="1" value="0" oninput="syncZeFromNumber(this.value)" aria-label="Zero Error ভার্নিয়ার ঘর">
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <span>ভার্চুয়াল দাগ দেখান (Virtual Divisions)</span>
+              <input type="checkbox" id="chk-virtual-div" onchange="onToggleVirtualDiv(this.checked)">
+            </label>
+
+            <label class="toggle-row">
+              <span>মান প্রদর্শন করুন (Display Values)</span>
+              <input type="checkbox" id="chk-display-val" checked onchange="onToggleDisplayValues(this.checked)">
+            </label>
+          </section>
+
+          <!-- 3. Device Settings -->
+          <section class="panel-card">
+            <h2 class="panel-title">
+              <span>ডিভাইস সেটিংস</span>
+              <button type="button" class="mini-btn" onclick="resetBgDefault()">ডিফল্ট রঙ</button>
+            </h2>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <span>পটভূমির রঙ (Background)</span>
+                <span id="lbl-bg-rgb" class="mono-num">rgb(0, 64, 84)</span>
+              </div>
+              <div class="color-preview-row">
+                <input type="color" id="input-bg-picker" value="#004054" oninput="onBgPickerChange(this.value)" aria-label="পটভূমির রঙ নির্বাচন">
+                <div class="swatch-row">
+                  <button type="button" class="swatch-btn swatch-teal" onclick="applyBgRgb(0, 64, 84)" title="ডিফল্ট টিল rgb(0, 64, 84)" aria-label="ডিফল্ট টিল রঙ"></button>
+                  <button type="button" class="swatch-btn swatch-slate" onclick="applyBgRgb(12, 18, 20)" title="অরোরা স্লেট" aria-label="অরোরা স্লেট রঙ"></button>
+                  <button type="button" class="swatch-btn swatch-navy" onclick="applyBgRgb(16, 32, 51)" title="গভীর নেভি" aria-label="গভীর নেভি রঙ"></button>
+                </div>
+              </div>
+              <div class="rgb-grid">
+                <label class="rgb-cell">
+                  <span>R (<span id="lbl-r" class="mono-num">0</span>)</span>
+                  <input type="range" id="slider-r" min="0" max="255" value="0" oninput="onBgRgbSlider()">
+                </label>
+                <label class="rgb-cell">
+                  <span>G (<span id="lbl-g" class="mono-num">64</span>)</span>
+                  <input type="range" id="slider-g" min="0" max="255" value="64" oninput="onBgRgbSlider()">
+                </label>
+                <label class="rgb-cell">
+                  <span>B (<span id="lbl-b" class="mono-num">84</span>)</span>
+                  <input type="range" id="slider-b" min="0" max="255" value="84" oninput="onBgRgbSlider()">
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="slider-scale" class="field-label-row">
+                <span>স্কেল / জুম (Scale)</span>
+                <span id="lbl-scale" class="mono-num">0.50</span>
+              </label>
+              <div class="control-row">
+                <input type="range" id="slider-scale" min="0.25" max="1.60" step="0.05" value="0.50" oninput="syncScaleFromSlider(this.value)">
+                <input type="number" id="input-scale" min="0.25" max="1.60" step="0.05" value="0.50" oninput="syncScaleFromNumber(this.value)" aria-label="স্কেল মান">
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       State & Configuration
+    ========================================================================= */
+    const state = {
+      msdCount: 50,
+      vsdCount: 10,
+      zeroErrorVsd: 0, // in VSD steps (-9 to +9)
+      jawOpening: 12.4, // physical jaw opening in mm
+      virtualDivisions: false,
+      displayValues: true,
+      isLocked: false,
+      bgR: 0,
+      bgG: 64,
+      bgB: 84,
+      scaleFactor: 0.50,
+      cameraPreset: '3d',
+      randomize: {
+        zeroError: true,
+        msdCount: true,
+        vsdCount: true,
+        dimensions: true
+      },
+      objectModeSelect: 'auto',
+      activeObject: null, // { shape: 'external'|'internal'|'depth', size: number, snappedZone: null|'external'|'internal'|'depth', pos: {x, y} }
+      stats: {
+        solved: 0,
+        attempts: 0
+      }
+    };
+
+    let saveTimer = null;
+    let isInitialized = false;
+
+    /* =========================================================================
+       Three.js Scene Variables
+    ========================================================================= */
+    let renderer, scene, camera;
+    let caliperRoot, mainBeamGroup, sliderGroup;
+    let mainScaleMesh, vernierScaleMesh, depthBladeMesh;
+    let lockScrewMesh, thumbWheelMesh;
+    let virtualLineGroup, virtualMainMarker, virtualVernierMarker, virtualBeamGlow;
+    let snapZoneMeshes = {};
+    let problemObjectGroup = null;
+    let hitSliderMeshes = [];
+    let animFrameId = null;
+
+    // Camera spherical orbit around center
+    const camOrbit = {
+      theta: 0.14,
+      phi: 1.44,
+      baseDistance: 92,
+      target: new THREE.Vector3(24, -4, 0)
+    };
+
+    // Pointer interaction state
+    const pointerState = {
+      mode: null, // 'orbit' | 'slide' | 'object'
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0,
+      raycaster: new THREE.Raycaster(),
+      ndc: new THREE.Vector2(),
+      dragPlane: new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
+    };
+
+    // Shared Metallic Materials
+    let steelMat, darkSteelMat, brassMat, accentCyanMat, depthSleeveMat;
+
+    /* =========================================================================
+       Initialization & Persistence
+    ========================================================================= */
+    async function initApp() {
+      try {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        // Icon hydration fallback
+      }
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            applyLoadedState(saved);
+          }
+        }
+      } catch (e) {
+        // Proceed with defaults if state load fails
+      }
+
+      syncAllControlsFromState();
+      initThreeScene();
+      bindCanvasEvents();
+      updateAllVisuals();
+      isInitialized = true;
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        // Safe no-op outside host
+      }
+    }
+
+    function applyLoadedState(saved) {
+      if (typeof saved.msdCount === 'number') state.msdCount = clamp(Math.round(saved.msdCount), 20, 100);
+      if (typeof saved.vsdCount === 'number') state.vsdCount = clamp(Math.round(saved.vsdCount), 5, 50);
+      if (typeof saved.zeroErrorVsd === 'number') state.zeroErrorVsd = clamp(Math.round(saved.zeroErrorVsd), -9, 9);
+      if (typeof saved.jawOpening === 'number') state.jawOpening = clamp(saved.jawOpening, 0, state.msdCount);
+      if (typeof saved.virtualDivisions === 'boolean') state.virtualDivisions = saved.virtualDivisions;
+      if (typeof saved.displayValues === 'boolean') state.displayValues = saved.displayValues;
+      if (typeof saved.isLocked === 'boolean') state.isLocked = saved.isLocked;
+      if (typeof saved.bgR === 'number') state.bgR = clamp(Math.round(saved.bgR), 0, 255);
+      if (typeof saved.bgG === 'number') state.bgG = clamp(Math.round(saved.bgG), 0, 255);
+      if (typeof saved.bgB === 'number') state.bgB = clamp(Math.round(saved.bgB), 0, 255);
+      if (typeof saved.scaleFactor === 'number') state.scaleFactor = clamp(saved.scaleFactor, 0.25, 1.6);
+      if (typeof saved.cameraPreset === 'string') state.cameraPreset = saved.cameraPreset;
+      if (saved.randomize && typeof saved.randomize === 'object') {
+        state.randomize = {
+          zeroError: Boolean(saved.randomize.zeroError),
+          msdCount: Boolean(saved.randomize.msdCount),
+          vsdCount: Boolean(saved.randomize.vsdCount),
+          dimensions: Boolean(saved.randomize.dimensions)
+        };
+      }
+      if (saved.stats && typeof saved.stats === 'object') {
+        state.stats.solved = Number(saved.stats.solved) || 0;
+        state.stats.attempts = Number(saved.stats.attempts) || 0;
+      }
+    }
+
+    function schedulePersistState() {
+      if (!isInitialized) return;
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            await window.notebookAppApi.setAppState({
+              msdCount: state.msdCount,
+              vsdCount: state.vsdCount,
+              zeroErrorVsd: state.zeroErrorVsd,
+              jawOpening: Number(state.jawOpening.toFixed(3)),
+              virtualDivisions: state.virtualDivisions,
+              displayValues: state.displayValues,
+              isLocked: state.isLocked,
+              bgR: state.bgR,
+              bgG: state.bgG,
+              bgB: state.bgB,
+              scaleFactor: Number(state.scaleFactor.toFixed(2)),
+              cameraPreset: state.cameraPreset,
+              randomize: state.randomize,
+              stats: state.stats
+            });
+          }
+        } catch (e) {
+          // Ignore persistence errors
+        }
+      }, 250);
+    }
+
+    /* =========================================================================
+       Vernier Physics & Math
+    ========================================================================= */
+    function getVernierConstant() {
+      return 1 / state.vsdCount; // mm (1 MSD = 1 mm)
+    }
+
+    function getZeroErrorMm() {
+      return state.zeroErrorVsd * getVernierConstant();
+    }
+
+    function computeReadings() {
+      const vc = getVernierConstant();
+      const ze = getZeroErrorMm();
+      const rawObserved = state.jawOpening + ze;
+      const roundedObserved = Math.round(rawObserved * 1e6) / 1e6;
+
+      let msd = Math.floor(roundedObserved + 1e-6);
+      let frac = roundedObserved - msd;
+      if (frac < 0) frac = 0;
+
+      let vsd = Math.round(frac * state.vsdCount);
+      if (vsd >= state.vsdCount) {
+        msd += 1;
+        vsd = 0;
+      }
+
+      const observedMm = msd + vsd * vc;
+      const trueMm = observedMm - ze;
+
+      return {
+        msd,
+        vsd,
+        vc,
+        ze,
+        observedMm,
+        trueMm
+      };
+    }
+
+    function clampJawToConstraints(targetMm) {
+      let val = clamp(targetMm, 0, state.msdCount);
+      const obj = state.activeObject;
+      if (obj && obj.snappedZone) {
+        if (obj.snappedZone === 'external') {
+          val = Math.max(val, obj.size);
+        } else if (obj.snappedZone === 'internal') {
+          val = Math.min(val, obj.size);
+        } else if (obj.snappedZone === 'depth') {
+          val = Math.min(val, obj.size);
+        }
+      }
+      return clamp(val, 0, state.msdCount);
+    }
+
+    /* =========================================================================
+       Three.js Procedural Studio Environment & Geometry
+    ========================================================================= */
+    function createStudioEnvTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, '#e8f4f8');
+      grad.addColorStop(0.28, '#9eb6c2');
+      grad.addColorStop(0.48, '#2d4450');
+      grad.addColorStop(0.55, '#d5e5ec');
+      grad.addColorStop(0.75, '#46606b');
+      grad.addColorStop(1, '#121d22');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 128);
+
+      // Soft studio strip lights
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.fillRect(20, 18, 90, 10);
+      ctx.fillRect(150, 22, 80, 8);
+      ctx.fillStyle = 'rgba(99, 199, 214, 0.35)';
+      ctx.fillRect(40, 84, 170, 12);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function initThreeScene() {
+      const canvas = document.getElementById('caliper-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      scene = new THREE.Scene();
+      scene.environment = createStudioEnvTexture();
+      updateSceneBackgroundColor();
+
+      const stage = canvas.parentElement;
+      const w = stage ? stage.clientWidth || 800 : 800;
+      const h = stage ? stage.clientHeight || 450 : 450;
+
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.5, 800);
+      renderer.setSize(w, h, false);
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xdbeaf0, 0.75);
+      scene.add(ambient);
+
+      const hemi = new THREE.HemisphereLight(0xf0f8fa, 0x1e323b, 0.75);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      keyLight.position.set(35, 65, 85);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x88d8e8, 0.65);
+      rimLight.position.set(-45, -25, 45);
+      scene.add(rimLight);
+
+      // Materials
+      steelMat = new THREE.MeshStandardMaterial({
+        color: 0xd0dae0,
+        metalness: 0.78,
+        roughness: 0.28
+      });
+
+      darkSteelMat = new THREE.MeshStandardMaterial({
+        color: 0x8ea0aa,
+        metalness: 0.82,
+        roughness: 0.34
+      });
+
+      brassMat = new THREE.MeshStandardMaterial({
+        color: 0xd8b263,
+        metalness: 0.82,
+        roughness: 0.25
+      });
+
+      accentCyanMat = new THREE.MeshBasicMaterial({
+        color: 0x63c7d6,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      });
+
+      depthSleeveMat = new THREE.MeshStandardMaterial({
+        color: 0x529cb0,
+        metalness: 0.2,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.62,
+        side: THREE.DoubleSide
+      });
+
+      caliperRoot = new THREE.Group();
+      scene.add(caliperRoot);
+
+      buildCaliperAssembly();
+      buildSnapZoneIndicators();
+      setCameraPreset(state.cameraPreset, true);
+
+      // Resize observer for crisp canvas sizing
+      if (typeof ResizeObserver !== 'undefined' && stage) {
+        const ro = new ResizeObserver(() => handleResize());
+        ro.observe(stage);
+      } else {
+        window.addEventListener('resize', handleResize);
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animateLoop();
+    }
+
+    function handleResize() {
+      if (!renderer || !camera) return;
+      const canvas = document.getElementById('caliper-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function createExtrudedMesh(shape, depth, material, zOffset) {
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.14,
+        bevelSize: 0.12,
+        bevelSegments: 2
+      });
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.z = zOffset;
+      return mesh;
+    }
+
+    function buildCaliperAssembly() {
+      while (caliperRoot.children.length > 0) {
+        caliperRoot.remove(caliperRoot.children[0]);
+      }
+      hitSliderMeshes = [];
+
+      const beamLeft = -10;
+      const beamRight = state.msdCount + 14;
+      const beamLength = beamRight - beamLeft;
+
+      mainBeamGroup = new THREE.Group();
+      caliperRoot.add(mainBeamGroup);
+
+      // Main Beam Body (y: -4.5 to +5.5, z: -1.1 to +1.1)
+      const beamGeo = new THREE.BoxGeometry(beamLength, 10, 2.2);
+      const beamMesh = new THREE.Mesh(beamGeo, steelMat);
+      beamMesh.position.set(beamLeft + beamLength / 2, 0.5, 0);
+      mainBeamGroup.add(beamMesh);
+
+      // Fixed External Jaw (x: -9 to 0, y: 0.5 down to -30, right measuring face at x = 0)
+      const fixedExtShape = new THREE.Shape();
+      fixedExtShape.moveTo(-9, 5.5);
+      fixedExtShape.lineTo(0, 5.5);
+      fixedExtShape.lineTo(0, -30);
+      fixedExtShape.lineTo(-1.2, -30);
+      fixedExtShape.lineTo(-7.2, -16);
+      fixedExtShape.lineTo(-9, -4.5);
+      fixedExtShape.closePath();
+      const fixedExtMesh = createExtrudedMesh(fixedExtShape, 2.2, steelMat, -1.1);
+      mainBeamGroup.add(fixedExtMesh);
+
+      // Fixed Internal Jaw (outer measuring left face at x = 0, y: +5.5 to +18.5)
+      const fixedIntShape = new THREE.Shape();
+      fixedIntShape.moveTo(0, 5.5);
+      fixedIntShape.lineTo(3.6, 5.5);
+      fixedIntShape.lineTo(1.2, 18.5);
+      fixedIntShape.lineTo(0, 18.5);
+      fixedIntShape.closePath();
+      const fixedIntMesh = createExtrudedMesh(fixedIntShape, 1.0, steelMat, -1.05);
+      mainBeamGroup.add(fixedIntMesh);
+
+      // Main Scale Texture Plane (x: -5 to msdCount + 5)
+      const msSpanLeft = -5;
+      const msSpanRight = state.msdCount + 5;
+      const msWidth = msSpanRight - msSpanLeft;
+      const msPlateGeo = new THREE.PlaneGeometry(msWidth, 7.6);
+      const msPlateMat = new THREE.MeshStandardMaterial({
+        map: generateMainScaleTexture(msSpanLeft, msSpanRight),
+        metalness: 0.35,
+        roughness: 0.45
+      });
+      mainScaleMesh = new THREE.Mesh(msPlateGeo, msPlateMat);
+      mainScaleMesh.position.set(msSpanLeft + msWidth / 2, 1.3, 1.13);
+      mainBeamGroup.add(mainScaleMesh);
+
+      // Sliding Vernier Assembly
+      sliderGroup = new THREE.Group();
+      caliperRoot.add(sliderGroup);
+
+      // Moving External Jaw (left measuring face at local x = 0)
+      const movExtShape = new THREE.Shape();
+      movExtShape.moveTo(0, 0);
+      movExtShape.lineTo(8.5, 0);
+      movExtShape.lineTo(7.0, -16);
+      movExtShape.lineTo(1.2, -30);
+      movExtShape.lineTo(0, -30);
+      movExtShape.closePath();
+      const movExtMesh = createExtrudedMesh(movExtShape, 2.2, steelMat, -1.1);
+      sliderGroup.add(movExtMesh);
+      hitSliderMeshes.push(movExtMesh);
+
+      // Moving Internal Jaw (right measuring face at local x = 0, slightly forward in Z)
+      const movIntShape = new THREE.Shape();
+      movIntShape.moveTo(-3.6, 5.5);
+      movIntShape.lineTo(0, 5.5);
+      movIntShape.lineTo(0, 18.5);
+      movIntShape.lineTo(-1.2, 18.5);
+      movIntShape.closePath();
+      const movIntMesh = createExtrudedMesh(movIntShape, 1.0, steelMat, 0.05);
+      sliderGroup.add(movIntMesh);
+      hitSliderMeshes.push(movIntMesh);
+
+      // Slider Upper & Lower Rails (start cleanly at local x = 0 so closed jaws have zero overlap)
+      const sliderSpan = Math.max(18, state.vsdCount + 6);
+      const sliderCenterX = sliderSpan / 2;
+
+      const topRailGeo = new THREE.BoxGeometry(sliderSpan, 2.2, 3.2);
+      const topRail = new THREE.Mesh(topRailGeo, darkSteelMat);
+      topRail.position.set(sliderCenterX, 6.2, 0);
+      sliderGroup.add(topRail);
+      hitSliderMeshes.push(topRail);
+
+      const bottomRailGeo = new THREE.BoxGeometry(sliderSpan, 2.8, 3.2);
+      const bottomRail = new THREE.Mesh(bottomRailGeo, darkSteelMat);
+      bottomRail.position.set(sliderCenterX, -5.2, 0);
+      sliderGroup.add(bottomRail);
+      hitSliderMeshes.push(bottomRail);
+
+      // Back Bridge Plate
+      const backBridgeGeo = new THREE.BoxGeometry(sliderSpan, 12.2, 0.9);
+      const backBridge = new THREE.Mesh(backBridgeGeo, darkSteelMat);
+      backBridge.position.set(sliderCenterX, 0.5, -1.55);
+      sliderGroup.add(backBridge);
+      hitSliderMeshes.push(backBridge);
+
+      // Beveled Vernier Scale Plate (sits just below main scale edge at y = -2.55)
+      const vsSpanLeft = -2.4;
+      const vsSpanRight = state.vsdCount + 2.4;
+      const vsWidth = vsSpanRight - vsSpanLeft;
+      const vsPlateGeo = new THREE.PlaneGeometry(vsWidth, 4.0);
+      const vsPlateMat = new THREE.MeshStandardMaterial({
+        map: generateVernierScaleTexture(vsSpanLeft, vsSpanRight),
+        metalness: 0.3,
+        roughness: 0.42
+      });
+      vernierScaleMesh = new THREE.Mesh(vsPlateGeo, vsPlateMat);
+      vernierScaleMesh.position.set(vsSpanLeft + vsWidth / 2, -2.55, 1.18);
+      sliderGroup.add(vernierScaleMesh);
+      hitSliderMeshes.push(vernierScaleMesh);
+
+      // Thumb Roller / Thimble (knurled cylinder at bottom right of slider)
+      const thumbGroup = new THREE.Group();
+      thumbGroup.position.set(sliderSpan - 3.5, -6.2, 1.35);
+      const wheelGeo = new THREE.CylinderGeometry(2.1, 2.1, 1.6, 24);
+      wheelGeo.rotateZ(Math.PI / 2);
+      thumbWheelMesh = new THREE.Mesh(wheelGeo, brassMat);
+      thumbGroup.add(thumbWheelMesh);
+
+      const collarGeo = new THREE.CylinderGeometry(2.35, 2.35, 0.45, 24);
+      collarGeo.rotateZ(Math.PI / 2);
+      const collar = new THREE.Mesh(collarGeo, darkSteelMat);
+      collar.position.x = -0.5;
+      thumbGroup.add(collar);
+      sliderGroup.add(thumbGroup);
+      hitSliderMeshes.push(thumbWheelMesh, collar);
+
+      // Locking Thumb Screw on top rail
+      const screwGroup = new THREE.Group();
+      screwGroup.position.set(sliderCenterX, 8.2, 0);
+      const stemGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.8, 16);
+      const stem = new THREE.Mesh(stemGeo, darkSteelMat);
+      screwGroup.add(stem);
+      const headGeo = new THREE.CylinderGeometry(1.5, 1.5, 1.1, 20);
+      lockScrewMesh = new THREE.Mesh(headGeo, brassMat);
+      lockScrewMesh.position.y = 1.2;
+      screwGroup.add(lockScrewMesh);
+      sliderGroup.add(screwGroup);
+      hitSliderMeshes.push(lockScrewMesh);
+
+      // Depth Blade (extends from slider to the right end of main beam: beamRight)
+      const bladeLen = beamLength + 2;
+      const bladeGeo = new THREE.BoxGeometry(bladeLen, 1.5, 0.6);
+      depthBladeMesh = new THREE.Mesh(bladeGeo, steelMat);
+      // When sliderGroup.x = 0, right tip of depthBladeMesh is exactly at beamRight!
+      depthBladeMesh.position.set(beamRight - bladeLen / 2, 0.5, -1.25);
+      sliderGroup.add(depthBladeMesh);
+
+      // Virtual Division Alignment Guides
+      virtualLineGroup = new THREE.Group();
+      caliperRoot.add(virtualLineGroup);
+
+      const mainMarkerGeo = new THREE.PlaneGeometry(0.24, 12.5);
+      const mainMarkerMat = new THREE.MeshBasicMaterial({ color: 0x63c7d6, transparent: true, opacity: 0.9 });
+      virtualMainMarker = new THREE.Mesh(mainMarkerGeo, mainMarkerMat);
+      virtualMainMarker.position.z = 1.26;
+      virtualLineGroup.add(virtualMainMarker);
+
+      const vsdMarkerGeo = new THREE.PlaneGeometry(0.26, 12.5);
+      const vsdMarkerMat = new THREE.MeshBasicMaterial({ color: 0x87d69b, transparent: true, opacity: 0.95 });
+      virtualVernierMarker = new THREE.Mesh(vsdMarkerGeo, vsdMarkerMat);
+      virtualVernierMarker.position.z = 1.27;
+      virtualLineGroup.add(virtualVernierMarker);
+
+      // Subtle glowing zero-to-jaw span bar
+      const spanGlowGeo = new THREE.PlaneGeometry(1, 0.45);
+      const spanGlowMat = new THREE.MeshBasicMaterial({ color: 0xe8b954, transparent: true, opacity: 0.7 });
+      virtualBeamGlow = new THREE.Mesh(spanGlowGeo, spanGlowMat);
+      virtualBeamGlow.position.set(0, -14, 1.2);
+      virtualLineGroup.add(virtualBeamGlow);
+
+      // Update camera target horizontally to center of caliper
+      camOrbit.target.set(state.msdCount * 0.48, -3, 0);
+    }
+
+    function generateMainScaleTexture(spanLeft, spanRight) {
+      const span = spanRight - spanLeft;
+      const pxPerMm = 36;
+      const width = Math.min(4096, Math.round(span * pxPerMm));
+      const height = 280;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // Brushed metallic satin background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#cfd9de');
+      bgGrad.addColorStop(0.5, '#e7eef2');
+      bgGrad.addColorStop(1, '#c7d3d9');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle horizontal brushed lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1;
+      for (let y = 8; y < height; y += 9) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      const pxFactor = width / span;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+
+      for (let mm = Math.ceil(spanLeft); mm <= Math.floor(spanRight); mm++) {
+        if (mm > state.msdCount) continue;
+        if (mm < -4) continue;
+
+        const x = (mm - spanLeft) * pxFactor;
+        const isNegative = mm < 0;
+        const absMm = Math.abs(mm);
+        const isCm = absMm % 10 === 0;
+        const isHalfCm = absMm % 5 === 0 && !isCm;
+
+        const tickHeight = isCm ? 128 : (isHalfCm ? 92 : 60);
+        ctx.strokeStyle = isNegative ? '#6c7c85' : '#0f181c';
+        ctx.lineWidth = isCm ? 4.2 : (isHalfCm ? 3.0 : 2.2);
+
+        ctx.beginPath();
+        ctx.moveTo(x, height);
+        ctx.lineTo(x, height - tickHeight);
+        ctx.stroke();
+
+        if (isCm && !isNegative) {
+          const cmVal = mm / 10;
+          ctx.fillStyle = '#0f181c';
+          ctx.font = 'bold 54px "Geist Mono", monospace';
+          ctx.fillText(String(cmVal), x, height - 140);
+        }
+      }
+
+      // Unit marking
+      ctx.fillStyle = '#334852';
+      ctx.font = 'bold 34px "Geist Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('cm (1 div = 1 mm)', width - 24, 54);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 4;
+      return tex;
+    }
+
+    function generateVernierScaleTexture(spanLeft, spanRight) {
+      const span = spanRight - spanLeft;
+      const pxPerMm = 44;
+      const width = Math.min(4096, Math.round(span * pxPerMm));
+      const height = 180;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#e9f0f3');
+      bgGrad.addColorStop(0.6, '#d3dee3');
+      bgGrad.addColorStop(1, '#b5c3ca');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Top bevel highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(0, 0, width, 6);
+
+      const pxFactor = width / span;
+      const zeMm = getZeroErrorMm();
+      const vsdStepMm = 1 - (1 / state.vsdCount);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      for (let i = 0; i <= state.vsdCount; i++) {
+        const localMm = zeMm + i * vsdStepMm;
+        const x = (localMm - spanLeft) * pxFactor;
+        const isMajor = (i === 0 || i === state.vsdCount || (state.vsdCount <= 10 ? i % 5 === 0 : i % 5 === 0));
+        const tickLen = isMajor ? 82 : 52;
+
+        ctx.strokeStyle = i === 0 ? '#0c4a5e' : '#0f181c';
+        ctx.lineWidth = i === 0 ? 4.5 : (isMajor ? 3.2 : 2.2);
+
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, tickLen);
+        ctx.stroke();
+
+        // Label logic depending on VSD count density
+        const shouldLabel = state.vsdCount <= 12
+          ? (i % 2 === 0 || i === state.vsdCount)
+          : (state.vsdCount <= 25 ? (i % 5 === 0) : (i % 10 === 0));
+
+        if (shouldLabel) {
+          ctx.fillStyle = i === 0 ? '#0c4a5e' : '#0f181c';
+          ctx.font = 'bold 38px "Geist Mono", monospace';
+          ctx.fillText(String(i), x, 92);
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 4;
+      return tex;
+    }
+
+    function buildSnapZoneIndicators() {
+      snapZoneMeshes = {};
+
+      const extRing = new THREE.Mesh(new THREE.BoxGeometry(10, 14, 3.6), accentCyanMat.clone());
+      extRing.visible = false;
+      caliperRoot.add(extRing);
+      snapZoneMeshes.external = extRing;
+
+      const intRing = new THREE.Mesh(new THREE.BoxGeometry(10, 11, 3.0), accentCyanMat.clone());
+      intRing.visible = false;
+      caliperRoot.add(intRing);
+      snapZoneMeshes.internal = intRing;
+
+      const depthRing = new THREE.Mesh(new THREE.BoxGeometry(12, 10, 3.6), accentCyanMat.clone());
+      depthRing.visible = false;
+      caliperRoot.add(depthRing);
+      snapZoneMeshes.depth = depthRing;
+    }
+
+    /* =========================================================================
+       Test Object Creation & Snap Physics
+    ========================================================================= */
+    function buildProblemObjectMesh(obj) {
+      if (problemObjectGroup) {
+        caliperRoot.remove(problemObjectGroup);
+        problemObjectGroup = null;
+      }
+      if (!obj) return;
+
+      problemObjectGroup = new THREE.Group();
+      const copperMat = new THREE.MeshStandardMaterial({
+        color: 0xd97d54,
+        metalness: 0.45,
+        roughness: 0.35
+      });
+      const brassBlockMat = new THREE.MeshStandardMaterial({
+        color: 0xe0b44c,
+        metalness: 0.5,
+        roughness: 0.32
+      });
+
+      const d = obj.size;
+      const modeVisual = obj.snappedZone || obj.preferredMode;
+
+      if (modeVisual === 'internal') {
+        // Hollow ring / pipe whose inner diameter = d
+        const outerR = d / 2 + 3.2;
+        const innerR = d / 2;
+        const ringShape = new THREE.Shape();
+        ringShape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+        const holePath = new THREE.Path();
+        holePath.absarc(0, 0, innerR, 0, Math.PI * 2, true);
+        ringShape.holes.push(holePath);
+        const geo = new THREE.ExtrudeGeometry(ringShape, {
+          depth: 4.0,
+          bevelEnabled: true,
+          bevelThickness: 0.25,
+          bevelSize: 0.2,
+          bevelSegments: 2
+        });
+        geo.translate(0, 0, -2.0);
+        const mesh = new THREE.Mesh(geo, brassBlockMat);
+        problemObjectGroup.add(mesh);
+      } else if (modeVisual === 'depth') {
+        // Translucent cutaway cylinder/cup of exact inner depth = d
+        const cupLen = d + 3.5;
+        const cupGroup = new THREE.Group();
+
+        // Outer sleeve (open on left side x = 0, closed wall at x = d)
+        const sleeveGeo = new THREE.CylinderGeometry(4.2, 4.2, d, 24, 1, true);
+        sleeveGeo.rotateZ(-Math.PI / 2);
+        const sleeve = new THREE.Mesh(sleeveGeo, depthSleeveMat);
+        sleeve.position.x = d / 2;
+        cupGroup.add(sleeve);
+
+        // Inner solid end cap at x = d to x = d + 3.5
+        const endCapGeo = new THREE.CylinderGeometry(4.3, 4.3, 3.5, 24);
+        endCapGeo.rotateZ(-Math.PI / 2);
+        const endCap = new THREE.Mesh(endCapGeo, copperMat);
+        endCap.position.x = d + 1.75;
+        cupGroup.add(endCap);
+
+        // Rim ring at x = 0
+        const rimGeo = new THREE.TorusGeometry(4.2, 0.35, 12, 28);
+        rimGeo.rotateY(Math.PI / 2);
+        const rim = new THREE.Mesh(rimGeo, copperMat);
+        rim.position.x = 0;
+        cupGroup.add(rim);
+
+        problemObjectGroup.add(cupGroup);
+      } else {
+        // External cylinder / precision gauge block of exact width = d
+        const cylGeo = new THREE.CylinderGeometry(5.5, 5.5, d, 28);
+        cylGeo.rotateZ(Math.PI / 2);
+        const mesh = new THREE.Mesh(cylGeo, copperMat);
+        mesh.position.x = d / 2;
+        problemObjectGroup.add(mesh);
+      }
+
+      caliperRoot.add(problemObjectGroup);
+      positionProblemObject();
+    }
+
+    function positionProblemObject() {
+      if (!problemObjectGroup || !state.activeObject) return;
+      const obj = state.activeObject;
+      const beamRight = state.msdCount + 14;
+
+      if (obj.snappedZone === 'external') {
+        problemObjectGroup.position.set(0, -18, 0);
+      } else if (obj.snappedZone === 'internal') {
+        problemObjectGroup.position.set(obj.size / 2, 13.5, 0);
+      } else if (obj.snappedZone === 'depth') {
+        problemObjectGroup.position.set(beamRight, 0.5, -1.25);
+      } else {
+        problemObjectGroup.position.set(obj.pos.x, obj.pos.y, 0);
+      }
+    }
+
+    function getSnapZoneCenters() {
+      const beamRight = state.msdCount + 14;
+      const d = state.activeObject ? state.activeObject.size : 14;
+      return {
+        external: { x: Math.max(4, state.jawOpening / 2), y: -18 },
+        internal: { x: Math.max(4, state.jawOpening / 2), y: 13.5 },
+        depth: { x: beamRight + d * 0.4, y: 0.5 }
+      };
+    }
+
+    function findNearestSnapZone(x, y) {
+      const centers = getSnapZoneCenters();
+      const threshold = 11.5;
+      let bestZone = null;
+      let bestDist = Infinity;
+
+      ['external', 'internal', 'depth'].forEach((zone) => {
+        const c = centers[zone];
+        const dist = Math.hypot(x - c.x, y - c.y);
+        if (dist < threshold && dist < bestDist) {
+          bestDist = dist;
+          bestZone = zone;
+        }
+      });
+
+      return bestZone;
+    }
+
+    /* =========================================================================
+       Pointer, Mouse Wheel, Pinch, and Keyboard Interaction
+    ========================================================================= */
+    function bindCanvasEvents() {
+      const canvas = document.getElementById('caliper-canvas');
+      if (!canvas) return;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        pointerState.lastX = e.clientX;
+        pointerState.lastY = e.clientY;
+
+        updateRaycaster(e);
+
+        // Check click/drag on Problem Object first
+        if (problemObjectGroup) {
+          const objHits = pointerState.raycaster.intersectObject(problemObjectGroup, true);
+          if (objHits.length > 0) {
+            pointerState.mode = 'object';
+            if (state.activeObject && state.activeObject.snappedZone) {
+              // Unsnap when user pulls object away
+              const c = getSnapZoneCenters()[state.activeObject.snappedZone];
+              state.activeObject.pos = { x: c.x, y: c.y };
+              state.activeObject.snappedZone = null;
+              buildProblemObjectMesh(state.activeObject);
+              updateSnapUI();
+            }
+            canvas.classList.add('is-dragging');
+            return;
+          }
+        }
+
+        // Check click/drag on Lock Screw toggle vs Slider Assembly
+        if (lockScrewMesh) {
+          const lockHits = pointerState.raycaster.intersectObject(lockScrewMesh, true);
+          if (lockHits.length > 0) {
+            toggleLock();
+            return;
+          }
+        }
+
+        if (hitSliderMeshes.length > 0) {
+          const sliderHits = pointerState.raycaster.intersectObjects(hitSliderMeshes, true);
+          if (sliderHits.length > 0) {
+            pointerState.mode = 'slide';
+            canvas.classList.add('is-dragging');
+            return;
+          }
+        }
+
+        // Otherwise orbit 3D view
+        pointerState.mode = 'orbit';
+        canvas.classList.add('is-dragging');
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const dx = e.clientX - pointerState.lastX;
+        const dy = e.clientY - pointerState.lastY;
+        pointerState.lastX = e.clientX;
+        pointerState.lastY = e.clientY;
+
+        if (!pointerState.mode) {
+          updateHoverCursor(e, canvas);
+          return;
+        }
+
+        if (pointerState.mode === 'slide') {
+          if (state.isLocked) return;
+          // Project world +X onto screen space for intuitive dragging at any 3D angle
+          const p0 = new THREE.Vector3(0, 0, 0).project(camera);
+          const p1 = new THREE.Vector3(10, 0, 0).project(camera);
+          const rect = canvas.getBoundingClientRect();
+          const sx = (p1.x - p0.x) * (rect.width / 2);
+          const sy = -(p1.y - p0.y) * (rect.height / 2);
+          const lenSq = sx * sx + sy * sy;
+          if (lenSq > 0.001) {
+            const worldUnits = ((dx * sx + dy * sy) / lenSq) * 10;
+            setJawOpening(state.jawOpening + worldUnits);
+          }
+        } else if (pointerState.mode === 'object' && state.activeObject) {
+          updateRaycaster(e);
+          const hitPoint = new THREE.Vector3();
+          if (pointerState.raycaster.ray.intersectPlane(pointerState.dragPlane, hitPoint)) {
+            const obj = state.activeObject;
+            obj.pos.x = clamp(hitPoint.x - (obj.preferredMode === 'internal' ? 0 : obj.size / 2), -15, state.msdCount + 40);
+            obj.pos.y = clamp(hitPoint.y, -34, 24);
+            positionProblemObject();
+
+            const candidate = findNearestSnapZone(hitPoint.x, hitPoint.y);
+            highlightSnapZone(candidate);
+          }
+        } else if (pointerState.mode === 'orbit') {
+          camOrbit.theta = clamp(camOrbit.theta - dx * 0.0055, -1.1, 1.1);
+          camOrbit.phi = clamp(camOrbit.phi - dy * 0.0055, 0.55, 2.35);
+          updateCameraTransform();
+          markPresetCustom();
+        }
+      });
+
+      const endPointer = (e) => {
+        if (pointerState.mode === 'object' && state.activeObject) {
+          updateRaycaster(e);
+          const hitPoint = new THREE.Vector3();
+          let candidate = null;
+          if (pointerState.raycaster.ray.intersectPlane(pointerState.dragPlane, hitPoint)) {
+            candidate = findNearestSnapZone(hitPoint.x, hitPoint.y);
+          }
+          highlightSnapZone(null);
+          if (candidate) {
+            snapObjectTo(candidate);
+          }
+        }
+        pointerState.mode = null;
+        canvas.classList.remove('is-dragging');
+      };
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Mouse Wheel: move vernier smoothly (or Ctrl/Meta+Wheel to zoom)
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          stepZoom(e.deltaY < 0 ? 0.08 : -0.08);
+          return;
+        }
+        if (state.isLocked) return;
+        const step = getVernierConstant();
+        const dir = e.deltaY > 0 ? 1 : -1;
+        const mult = e.shiftKey ? 5 : 1;
+        setJawOpening(state.jawOpening + dir * step * mult);
+      }, { passive: false });
+
+      // Touch pinch to zoom
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          pointerState.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const delta = dist - pointerState.pinchDist;
+          pointerState.pinchDist = dist;
+          stepZoom(delta * 0.003);
+        }
+      }, { passive: true });
+
+      // Keyboard controls: Arrow Left/Right to move vernier, PageUp/PageDown to zoom
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nudgeJaw(e.shiftKey ? 5 : 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          nudgeJaw(e.shiftKey ? -5 : -1);
+        } else if (e.key === 'PageUp') {
+          e.preventDefault();
+          stepZoom(0.1);
+        } else if (e.key === 'PageDown') {
+          e.preventDefault();
+          stepZoom(-0.1);
+        }
+      });
+    }
+
+    function updateRaycaster(e) {
+      const canvas = document.getElementById('caliper-canvas');
+      if (!canvas || !camera) return;
+      const rect = canvas.getBoundingClientRect();
+      pointerState.ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerState.ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerState.raycaster.setFromCamera(pointerState.ndc, camera);
+    }
+
+    function updateHoverCursor(e, canvas) {
+      updateRaycaster(e);
+      canvas.classList.remove('is-hover-interactive', 'is-hover-object');
+
+      if (problemObjectGroup) {
+        const objHits = pointerState.raycaster.intersectObject(problemObjectGroup, true);
+        if (objHits.length > 0) {
+          canvas.classList.add('is-hover-object');
+          return;
+        }
+      }
+      if (hitSliderMeshes.length > 0) {
+        const hits = pointerState.raycaster.intersectObjects(hitSliderMeshes, true);
+        if (hits.length > 0) {
+          canvas.classList.add('is-hover-interactive');
+        }
+      }
+    }
+
+    function highlightSnapZone(zoneName) {
+      const centers = getSnapZoneCenters();
+      Object.keys(snapZoneMeshes).forEach((k) => {
+        const mesh = snapZoneMeshes[k];
+        if (!mesh) return;
+        if (k === zoneName) {
+          mesh.visible = true;
+          mesh.position.set(centers[k].x, centers[k].y, 0);
+        } else {
+          mesh.visible = false;
+        }
+      });
+    }
+
+    function animateLoop() {
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    /* =========================================================================
+       Visual Updates & Camera Presets
+    ========================================================================= */
+    function updateAllVisuals() {
+      if (sliderGroup) {
+        sliderGroup.position.x = state.jawOpening;
+      }
+      updateVirtualDivisionsVisual();
+      updateReadoutHUD();
+      updateSnapUI();
+      updateSceneBackgroundColor();
+      updateCameraTransform();
+      positionProblemObject();
+    }
+
+    function updateVirtualDivisionsVisual() {
+      if (!virtualLineGroup) return;
+      virtualLineGroup.visible = state.virtualDivisions;
+      if (!state.virtualDivisions) return;
+
+      const r = computeReadings();
+      const zeMm = r.ze;
+      const vsdStepMm = 1 - (1 / state.vsdCount);
+
+      // Highlight Main Scale zero-reference mark M
+      if (virtualMainMarker) {
+        virtualMainMarker.position.set(r.msd, -0.5, 1.26);
+      }
+      // Highlight coinciding Vernier division V (position on main scale = D + ze + V*(1 - 1/n))
+      if (virtualVernierMarker) {
+        const alignX = state.jawOpening + zeMm + r.vsd * vsdStepMm;
+        virtualVernierMarker.position.set(alignX, -0.5, 1.27);
+      }
+      // Glow span between jaws (0 to jawOpening)
+      if (virtualBeamGlow) {
+        const span = Math.max(0.05, state.jawOpening);
+        virtualBeamGlow.scale.x = span;
+        virtualBeamGlow.position.set(span / 2, -14, 1.2);
+      }
+    }
+
+    function updateReadoutHUD() {
+      const card = document.getElementById('readout-card');
+      const hiddenBadge = document.getElementById('readout-hidden-badge');
+      if (card) card.style.display = state.displayValues ? 'grid' : 'none';
+      if (hiddenBadge) hiddenBadge.style.display = state.displayValues ? 'none' : 'inline-flex';
+
+      const r = computeReadings();
+      const elMsd = document.getElementById('val-msd');
+      const elVsd = document.getElementById('val-vsd');
+      const elVc = document.getElementById('val-vc');
+      const elZe = document.getElementById('val-ze');
+      const elTotal = document.getElementById('val-total');
+
+      if (elMsd) elMsd.textContent = `${r.msd} mm`;
+      if (elVsd) elVsd.textContent = `${r.vsd}`;
+      if (elVc) elVc.textContent = `${r.vc.toFixed(3).replace(/0$/, '')} mm`;
+      if (elZe) {
+        const sign = r.ze > 0 ? '+' : '';
+        elZe.textContent = `${sign}${r.ze.toFixed(2)} mm`;
+      }
+      if (elTotal) {
+        elTotal.textContent = `${r.trueMm.toFixed(2)} mm (${(r.trueMm / 10).toFixed(3)} cm)`;
+      }
+
+      const vcBadge = document.getElementById('badge-vc');
+      if (vcBadge) {
+        vcBadge.textContent = `VC: ${r.vc.toFixed(3).replace(/0$/, '')} mm`;
+      }
+
+      const jawSlider = document.getElementById('slider-jaw');
+      if (jawSlider) {
+        jawSlider.max = String(state.msdCount);
+        jawSlider.value = String(state.jawOpening);
+      }
+    }
+
+    function updateSnapUI() {
+      const pill = document.getElementById('snap-status-pill');
+      const pillText = document.getElementById('snap-status-text');
+      const well = document.getElementById('problem-well');
+      const btnRemove = document.getElementById('btn-remove-obj');
+
+      if (!state.activeObject) {
+        if (pill) pill.style.display = 'none';
+        if (well) well.style.display = 'none';
+        if (btnRemove) btnRemove.disabled = true;
+        return;
+      }
+
+      if (well) well.style.display = 'flex';
+      if (btnRemove) btnRemove.disabled = false;
+
+      const obj = state.activeObject;
+      if (!obj.snappedZone) {
+        if (pill) {
+          pill.style.display = 'flex';
+          pill.classList.remove('is-contact');
+        }
+        if (pillText) pillText.textContent = `বস্তু প্রস্তুত — চোয়াল বা ডেপথ ব্লেডে টেনে বসান`;
+      } else {
+        const zoneLabel = obj.snappedZone === 'external'
+          ? `বহিঃস্থ চোয়ালে সংযুক্ত`
+          : (obj.snappedZone === 'internal' ? `অভ্যন্তরীণ চোয়ালে সংযুক্ত` : `ডেপথ ব্লেডে সংযুক্ত`);
+        const isTouching = Math.abs(state.jawOpening - obj.size) <= 0.06;
+        if (pill) {
+          pill.style.display = 'flex';
+          pill.classList.toggle('is-contact', isTouching);
+        }
+        if (pillText) {
+          pillText.textContent = isTouching
+            ? `${zoneLabel} — চোয়াল স্পর্শ করেছে! পাঠ নিন`
+            : `${zoneLabel} — ভার্নিয়ার সরিয়ে স্পর্শ করান`;
+        }
+      }
+    }
+
+    function updateSceneBackgroundColor() {
+      const rgbStr = `rgb(${state.bgR}, ${state.bgG}, ${state.bgB})`;
+      document.documentElement.style.setProperty('--canvas-bg', rgbStr);
+      if (scene) {
+        scene.background = new THREE.Color(state.bgR / 255, state.bgG / 255, state.bgB / 255);
+      }
+    }
+
+    function updateCameraTransform() {
+      if (!camera) return;
+      // Scale factor: 0.50 is standard framing (distance ~ 96), higher zooms closer
+      const zoomScale = clamp(state.scaleFactor, 0.25, 1.6);
+      const dist = (camOrbit.baseDistance * 0.52) / zoomScale;
+
+      const x = camOrbit.target.x + dist * Math.sin(camOrbit.phi) * Math.sin(camOrbit.theta);
+      const y = camOrbit.target.y + dist * Math.cos(camOrbit.phi);
+      const z = camOrbit.target.z + dist * Math.sin(camOrbit.phi) * Math.cos(camOrbit.theta);
+
+      camera.position.set(x, y, z);
+      camera.lookAt(camOrbit.target);
+    }
+
+    function setCameraPreset(preset, skipPersist) {
+      state.cameraPreset = preset;
+      const centerX = state.msdCount * 0.48;
+
+      if (preset === 'front') {
+        camOrbit.theta = 0;
+        camOrbit.phi = Math.PI / 2;
+        camOrbit.target.set(centerX, -3.5, 0);
+        state.scaleFactor = 0.55;
+      } else if (preset === 'scale') {
+        camOrbit.theta = 0.04;
+        camOrbit.phi = 1.52;
+        camOrbit.target.set(state.jawOpening + 4, -0.5, 0);
+        state.scaleFactor = 1.15;
+      } else {
+        // '3d' default
+        camOrbit.theta = 0.14;
+        camOrbit.phi = 1.44;
+        camOrbit.target.set(centerX, -3.5, 0);
+        state.scaleFactor = 0.50;
+      }
+
+      ['front', '3d', 'scale'].forEach((p) => {
+        const b = document.getElementById(`view-${p}`);
+        if (b) b.classList.toggle('is-active', p === preset);
+      });
+
+      syncScaleInputs();
+      updateCameraTransform();
+      if (!skipPersist) schedulePersistState();
+    }
+
+    function markPresetCustom() {
+      ['front', '3d', 'scale'].forEach((p) => {
+        const b = document.getElementById(`view-${p}`);
+        if (b) b.classList.remove('is-active');
+      });
+    }
+
+    /* =========================================================================
+       Hoisted UI Event Handlers
+    ========================================================================= */
+    function setJawOpening(mm) {
+      if (state.isLocked) return;
+      state.jawOpening = clampJawToConstraints(mm);
+      updateAllVisuals();
+      schedulePersistState();
+    }
+
+    function syncJawFromSlider(val) {
+      setJawOpening(parseFloat(val));
+    }
+
+    function nudgeJaw(steps) {
+      if (state.isLocked) return;
+      const vc = getVernierConstant();
+      const target = Math.round((state.jawOpening + steps * vc) / vc) * vc;
+      setJawOpening(target);
+    }
+
+    function zeroJaws() {
+      if (state.isLocked) return;
+      if (state.activeObject && state.activeObject.snappedZone === 'external') {
+        setJawOpening(state.activeObject.size);
+      } else {
+        setJawOpening(0);
+      }
+    }
+
+    function toggleLock() {
+      state.isLocked = !state.isLocked;
+      const btn = document.getElementById('btn-lock');
+      const txt = document.getElementById('btn-lock-text');
+      if (btn) {
+        btn.classList.toggle('btn-active', state.isLocked);
+        btn.setAttribute('aria-pressed', String(state.isLocked));
+      }
+      if (txt) txt.textContent = state.isLocked ? `লক করা` : `আনলক`;
+      schedulePersistState();
+    }
+
+    function resetCameraView() {
+      setCameraPreset('3d');
+    }
+
+    function toggleGuide() {
+      const drawer = document.getElementById('guide-drawer');
+      const btn = document.getElementById('btn-guide');
+      if (!drawer) return;
+      const open = !drawer.classList.contains('is-open');
+      drawer.classList.toggle('is-open', open);
+      if (btn) btn.setAttribute('aria-expanded', String(open));
+    }
+
+    async function toggleFullscreen() {
+      const frame = document.getElementById('sim-frame');
+      const txt = document.getElementById('btn-fullscreen-text');
+      if (!frame) return;
+
+      const isCurrentlyFs = Boolean(document.fullscreenElement) || frame.classList.contains('is-fullscreen');
+
+      if (!isCurrentlyFs) {
+        try {
+          if (frame.requestFullscreen) {
+            await frame.requestFullscreen();
+          } else {
+            frame.classList.add('is-fullscreen');
+          }
+        } catch (e) {
+          // Graceful CSS fullscreen fallback in sandboxed iframe
+          frame.classList.add('is-fullscreen');
+        }
+        if (txt) txt.textContent = `প্রস্থান`;
+      } else {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (e) {
+          // Ignore exitFullscreen error
+        }
+        frame.classList.remove('is-fullscreen');
+        if (txt) txt.textContent = `পূর্ণস্ক্রিন`;
+      }
+      setTimeout(handleResize, 60);
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const frame = document.getElementById('sim-frame');
+      const txt = document.getElementById('btn-fullscreen-text');
+      const active = Boolean(document.fullscreenElement);
+      if (frame && !active) frame.classList.remove('is-fullscreen');
+      if (txt) txt.textContent = active ? `প্রস্থান` : `পূর্ণস্ক্রিন`;
+      setTimeout(handleResize, 60);
+    });
+
+    /* --- Vernier Settings Handlers --- */
+    function applyMsdCount(val) {
+      const n = clamp(Math.round(Number(val) || 50), 20, 100);
+      state.msdCount = n;
+      state.jawOpening = clampJawToConstraints(state.jawOpening);
+      const lbl = document.getElementById('lbl-msd-cm');
+      if (lbl) lbl.textContent = `${(n / 10).toFixed(1)} cm`;
+      buildCaliperAssembly();
+      if (state.activeObject) buildProblemObjectMesh(state.activeObject);
+      updateAllVisuals();
+      schedulePersistState();
+    }
+
+    function syncMsdFromSlider(val) {
+      const num = document.getElementById('input-msd');
+      if (num) num.value = val;
+      applyMsdCount(val);
+    }
+
+    function syncMsdFromNumber(val) {
+      const sl = document.getElementById('slider-msd');
+      if (sl) sl.value = clamp(Number(val) || 50, 20, 100);
+      applyMsdCount(val);
+    }
+
+    function applyVsdCount(val) {
+      const n = clamp(Math.round(Number(val) || 10), 5, 50);
+      state.vsdCount = n;
+      const lbl = document.getElementById('lbl-vsd-desc');
+      if (lbl) lbl.textContent = `${n} ঘর`;
+      const lblZe = document.getElementById('lbl-ze-mm');
+      if (lblZe) {
+        const ze = getZeroErrorMm();
+        lblZe.textContent = `${ze > 0 ? '+' : ''}${ze.toFixed(2)} mm`;
+      }
+      buildCaliperAssembly();
+      if (state.activeObject) buildProblemObjectMesh(state.activeObject);
+      updateAllVisuals();
+      schedulePersistState();
+    }
+
+    function syncVsdFromSlider(val) {
+      const num = document.getElementById('input-vsd');
+      if (num) num.value = val;
+      applyVsdCount(val);
+    }
+
+    function syncVsdFromNumber(val) {
+      const sl = document.getElementById('slider-vsd');
+      if (sl) sl.value = clamp(Number(val) || 10, 5, 50);
+      applyVsdCount(val);
+    }
+
+    function applyZeroError(val) {
+      const z = clamp(Math.round(Number(val) || 0), -9, 9);
+      state.zeroErrorVsd = z;
+      const ze = getZeroErrorMm();
+      const lblZe = document.getElementById('lbl-ze-mm');
+      if (lblZe) lblZe.textContent = `${ze > 0 ? '+' : ''}${ze.toFixed(2)} mm`;
+
+      if (vernierScaleMesh && vernierScaleMesh.material) {
+        vernierScaleMesh.material.map = generateVernierScaleTexture(-2.4, state.vsdCount + 2.4);
+        vernierScaleMesh.material.needsUpdate = true;
+      }
+      updateAllVisuals();
+      schedulePersistState();
+    }
+
+    function syncZeFromSlider(val) {
+      const num = document.getElementById('input-ze');
+      if (num) num.value = val;
+      applyZeroError(val);
+    }
+
+    function syncZeFromNumber(val) {
+      const sl = document.getElementById('slider-ze');
+      if (sl) sl.value = clamp(Number(val) || 0, -9, 9);
+      applyZeroError(val);
+    }
+
+    function onToggleVirtualDiv(checked) {
+      state.virtualDivisions = Boolean(checked);
+      updateVirtualDivisionsVisual();
+      schedulePersistState();
+    }
+
+    function onToggleDisplayValues(checked) {
+      state.displayValues = Boolean(checked);
+      updateReadoutHUD();
+      schedulePersistState();
+    }
+
+    /* --- Device Settings Handlers --- */
+    function applyBgRgb(r, g, b) {
+      state.bgR = clamp(Math.round(r), 0, 255);
+      state.bgG = clamp(Math.round(g), 0, 255);
+      state.bgB = clamp(Math.round(b), 0, 255);
+
+      const sr = document.getElementById('slider-r');
+      const sg = document.getElementById('slider-g');
+      const sb = document.getElementById('slider-b');
+      if (sr) sr.value = String(state.bgR);
+      if (sg) sg.value = String(state.bgG);
+      if (sb) sb.value = String(state.bgB);
+
+      const lr = document.getElementById('lbl-r');
+      const lg = document.getElementById('lbl-g');
+      const lb = document.getElementById('lbl-b');
+      if (lr) lr.textContent = String(state.bgR);
+      if (lg) lg.textContent = String(state.bgG);
+      if (lb) lb.textContent = String(state.bgB);
+
+      const lblRgb = document.getElementById('lbl-bg-rgb');
+      if (lblRgb) lblRgb.textContent = `rgb(${state.bgR}, ${state.bgG}, ${state.bgB})`;
+
+      const picker = document.getElementById('input-bg-picker');
+      if (picker) picker.value = rgbToHex(state.bgR, state.bgG, state.bgB);
+
+      updateSceneBackgroundColor();
+      schedulePersistState();
+    }
+
+    function onBgRgbSlider() {
+      const r = Number(document.getElementById('slider-r')?.value || 0);
+      const g = Number(document.getElementById('slider-g')?.value || 64);
+      const b = Number(document.getElementById('slider-b')?.value || 84);
+      applyBgRgb(r, g, b);
+    }
+
+    function onBgPickerChange(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      if (!m) return;
+      applyBgRgb(parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16));
+    }
+
+    function resetBgDefault() {
+      applyBgRgb(0, 64, 84);
+    }
+
+    function syncScaleInputs() {
+      const sl = document.getElementById('slider-scale');
+      const num = document.getElementById('input-scale');
+      const lbl = document.getElementById('lbl-scale');
+      if (sl) sl.value = state.scaleFactor.toFixed(2);
+      if (num) num.value = state.scaleFactor.toFixed(2);
+      if (lbl) lbl.textContent = state.scaleFactor.toFixed(2);
+    }
+
+    function syncScaleFromSlider(val) {
+      state.scaleFactor = clamp(parseFloat(val) || 0.5, 0.25, 1.6);
+      const num = document.getElementById('input-scale');
+      const lbl = document.getElementById('lbl-scale');
+      if (num) num.value = state.scaleFactor.toFixed(2);
+      if (lbl) lbl.textContent = state.scaleFactor.toFixed(2);
+      updateCameraTransform();
+      markPresetCustom();
+      schedulePersistState();
+    }
+
+    function syncScaleFromNumber(val) {
+      state.scaleFactor = clamp(parseFloat(val) || 0.5, 0.25, 1.6);
+      const sl = document.getElementById('slider-scale');
+      const lbl = document.getElementById('lbl-scale');
+      if (sl) sl.value = state.scaleFactor.toFixed(2);
+      if (lbl) lbl.textContent = state.scaleFactor.toFixed(2);
+      updateCameraTransform();
+      markPresetCustom();
+      schedulePersistState();
+    }
+
+    function stepZoom(delta) {
+      state.scaleFactor = clamp(state.scaleFactor + delta, 0.25, 1.6);
+      syncScaleInputs();
+      updateCameraTransform();
+      markPresetCustom();
+      schedulePersistState();
+    }
+
+    /* --- Problem Creation & Answer Checking --- */
+    function onObjectModeChange(val) {
+      state.objectModeSelect = val;
+    }
+
+    function onRandomizeChange() {
+      state.randomize.zeroError = Boolean(document.getElementById('chk-rand-ze')?.checked);
+      state.randomize.msdCount = Boolean(document.getElementById('chk-rand-msd')?.checked);
+      state.randomize.vsdCount = Boolean(document.getElementById('chk-rand-vsd')?.checked);
+      state.randomize.dimensions = Boolean(document.getElementById('chk-rand-dim')?.checked);
+      schedulePersistState();
+    }
+
+    function createProblem() {
+      if (state.isLocked) toggleLock();
+
+      if (state.randomize.msdCount) {
+        const msdOptions = [40, 50, 60, 70, 80];
+        state.msdCount = msdOptions[Math.floor(Math.random() * msdOptions.length)];
+      }
+      if (state.randomize.vsdCount) {
+        const vsdOptions = [10, 20, 25];
+        state.vsdCount = vsdOptions[Math.floor(Math.random() * vsdOptions.length)];
+      }
+      if (state.randomize.zeroError) {
+        state.zeroErrorVsd = Math.floor(Math.random() * 11) - 5; // -5 to +5 VSD
+      }
+
+      const modes = ['external', 'internal', 'depth'];
+      const chosenMode = state.objectModeSelect === 'auto'
+        ? modes[Math.floor(Math.random() * modes.length)]
+        : state.objectModeSelect;
+
+      const vc = getVernierConstant();
+      const maxDim = Math.min(state.msdCount - 8, 34);
+      const minDim = chosenMode === 'internal' ? 10 : 6;
+      let objDim = 14.5;
+      if (state.randomize.dimensions) {
+        const raw = minDim + Math.random() * (maxDim - minDim);
+        objDim = Math.round(raw / vc) * vc;
+      } else {
+        objDim = Math.round(14.5 / vc) * vc;
+      }
+
+      state.activeObject = {
+        preferredMode: chosenMode,
+        size: Number(objDim.toFixed(3)),
+        snappedZone: null,
+        pos: { x: state.msdCount * 0.45, y: -25 }
+      };
+
+      // Clear previous feedback & answer box
+      const ansInput = document.getElementById('input-user-answer');
+      if (ansInput) ansInput.value = '';
+      const fb = document.getElementById('answer-feedback');
+      if (fb) {
+        fb.className = 'feedback-msg';
+        fb.textContent = '';
+      }
+
+      syncAllControlsFromState();
+      buildCaliperAssembly();
+      buildProblemObjectMesh(state.activeObject);
+      updateAllVisuals();
+      schedulePersistState();
+    }
+
+    function snapObjectTo(zone) {
+      if (!state.activeObject) return;
+      const obj = state.activeObject;
+      obj.snappedZone = zone;
+
+      // Auto-position jaws comfortably around the snapped object so user can slide to touch
+      if (zone === 'external') {
+        state.jawOpening = Math.min(state.msdCount, obj.size + 6);
+      } else if (zone === 'internal') {
+        state.jawOpening = Math.max(2, obj.size - 6);
+      } else if (zone === 'depth') {
+        state.jawOpening = Math.max(0, obj.size - 6);
+      }
+
+      buildProblemObjectMesh(obj);
+      updateAllVisuals();
+      schedulePersistState();
+    }
+
+    function removeProblemObject() {
+      state.activeObject = null;
+      if (problemObjectGroup) {
+        caliperRoot.remove(problemObjectGroup);
+        problemObjectGroup = null;
+      }
+      const fb = document.getElementById('answer-feedback');
+      if (fb) {
+        fb.className = 'feedback-msg';
+        fb.textContent = '';
+      }
+      updateAllVisuals();
+    }
+
+    function checkUserAnswer() {
+      if (!state.activeObject) return;
+      const input = document.getElementById('input-user-answer');
+      const fb = document.getElementById('answer-feedback');
+      if (!input || !fb) return;
+
+      const userVal = parseFloat(input.value);
+      if (Number.isNaN(userVal)) {
+        fb.className = 'feedback-msg is-error';
+        fb.textContent = `দয়া করে মিলিমিটারে (mm) একটি সংখ্যা লিখুন।`;
+        return;
+      }
+
+      const target = state.activeObject.size;
+      const vc = getVernierConstant();
+      const tol = Math.max(0.05, vc * 0.8);
+
+      state.stats.attempts += 1;
+      if (Math.abs(userVal - target) <= tol) {
+        state.stats.solved += 1;
+        fb.className = 'feedback-msg is-success';
+        fb.textContent = `সঠিক উত্তর! বস্তুটির প্রকৃত মাপ ${target.toFixed(2)} mm (${(target / 10).toFixed(3)} cm)।`;
+      } else {
+        fb.className = 'feedback-msg is-error';
+        fb.textContent = `সঠিক হয়নি (আপনার মান: ${userVal.toFixed(2)} mm)। চোয়ালটি বস্তুর গায়ে স্পর্শ করিয়ে M, V ও যান্ত্রিক ত্রুটি আবার মিলিয়ে দেখুন।`;
+      }
+
+      updateScoreBadge();
+      schedulePersistState();
+    }
+
+    function updateScoreBadge() {
+      const chip = document.getElementById('problem-score-chip');
+      if (chip) {
+        chip.textContent = `সঠিক: ${state.stats.solved} / ${state.stats.attempts}`;
+      }
+    }
+
+    function syncAllControlsFromState() {
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(v);
+      };
+      const setChk = (id, b) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(b);
+      };
+
+      setVal('slider-msd', state.msdCount);
+      setVal('input-msd', state.msdCount);
+      const lblMsd = document.getElementById('lbl-msd-cm');
+      if (lblMsd) lblMsd.textContent = `${(state.msdCount / 10).toFixed(1)} cm`;
+
+      setVal('slider-vsd', state.vsdCount);
+      setVal('input-vsd', state.vsdCount);
+      const lblVsd = document.getElementById('lbl-vsd-desc');
+      if (lblVsd) lblVsd.textContent = `${state.vsdCount} ঘর`;
+
+      setVal('slider-ze', state.zeroErrorVsd);
+      setVal('input-ze', state.zeroErrorVsd);
+      const lblZe = document.getElementById('lbl-ze-mm');
+      const ze = getZeroErrorMm();
+      if (lblZe) lblZe.textContent = `${ze > 0 ? '+' : ''}${ze.toFixed(2)} mm`;
+
+      setChk('chk-virtual-div', state.virtualDivisions);
+      setChk('chk-display-val', state.displayValues);
+
+      setChk('chk-rand-ze', state.randomize.zeroError);
+      setChk('chk-rand-msd', state.randomize.msdCount);
+      setChk('chk-rand-vsd', state.randomize.vsdCount);
+      setChk('chk-rand-dim', state.randomize.dimensions);
+
+      const btnLock = document.getElementById('btn-lock');
+      const txtLock = document.getElementById('btn-lock-text');
+      if (btnLock) {
+        btnLock.classList.toggle('btn-active', state.isLocked);
+        btnLock.setAttribute('aria-pressed', String(state.isLocked));
+      }
+      if (txtLock) txtLock.textContent = state.isLocked ? `লক করা` : `আনলক`;
+
+      applyBgRgb(state.bgR, state.bgG, state.bgB);
+      syncScaleInputs();
+      updateScoreBadge();
+    }
+
+    /* =========================================================================
+       Utilities
+    ========================================================================= */
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (c) => c.toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
