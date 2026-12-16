@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Harun Sir Physics - নবম শ্রেণী পদার্থবিজ্ঞান - অধ্যায় ১ (ভৌত রাশি ও পরিমাপ)</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+:root {
+  color-scheme: dark;
+
+  --background: #0a101d;
+  --surface-container-low: #0e1626;
+  --surface-container: #111b2e;
+  --surface-container-high: #17243c;
+
+  --on-surface: #f4efe6;
+  --on-surface-variant: #b4c0d4;
+
+  --outline: #384d73;
+  --outline-variant: #253657;
+
+  --primary: #dfaa5b;
+  --on-primary: #0a101d;
+  --primary-container: #2b261c;
+  --on-primary-container: #f5dcb0;
+  --secondary: #687a99;
+  --tertiary: #7cc4e8;
+  --positive: #52d19c;
+  --error: #f27474;
+
+  --font-headline: 'Noto Serif Bengali', 'EB Garamond', serif;
+  --font-body: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'JetBrains Mono', 'Noto Sans Bengali', monospace;
+
+  --rounded: 0.42rem;
+  --rounded-lg: 0.65rem;
+  --rounded-full: 9999px;
+
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1.5px solid var(--outline);
+  --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.08);
+  --brass-glow: radial-gradient(circle at 86% 12%, rgba(223, 170, 91, 0.1), transparent 48%);
+  --sky-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+  --brass-tint: color-mix(in srgb, var(--primary) 16%, transparent);
+  --mint-tint: color-mix(in srgb, var(--positive) 15%, transparent);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  /* স্মার্টবোর্ডে পেছনের বেঞ্চ থেকে স্পষ্ট দেখার জন্য বড় বেস ফন্ট */
+  font-size: clamp(1.05rem, 1.35vw, 1.55rem);
+  line-height: 1.48;
+  user-select: none;
+}
+
+button, select {
+  font-family: inherit;
+}
+
+/* 16:9 Presentation Stage (Strict 16:9 Aspect Ratio) */
+.deck-viewport {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  background-color: var(--background);
+  background-image: var(--brass-glow);
+}
+
+.deck-viewport.theater-mode {
+  padding: 0;
+}
+
+.slide-stage {
+  position: relative;
+  width: min(100%, calc((100vh - 0.5rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background-color: var(--surface-container-low);
+  background-image: var(--brass-glow);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), var(--panel-highlight);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.deck-viewport.theater-mode .slide-stage {
+  width: min(100vw, calc(100vh * 16 / 9));
+  border-radius: 0;
+  border: none;
+}
+
+/* Top Header */
+.slide-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0.95rem;
+  background-color: var(--background);
+  border-bottom: var(--hairline);
+  z-index: 20;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.brand-pill {
+  background: var(--brass-tint);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  padding: 0.14rem 0.6rem;
+  border-radius: var(--rounded);
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: clamp(0.92rem, 1.05vw, 1.18rem);
+  white-space: nowrap;
+}
+
+.brand-course {
+  font-size: clamp(0.86rem, 0.98vw, 1.12rem);
+  font-weight: 600;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* Buttons & Controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.25rem 0.68rem;
+  border-radius: var(--rounded);
+  font-size: clamp(0.82rem, 0.92vw, 1.04rem);
+  font-weight: 600;
+  cursor: pointer;
+  border: var(--hairline-strong);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  border-color: var(--primary);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+  border-color: var(--on-primary-container);
+}
+
+.btn.is-active {
+  background: var(--brass-tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Main Slide Body */
+.slide-body {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.55rem 0.95rem;
+}
+
+.slide {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* ডানপাশের 3D সিমুলেশন কিছুটা ছোট করে বামপাশের লেখার জায়গা আরও প্রশস্ত করা হয়েছে */
+.slide.active {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
+  gap: 0.85rem;
+  align-items: stretch;
+  animation: slideFade 0.2s ease-out;
+}
+
+.slide.active.wide-left {
+  grid-template-columns: minmax(0, 1.46fr) minmax(0, 0.54fr);
+}
+
+@keyframes slideFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Left Content Column */
+.content-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.content-col::-webkit-scrollbar {
+  width: 5px;
+}
+.content-col::-webkit-scrollbar-thumb {
+  background: var(--outline);
+  border-radius: 4px;
+}
+
+.slide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.lecture-tag {
+  font-family: var(--font-label);
+  font-size: clamp(0.76rem, 0.85vw, 0.96rem);
+  font-weight: 600;
+  color: var(--tertiary);
+  background: var(--sky-tint);
+  border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+  padding: 0.14rem 0.52rem;
+  border-radius: var(--rounded);
+}
+
+.meta-sub {
+  font-size: clamp(0.82rem, 0.9vw, 1.02rem);
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+/* স্লাইডের শিরোনাম (রেফারেন্স ইমেজের মতো বড় ও স্পষ্ট) */
+.slide-title {
+  font-family: var(--font-headline);
+  font-size: clamp(1.38rem, 1.95vw, 2.25rem);
+  font-weight: 700;
+  color: var(--on-surface);
+  margin: 0.05rem 0 0.1rem;
+  line-height: 1.24;
+}
+
+.slide-title em {
+  color: var(--primary);
+  font-style: normal;
+}
+
+.panel {
+  background: var(--surface-container);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: 0.58rem 0.82rem;
+  box-shadow: var(--panel-highlight);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.42rem;
+  font-size: clamp(0.88rem, 1.02vw, 1.18rem);
+  font-weight: 700;
+  color: var(--tertiary);
+}
+
+/* Smartboard-friendly Blank Slots & 2-Line Boxes */
+.blank-slot {
+  display: inline-block;
+  min-width: 112px;
+  height: 1.32em;
+  vertical-align: bottom;
+  background: rgba(10, 16, 29, 0.6);
+  border-bottom: 2.5px dashed var(--primary);
+  border-radius: 4px 4px 0 0;
+  margin: 0 0.25rem;
+}
+
+.blank-slot.wide {
+  min-width: 165px;
+}
+
+.blank-slot.short {
+  min-width: 86px;
+}
+
+.blank-box-2line {
+  width: 100%;
+  min-height: 3.8rem;
+  background: rgba(10, 16, 29, 0.65);
+  border: 2px dashed var(--primary);
+  border-radius: var(--rounded);
+  margin: 0.25rem 0;
+  position: relative;
+}
+
+.blank-box-2line::after {
+  content: "";
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  top: 50%;
+  border-bottom: 1px dotted rgba(223, 170, 91, 0.32);
+  pointer-events: none;
+}
+
+.def-highlight-box {
+  margin: 0;
+  font-size: clamp(1.06rem, 1.32vw, 1.52rem);
+  font-weight: 600;
+  line-height: 1.5;
+  background: var(--background);
+  padding: 0.52rem 0.78rem;
+  border-radius: var(--rounded);
+  border-left: 4px solid var(--primary);
+}
+
+.ref-note-box {
+  margin-top: 0.42rem;
+  padding: 0.45rem 0.72rem;
+  background: var(--background);
+  border-left: 4px solid var(--tertiary);
+  border-top: var(--hairline);
+  border-right: var(--hairline);
+  border-bottom: var(--hairline);
+  border-radius: var(--rounded);
+  font-size: clamp(0.95rem, 1.15vw, 1.32rem);
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.large-unit-banner {
+  margin-top: 0.45rem;
+  padding: 0.52rem 0.75rem;
+  background: var(--brass-tint);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: var(--rounded);
+  font-size: clamp(1.12rem, 1.48vw, 1.68rem);
+  font-weight: 700;
+  color: var(--primary);
+  text-align: center;
+}
+
+.q-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.42rem;
+}
+
+.q-item {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.45rem 0.72rem;
+  font-size: clamp(1.04rem, 1.28vw, 1.48rem);
+  font-weight: 500;
+  line-height: 1.52;
+}
+
+.q-item strong.num {
+  color: var(--primary);
+  font-family: var(--font-label);
+  font-weight: 700;
+  margin-right: 0.28rem;
+}
+
+/* Unbroken Math Formatting */
+.math-nowrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  white-space: nowrap;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.problem-row {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.42rem 0.62rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: clamp(1.0rem, 1.22vw, 1.4rem);
+  font-weight: 600;
+}
+
+.unit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(1.02rem, 1.26vw, 1.44rem);
+}
+
+.unit-table th {
+  text-align: center;
+  padding: 0.42rem;
+  background: var(--background);
+  color: var(--primary);
+  border: var(--hairline-strong);
+  font-family: var(--font-label);
+  font-weight: 700;
+}
+
+.unit-table td {
+  text-align: center;
+  padding: 0.42rem;
+  border: var(--hairline-strong);
+}
+
+/* Right 3D Simulation Well (Compact & Clean) */
+.sim-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sim-well {
+  position: relative;
+  flex: 1 1 auto;
+  background: radial-gradient(circle at 50% 42%, #13203b 0%, #080d18 100%);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-canvas-host {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 150px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sim-canvas-host:active {
+  cursor: grabbing;
+}
+
+.sim-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sim-hud-top {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.hud-badge {
+  background: rgba(10, 16, 29, 0.9);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: 0.22rem 0.52rem;
+  font-size: clamp(0.76rem, 0.88vw, 0.98rem);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.hud-gesture {
+  background: rgba(10, 16, 29, 0.84);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.14rem 0.42rem;
+  font-size: clamp(0.68rem, 0.76vw, 0.84rem);
+  color: var(--tertiary);
+}
+
+.sim-controls-bar {
+  background: var(--surface-container);
+  border-top: var(--hairline);
+  padding: 0.42rem 0.58rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  z-index: 5;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 110px;
+  gap: 0.12rem;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(0.78rem, 0.88vw, 0.98rem);
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+
+.slider-label strong {
+  color: var(--primary);
+  font-family: var(--font-label);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  height: 20px;
+  cursor: pointer;
+}
+
+/* Footer Navigation Toolbar (Pen & Eraser Removed) */
+.slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.38rem 0.95rem;
+  background-color: var(--background);
+  border-top: var(--hairline);
+  z-index: 20;
+}
+
+.footer-hint {
+  font-size: clamp(0.78rem, 0.88vw, 0.98rem);
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.dot-btn {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: var(--rounded-full);
+  border: 1.5px solid var(--outline);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.dot-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: scale(1.25);
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.slide-counter {
+  font-family: var(--font-label);
+  font-size: clamp(0.88rem, 1.02vw, 1.15rem);
+  font-weight: 700;
+  color: var(--tertiary);
+  min-width: 6ch;
+  text-align: center;
+}
+
+/* Slide Directory Drawer */
+.drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 16, 29, 0.94);
+  backdrop-filter: blur(6px);
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  padding: 1.1rem 1.35rem;
+  overflow-y: auto;
+}
+
+.drawer-overlay.open {
+  display: flex;
+}
+
+.drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.drawer-card {
+  background: var(--surface-container);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: 0.75rem 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--on-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.drawer-card:hover, .drawer-card.active {
+  border-color: var(--primary);
+  background: var(--surface-container-high);
+}
+
+/* Responsive Layout for Narrow Viewports */
+@media (max-width: 760px) {
+  .slide.active,
+  .slide.active.wide-left {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .brand-course, .footer-hint {
+    display: none;
+  }
+}
+/* হিসাব- ০৪: উপরে প্রশ্ন ও নিচে উত্তর লেখার বক্স */
+.hisab4-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.85rem;
+}
+
+.hisab4-card {
+  background: var(--background);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: 0.45rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hisab4-q {
+  font-family: var(--font-label);
+  font-size: clamp(1.02rem, 1.24vw, 1.42rem);
+  font-weight: 700;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+
+.hisab4-q .q-num {
+  color: var(--primary);
+  margin-right: 0.3rem;
+}
+
+.hisab4-ans-space {
+  width: 100%;
+  min-height: 2.35rem;
+  background: rgba(14, 22, 38, 0.75);
+  border: 1.5px dashed rgba(223, 170, 91, 0.55);
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport" id="deck-viewport">
+  <main class="slide-stage" id="slide-stage">
+
+    <!-- Header -->
+    <header class="slide-topbar">
+      <div class="topbar-brand">
+        <span class="brand-pill">Harun Sir Physics</span>
+        <span class="brand-course">নবম শ্রেণী পদার্থবিজ্ঞান - অধ্যায় ১ (ভৌত রাশি ও পরিমাপ)</span>
+      </div>
+
+      <div class="topbar-tools">
+        <span class="lecture-tag" id="header-lec-badge">Lecture-1</span>
+        <button type="button" class="btn" onclick="toggleDrawer()">☰ স্লাইড</button>
+        <button type="button" class="btn btn-primary" id="btn-fullscreen" onclick="toggleFullscreen()">
+          <span id="fs-label">⛶ ফুলস্ক্রিন</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slide Body (Swipeable) -->
+    <div class="slide-body" id="slide-body">
+
+      <!-- SLIDE 1: পদার্থবিজ্ঞান -->
+      <section class="slide active" data-slide="0">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০১ · Academic &amp; Admission Care</span>
+            <span class="meta-sub">শ্রেণী: নবম · বিষয়: পদার্থ বিজ্ঞান</span>
+          </div>
+          <h1 class="slide-title">পদার্থবিজ্ঞান: <em>প্রকৃতি ও শক্তির</em> বিজ্ঞান</h1>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span>শূন্যস্থানসমূহ</span>
+              <span>Lecture-1</span>
+            </div>
+            <ul class="q-list">
+              <li class="q-item">
+                <strong class="num">i.</strong> Physics শব্দটি এসেছে গ্রিক শব্দ
+                <span class="blank-slot wide"></span>
+                থেকে।
+              </li>
+              <li class="q-item">
+                <strong class="num">ii.</strong> Phasis এর অর্থ
+                <span class="blank-slot wide"></span>।
+              </li>
+              <li class="q-item">
+                <strong class="num">iii.</strong> Physics এর অর্থ
+                <span class="blank-slot wide"></span>।
+              </li>
+              <li class="q-item">
+                <strong class="num">iv.</strong> বিজ্ঞানের যে শাখায়
+                <span class="blank-slot short"></span>
+                ও
+                <span class="blank-slot short"></span>
+                গুণাবলি, বৈশিষ্ট্য, তাদের সম্পর্ক ও রুপান্তর নিয়ে আলোচনা করা হয় তাকে <strong>পদার্থ বিজ্ঞান</strong> বলে।
+              </li>
+              <li class="q-item">
+                <strong class="num">v.</strong> পদার্থ বিজ্ঞানের অপর নাম
+                <span class="blank-slot wide"></span>
+                অর্থাৎ প্রকৃতি বিজ্ঞান।
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge">3D পরমাণু মডেল</span>
+              <span class="hud-gesture">১ আঙুলে ঘোরান · ২ আঙুলে জুম</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-0"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="slider-group">
+                  <div class="slider-label"><span>কক্ষপথ বেগ</span><strong id="s0-spd-lbl">1.0×</strong></div>
+                  <input type="range" min="0.2" max="3.0" step="0.1" value="1.0" oninput="simState.s0Speed=parseFloat(this.value);document.getElementById('s0-spd-lbl').textContent=this.value+'×'">
+                </div>
+                <button type="button" class="btn" onclick="simState.s0Orbits=!simState.s0Orbits">কক্ষপথ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: পরিমাপ ও পরিমাপের একক + আলু, বেগুন, গাজর + 20Kg -->
+      <section class="slide" data-slide="1">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০১ · পরিমাপ ও একক</span>
+            <span style="font-size:clamp(0.88rem,1vw,1.12rem);color:var(--primary);font-weight:700;">আদর্শ মান: 20Kg</span>
+          </div>
+          <h2 class="slide-title">পরিমাপ ও <em>পরিমাপের একক</em></h2>
+
+          <div class="panel">
+            <div class="panel-header"><span>পরিমাপের সংজ্ঞা:</span></div>
+            <div class="blank-box-2line"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><span>পরিমাপের একক:</span></div>
+            <p class="def-highlight-box">
+              যার সঙ্গে তুলনা করে পরিমাপ করা হয় পরিমাপের সেই আর্দশ মানকেই পরিমাপের একক বলে।
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><span>লেকচার শিটের ৩টি চিত্র (ডানপাশে 3D ভিউ)</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem;">
+              <button type="button" class="btn is-active" id="veg-btn-potato" onclick="selectVegetable('potato')">🥔 চিত্র - ১ আলু</button>
+              <button type="button" class="btn" id="veg-btn-eggplant" onclick="selectVegetable('eggplant')">🍆 চিত্র - ২ বেগুন</button>
+              <button type="button" class="btn" id="veg-btn-carrot" onclick="selectVegetable('carrot')">🥕 চিত্র - ৩ গাজর</button>
+            </div>
+            <div style="margin-top:0.42rem;font-size:clamp(0.96rem,1.16vw,1.32rem);background:var(--background);padding:0.4rem 0.65rem;border-radius:var(--rounded);display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+              <span>বাটখারা: <strong>20Kg</strong> · চিত্র:</span>
+              <span class="blank-slot wide"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge" id="hud-s1">চিত্র-১: 3D আলু বনাম 20Kg</span>
+              <span class="hud-gesture">১ আঙুলে ঘোরান · ২ আঙুলে জুম</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-1"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="slider-group">
+                  <div class="slider-label"><span>ভর (Kg)</span><strong id="s1-mass-lbl">20 Kg</strong></div>
+                  <input type="range" min="5" max="35" step="5" value="20" oninput="simState.s1Mass=parseFloat(this.value);document.getElementById('s1-mass-lbl').textContent=this.value+' Kg'">
+                </div>
+                <button type="button" class="btn btn-primary" onclick="selectVegetable('all')">সবগুলো</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: এককের পদ্ধতি তিনটি -->
+      <section class="slide" data-slide="2">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০২ · এককের পদ্ধতি</span>
+          </div>
+          <h2 class="slide-title">এককের পদ্ধতি তিনটি: <em>CGS, MKS, FPS</em></h2>
+
+          <div class="panel">
+            <div class="panel-header"><span>মৌলিক রাশি (দৈর্ঘ্য, ভর, সময়)</span></div>
+            <table class="unit-table">
+              <thead>
+                <tr>
+                  <th>পদ্ধতি</th>
+                  <th>দৈর্ঘ্য</th>
+                  <th>ভর</th>
+                  <th>সময়</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>C G S</strong></td>
+                  <td><span class="blank-slot short"></span></td>
+                  <td><span class="blank-slot short"></span></td>
+                  <td><span class="blank-slot short"></span></td>
+                </tr>
+                <tr>
+                  <td><strong>M K S</strong></td>
+                  <td><span class="blank-slot short"></span></td>
+                  <td><span class="blank-slot short"></span></td>
+                  <td><span class="blank-slot short"></span></td>
+                </tr>
+                <tr>
+                  <td><strong>F P S</strong></td>
+                  <td><span class="blank-slot short"></span></td>
+                  <td><span class="blank-slot short"></span></td>
+                  <td><span class="blank-slot short"></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <div class="q-item" style="font-size:clamp(1.08rem,1.35vw,1.56rem);">
+              <strong>MKS ⇒ S.I</strong> পদ্ধতি হিসাবে
+              <span class="blank-slot short"></span>
+              সালে প্রতিষ্ঠিত হয়।
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge" id="hud-s2">MKS (SI): m, kg, s</span>
+              <span class="hud-gesture">3D তুলনা মডেল</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-2"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <button type="button" class="btn" id="sys-btn-cgs" onclick="setUnitSystem('CGS')">CGS</button>
+                <button type="button" class="btn is-active" id="sys-btn-mks" onclick="setUnitSystem('MKS')">MKS / SI</button>
+                <button type="button" class="btn" id="sys-btn-fps" onclick="setUnitSystem('FPS')">FPS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: হিসাব- ০১ -->
+      <section class="slide" data-slide="3">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০২ · হিসাব- ০১</span>
+          </div>
+          <h2 class="slide-title">হিসাব- ০১: <em>মেট্রিক এককের রূপান্তর</em></h2>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span>মিলি → সেন্টি → ডেসি → মিটার → ডেকা → হেক্টো → কিলো</span>
+              <span class="math-nowrap" style="color:var(--primary);">÷10 | ×10</span>
+            </div>
+            <div class="problem-grid">
+              <div class="problem-row"><span class="math-nowrap">1 কিলোমিটার =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">1 হেক্টোমিটার =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">1 ডেকামিটার =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">1 ডেসিমিটার =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">1 সেন্টিমিটার =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">1 মিলিমিটার =</span><span class="blank-slot short"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge" id="hud-s3">ধাপ: মিটার (10⁰ m)</span>
+              <span class="hud-gesture">3D সিঁড়ি ধাপ</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-3"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="slider-group">
+                  <div class="slider-label"><span>সিঁড়ির ধাপ</span><strong id="s3-step-lbl">মিটার (0)</strong></div>
+                  <input type="range" id="s3-step-slider" min="-3" max="3" step="1" value="0" oninput="updateStairStep(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: হিসাব- ০২ + ২ লাইনের ফাঁকা বক্স + রেফারেন্স বক্স + বড় এককসমূহ -->
+      <section class="slide" data-slide="4">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০২–০৩ · হিসাব- ০২</span>
+          </div>
+          <h2 class="slide-title">হিসাব- ০২: <em>বড় উপসর্গসমূহ</em></h2>
+
+          <div class="panel">
+            <div class="panel-header"><span>হিসাব- ০২: (নিচে দুই লাইন লেখার ফাঁকা বক্স)</span></div>
+            <div class="blank-box-2line"></div>        
+
+            <div class="problem-grid" style="margin-top:0.45rem;">
+              <div class="problem-row"><span class="math-nowrap">i. 1 এক্সামিটার (Em) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">ii. 1 পেটামিটার (Pm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">iii. 1 টেরামিটার (Tm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">iv. 1 গিগামিটার (Gm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">v. 1 মেগামিটার (Mm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">vi. 1 কিলোমিটার (Km) =</span><span class="blank-slot short"></span></div>
+            </div>
+
+            <div class="large-unit-banner">
+              গ্রাম (gm), ওয়াট (W), ভোল্ট (V), জুল (J), নিউটন (N)
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge" id="hud-s4">1 Em (10¹⁸ m)</span>
+              <span class="hud-gesture">3D পাওয়ার বার</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-4"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="slider-group">
+                  <div class="slider-label"><span>উপসর্গ</span><strong id="s4-sel-lbl">Em (10¹⁸ m)</strong></div>
+                  <input type="range" min="0" max="5" step="1" value="0" oninput="highlightMacroBar(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: হিসাব- ০৩ (আগে ২ লাইনের ফাঁকা বক্স) -->
+      <section class="slide" data-slide="5">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০৩ · হিসাব- ০৩</span>
+          </div>
+          <h2 class="slide-title">হিসাব- ০৩: <em>ছোট উপসর্গসমূহ</em></h2>
+
+          <div class="panel">
+            <div class="panel-header"><span>হিসাব- ০৩</span></div>
+            <div class="blank-box-2line"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><span>হিসাব- ০৩:</span><span class="math-nowrap">10⁻³ থেকে 10⁻¹⁸</span></div>
+            <div class="problem-grid">
+              <div class="problem-row"><span class="math-nowrap">i. 1 মিলিমিটার (mm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">ii. 1 মাইক্রোমিটার (µm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">iii. 1 ন্যানোমিটার (nm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">iv. 1 পিকোমিটার (pm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">v. 1 ফেমটোমিটার (fm) =</span><span class="blank-slot short"></span></div>
+              <div class="problem-row"><span class="math-nowrap">vi. 1 অটোমিটার (am) =</span><span class="blank-slot short"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge" id="hud-s5-micro">1 mm (10⁻³ m)</span>
+              <span class="hud-gesture">3D ক্ষুদ্র স্কেল</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-5"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <div class="slider-group">
+                  <div class="slider-label"><span>ক্ষুদ্র উপসর্গ</span><strong id="s5-micro-lbl">mm (10⁻³ m)</strong></div>
+                  <input type="range" min="0" max="5" step="1" value="0" oninput="highlightMicroBar(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: হিসাব- ০৪ (৫টা আমার ৫টা তোমার) -->
+      <section class="slide wide-left" data-slide="6">
+        <div class="content-col">
+          <div class="slide-meta">
+            <span class="lecture-tag">Lecture-1 · পৃষ্ঠা ০৩ · হিসাব- ০৪</span>
+          </div>
+          <h2 class="slide-title">হিসাব- ০৪ : <em>৫ টা আমার ৫ টা তোমার</em></h2>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span>শূন্যস্থানে উত্তর লিখুন</span>
+              <span class="math-nowrap" style="color:var(--primary);">10<sup>(যেখান থেকে − যেখানে)</sup></span>
+            </div>
+            <div class="hisab4-grid">
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">i.</span> 1 Em = কত Gm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">ii.</span> 1 Mm = কত Pm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">iii.</span> 1 Pm = কত am ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">iv.</span> 1 fm = কত µm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">v.</span> 1 µm = কত fm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">vi.</span> 1 Mm = কত nm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">vii.</span> 1 Gm = কত Pm</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">viii.</span> 1 Tm = কত pm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">ix.</span> 1 mm = কত am ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+              <div class="hisab4-card">
+                <div class="hisab4-q"><span class="q-num">x.</span> 1 fm = কত Gm ?</div>
+                <div class="hisab4-ans-space"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-col">
+          <div class="sim-well">
+            <div class="sim-hud-top">
+              <span class="hud-badge" id="hud-s6">1 Em → Gm = 10⁹</span>
+              <span class="hud-gesture">3D পাওয়ার পার্থক্য</span>
+            </div>
+            <div class="sim-canvas-host" id="sim-host-6"></div>
+            <div class="sim-controls-bar">
+              <div class="control-row">
+                <select id="s6-from" onchange="updateBridgeSim()" style="background:var(--background);color:var(--on-surface);border:var(--hairline-strong);border-radius:var(--rounded);padding:0.28rem;font-size:clamp(0.8rem,0.9vw,1rem);font-weight:600;">
+                  <option value="18">Em (10¹⁸)</option>
+                  <option value="15">Pm (10¹⁵)</option>
+                  <option value="12">Tm (10¹²)</option>
+                  <option value="9">Gm (10⁹)</option>
+                  <option value="6">Mm (10⁶)</option>
+                  <option value="-3">mm (10⁻³)</option>
+                  <option value="-6">µm (10⁻⁶)</option>
+                  <option value="-15">fm (10⁻¹⁵)</option>
+                </select>
+                <span style="color:var(--primary);font-weight:700;">→</span>
+                <select id="s6-to" onchange="updateBridgeSim()" style="background:var(--background);color:var(--on-surface);border:var(--hairline-strong);border-radius:var(--rounded);padding:0.28rem;font-size:clamp(0.8rem,0.9vw,1rem);font-weight:600;">
+                  <option value="9" selected>Gm (10⁹)</option>
+                  <option value="15">Pm (10¹⁵)</option>
+                  <option value="-6">µm (10⁻⁶)</option>
+                  <option value="-9">nm (10⁻⁹)</option>
+                  <option value="-12">pm (10⁻¹²)</option>
+                  <option value="-15">fm (10⁻¹⁵)</option>
+                  <option value="-18">am (10⁻¹⁸)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Clean Footer Navigation Toolbar -->
+    <footer class="slide-footer">
+      <div class="footer-hint">রেফারেন্স হারুন স্যার</div>
+
+      <div class="progress-dots" id="progress-dots"></div>
+
+      <div class="nav-controls">
+        <button type="button" class="btn" id="btn-prev" onclick="changeSlide(-1)">◀ পূর্ববর্তী</button>
+        <span class="slide-counter" id="slide-counter">০১ / ০৭</span>
+        <button type="button" class="btn btn-primary" id="btn-next" onclick="changeSlide(1)">পরবর্তী ▶</button>
+      </div>
+    </footer>
+
+    <!-- Slide Directory Drawer -->
+    <div class="drawer-overlay" id="slide-drawer">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <h3 style="margin:0;font-family:var(--font-headline);font-size:clamp(1.15rem,1.45vw,1.65rem);color:var(--primary);">স্লাইড তালিকা (পৃষ্ঠা ০১–০৩ · হিসাব- ০৪ পর্যন্ত)</h3>
+          <p style="margin:0.15rem 0 0;font-size:clamp(0.88rem,1.02vw,1.15rem);color:var(--on-surface-variant);">যেকোনো স্লাইডে যেতে ক্লিক করুন</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="toggleDrawer()">বন্ধ করুন</button>
+      </div>
+      <div class="drawer-grid" id="drawer-grid"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+function toBn(val) {
+  return String(val).replace(/\d/g, d => BN_DIGITS[Number(d)]);
+}
+
+const SLIDE_INFO = [
+  { title: '১. পদার্থবিজ্ঞান (সংজ্ঞা ও ধারণা)', sub: 'Lecture-1 · পৃষ্ঠা ০১ · 3D পরমাণু মডেল' },
+  { title: '২. পরিমাপ ও পরিমাপের একক', sub: 'Lecture-1 · পৃষ্ঠা ০১ · আলু, বেগুন, গাজর ও 20Kg' },
+  { title: '৩. এককের পদ্ধতি তিনটি', sub: 'Lecture-1 · পৃষ্ঠা ০২ · CGS, MKS (SI), FPS' },
+  { title: '৪. হিসাব- ০১ (মেট্রিক একক)', sub: 'Lecture-1 · পৃষ্ঠা ০২ · 3D মেট্রিক সিঁড়ি' },
+  { title: '৫. হিসাব- ০২ (বড় উপসর্গ ও এককসমূহ)', sub: 'Lecture-1 · পৃষ্ঠা ০২–০৩ · 3D পাওয়ার বার' },
+  { title: '৬. হিসাব- ০৩ (ছোট উপসর্গ)', sub: 'Lecture-1 · পৃষ্ঠা ০৩ · 3D ক্ষুদ্র স্কেল' },
+  { title: '৭. হিসাব- ০৪ (৫টা আমার ৫টা তোমার)', sub: 'Lecture-1 · পৃষ্ঠা ০৩ · 3D পাওয়ার পার্থক্য' }
+];
+
+let currentSlide = 0;
+const totalSlides = 7;
+
+const simState = {
+  s0Speed: 1.0,
+  s0Orbits: true,
+  s1Veg: 'potato',
+  s1Mass: 20,
+  s2Sys: 'MKS',
+  s3Step: 0,
+  s4Highlight: 0,
+  s5MicroHighlight: 0,
+  s6From: 18,
+  s6To: 9
+};
+
+/* =========================================================
+   SWIPE NAVIGATION FOR SLIDES
+   ========================================================= */
+const slideBodyEl = document.getElementById('slide-body');
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeActive = false;
+
+slideBodyEl.addEventListener('touchstart', (e) => {
+  if (e.target.closest('.sim-canvas-host') || e.target.closest('input') || e.target.closest('select')) return;
+  if (e.touches.length === 1) {
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeActive = true;
+  } else {
+    swipeActive = false;
+  }
+}, { passive: true });
+
+slideBodyEl.addEventListener('touchend', (e) => {
+  if (!swipeActive) return;
+  swipeActive = false;
+  if (e.changedTouches.length === 1) {
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) changeSlide(1);
+      else changeSlide(-1);
+    }
+  }
+}, { passive: true });
+
+/* =========================================================
+   THREE.JS 3D ENGINE & REALISTIC VEGETABLES
+   ========================================================= */
+let renderer = null;
+let scene = null;
+let camera = null;
+let currentHost = null;
+let activeGroups = [];
+const simRefs = {};
+let lastFrameTime = 0;
+
+const orbit = {
+  theta: 0.55,
+  phi: 1.08,
+  radius: 9.0,
+  targetX: 0,
+  targetY: 0,
+  targetZ: 0
+};
+
+function initThreeEngine() {
+  if (renderer || typeof THREE === 'undefined') return;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 100);
+
+    const hemi = new THREE.HemisphereLight(0xf5eedc, 0x162238, 0.85);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.25);
+    keyLight.position.set(6, 11, 8);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x7cc4e8, 0.65);
+    fillLight.position.set(-7, 5, -6);
+    scene.add(fillLight);
+
+    updateCameraOrbit();
+    lastFrameTime = performance.now();
+    requestAnimationFrame(animateLoop);
+  } catch (err) {
+    renderer = null;
+  }
+}
+
+function updateCameraOrbit() {
+  if (!camera) return;
+  const sinPhi = Math.sin(orbit.phi);
+  camera.position.x = orbit.targetX + orbit.radius * sinPhi * Math.sin(orbit.theta);
+  camera.position.y = orbit.targetY + orbit.radius * Math.cos(orbit.phi);
+  camera.position.z = orbit.targetZ + orbit.radius * sinPhi * Math.cos(orbit.theta);
+  camera.lookAt(orbit.targetX, orbit.targetY, orbit.targetZ);
+}
+
+function bindSmartboardGestures(host) {
+  if (!host || host.dataset.gesturesBound === '1') return;
+  host.dataset.gesturesBound = '1';
+
+  const pointers = new Map();
+  let prevDist = 0;
+  let prevCenter = null;
+
+  host.addEventListener('pointerdown', (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (host.setPointerCapture) {
+      try { host.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      prevDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      prevCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    }
+  });
+
+  host.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const curr = { x: e.clientX, y: e.clientY };
+
+    if (pointers.size === 1) {
+      const dx = curr.x - prev.x;
+      const dy = curr.y - prev.y;
+      orbit.theta -= dx * 0.0085;
+      orbit.phi = Math.max(0.22, Math.min(Math.PI * 0.48, orbit.phi - dy * 0.008));
+      updateCameraOrbit();
+    } else if (pointers.size === 2) {
+      pointers.set(e.pointerId, curr);
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (prevDist > 10 && dist > 10) {
+        orbit.radius = Math.max(4.0, Math.min(18.0, orbit.radius * (prevDist / dist)));
+      }
+      if (prevCenter) {
+        orbit.targetY = Math.max(-2.0, Math.min(2.5, orbit.targetY + (center.y - prevCenter.y) * 0.01));
+      }
+      prevDist = dist;
+      prevCenter = center;
+      updateCameraOrbit();
+      return;
+    }
+    pointers.set(e.pointerId, curr);
+  });
+
+  const releasePtr = (e) => {
+    pointers.delete(e.pointerId);
+    prevDist = 0;
+    prevCenter = null;
+  };
+  host.addEventListener('pointerup', releasePtr);
+  host.addEventListener('pointercancel', releasePtr);
+
+  host.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    orbit.radius = Math.max(4.0, Math.min(18.0, orbit.radius + e.deltaY * 0.008));
+    updateCameraOrbit();
+  }, { passive: false });
+}
+
+function clearScene() {
+  if (!scene) return;
+  for (const obj of activeGroups) {
+    scene.remove(obj);
+    if (obj.traverse) {
+      obj.traverse(c => {
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) {
+          if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+          else c.material.dispose();
+        }
+      });
+    }
+  }
+  activeGroups = [];
+}
+
+function addStageFloor() {
+  const grid = new THREE.GridHelper(12, 12, 0x384d73, 0x1d2b45);
+  grid.position.y = -1.65;
+  scene.add(grid);
+  activeGroups.push(grid);
+}
+
+/* Realistic 3D Potato */
+function createRealisticPotato() {
+  const group = new THREE.Group();
+  const geo = new THREE.SphereGeometry(0.76, 36, 28);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i) * 1.38;
+    let y = pos.getY(i) * 0.88;
+    let z = pos.getZ(i) * 0.94;
+    const bump = 1 + 0.065 * Math.sin(x * 4.2 + y * 3.1) + 0.045 * Math.cos(z * 5.0 - x * 2.5);
+    pos.setXYZ(i, x * bump, y * bump, z * bump);
+  }
+  geo.computeVertexNormals();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xc99652, roughness: 0.78, metalness: 0.04 });
+  group.add(new THREE.Mesh(geo, skinMat));
+
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x6e4a23, roughness: 0.9 });
+  const eyes = [[0.55, 0.35, 0.45], [-0.48, 0.42, 0.38], [0.22, -0.38, 0.56], [-0.65, -0.2, -0.4], [0.75, 0.1, -0.35]];
+  eyes.forEach(([ex, ey, ez]) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
+    eye.scale.set(1.3, 0.5, 1.0);
+    eye.position.set(ex, ey, ez);
+    eye.lookAt(0, 0, 0);
+    group.add(eye);
+  });
+  return group;
+}
+
+/* Realistic 3D Eggplant */
+function createRealisticEggplant() {
+  const group = new THREE.Group();
+  const points = [];
+  const segs = 28;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const r = Math.sin(Math.pow(t, 0.72) * Math.PI) * (0.72 * (1 - 0.35 * t));
+    const y = (t - 0.5) * 2.25;
+    points.push(new THREE.Vector2(Math.max(0.001, r), y));
+  }
+  const bodyGeo = new THREE.LatheGeometry(points, 36);
+  const pos = bodyGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    pos.setXYZ(i, x + 0.14 * Math.pow((y + 1.1) / 2.2, 2), y, z);
+  }
+  bodyGeo.computeVertexNormals();
+  const purpleMat = new THREE.MeshStandardMaterial({ color: 0x3b1454, emissive: 0x12041c, roughness: 0.18, metalness: 0.1 });
+  const bodyMesh = new THREE.Mesh(bodyGeo, purpleMat);
+  bodyMesh.rotation.z = -Math.PI / 2.4;
+  group.add(bodyMesh);
+
+  const greenMat = new THREE.MeshStandardMaterial({ color: 0x3d7a32, roughness: 0.55 });
+  const calyx = new THREE.Group();
+  calyx.position.set(0.98, 0.38, 0);
+  calyx.rotation.z = -Math.PI / 2.4;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.42, 16), greenMat);
+  cap.position.y = 0.05;
+  calyx.add(cap);
+
+  for (let k = 0; k < 5; k++) {
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.46, 8), greenMat);
+    const ang = (k / 5) * Math.PI * 2;
+    leaf.position.set(Math.cos(ang) * 0.24, -0.14, Math.sin(ang) * 0.24);
+    leaf.rotation.z = Math.cos(ang) * 0.45;
+    leaf.rotation.x = -Math.sin(ang) * 0.45;
+    calyx.add(leaf);
+  }
+
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.55, 12), greenMat);
+  stem.position.set(0.06, 0.42, 0);
+  stem.rotation.z = -0.25;
+  calyx.add(stem);
+  group.add(calyx);
+  return group;
+}
+
+/* Realistic 3D Carrot */
+function createRealisticCarrot() {
+  const group = new THREE.Group();
+  const geo = new THREE.CylinderGeometry(0.34, 0.03, 2.35, 32, 36);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const ridge = 1 + 0.045 * Math.sin(y * 18.0) + 0.025 * Math.cos(y * 31.0);
+    const topCap = y > 1.0 ? Math.cos(((y - 1.0) / 0.18) * 1.1) : 1.0;
+    pos.setXYZ(i, x * ridge * Math.max(0.4, topCap), y, z * ridge * Math.max(0.4, topCap));
+  }
+  geo.computeVertexNormals();
+  const carrotMat = new THREE.MeshStandardMaterial({ color: 0xe8611a, roughness: 0.48, metalness: 0.04 });
+  const rootMesh = new THREE.Mesh(geo, carrotMat);
+  rootMesh.rotation.z = -Math.PI / 2.2;
+  group.add(rootMesh);
+
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4ca638, roughness: 0.5 });
+  const tops = new THREE.Group();
+  tops.position.set(1.12, 0.18, 0);
+  tops.rotation.z = -Math.PI / 2.2;
+  for (let i = 0; i < 7; i++) {
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.035, 0.72, 8), leafMat);
+    const ang = (i / 7) * Math.PI * 2;
+    stalk.position.set(Math.cos(ang) * 0.08, 0.34, Math.sin(ang) * 0.08);
+    stalk.rotation.z = Math.cos(ang) * 0.28;
+    stalk.rotation.x = -Math.sin(ang) * 0.28;
+    tops.add(stalk);
+  }
+  group.add(tops);
+  return group;
+}
+
+/* =========================================================
+   MOUNT 3D SCENES FOR ALL 7 SLIDES
+   ========================================================= */
+function mountSimulation(idx) {
+  initThreeEngine();
+  if (!renderer || !scene) return;
+  const host = document.getElementById('sim-host-' + idx);
+  if (!host) return;
+
+  if (currentHost && currentHost !== host && renderer.domElement.parentNode === currentHost) {
+    currentHost.removeChild(renderer.domElement);
+  }
+  currentHost = host;
+  host.appendChild(renderer.domElement);
+  bindSmartboardGestures(host);
+  resizeThree();
+
+  clearScene();
+  orbit.targetX = 0; orbit.targetY = 0; orbit.targetZ = 0;
+
+  if (idx === 0) buildSlide0Atom();
+  else if (idx === 1) buildSlide1VegetablesScale();
+  else if (idx === 2) buildSlide2UnitSystems();
+  else if (idx === 3) buildSlide3MetricStairs();
+  else if (idx === 4) buildSlide4MacroTowers();
+  else if (idx === 5) buildSlide5MicroTowers();
+  else if (idx === 6) buildSlide6Bridge();
+}
+
+function resizeThree() {
+  if (!renderer || !camera || !currentHost) return;
+  const w = Math.max(100, currentHost.clientWidth);
+  const h = Math.max(100, currentHost.clientHeight);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+function buildSlide0Atom() {
+  orbit.theta = 0.5; orbit.phi = 1.08; orbit.radius = 8.8; updateCameraOrbit();
+  const root = new THREE.Group();
+  const pMat = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, emissive: 0x52360c, roughness: 0.3 });
+  const nMat = new THREE.MeshStandardMaterial({ color: 0xe07a5f, roughness: 0.35 });
+  for (let i = 0; i < 8; i++) {
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20), i % 2 === 0 ? pMat : nMat);
+    const a = (i / 8) * Math.PI * 2;
+    sph.position.set(Math.cos(a) * 0.3, ((i % 3) - 1) * 0.25, Math.sin(a) * 0.3);
+    root.add(sph);
+  }
+  const electrons = [];
+  const rings = [];
+  const angles = [[0.45, 0.2, 0], [-0.55, 0.65, 0.35], [0.85, -0.45, 0.75]];
+  for (let i = 0; i < 3; i++) {
+    const rGrp = new THREE.Group();
+    rGrp.rotation.set(angles[i][0], angles[i][1], angles[i][2]);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4 + i * 0.45, 0.028, 12, 80), new THREE.MeshBasicMaterial({ color: 0x384d73 }));
+    ring.rotation.x = Math.PI / 2;
+    rGrp.add(ring);
+    rings.push(ring);
+
+    const el = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, emissive: 0x1d5875 }));
+    rGrp.add(el);
+    electrons.push({ mesh: el, rad: 2.4 + i * 0.45, phase: i * 2.1, spd: 1.5 - i * 0.25 });
+    root.add(rGrp);
+  }
+  scene.add(root);
+  activeGroups.push(root);
+  simRefs.s0 = { root, electrons, rings };
+}
+
+function buildSlide1VegetablesScale() {
+  orbit.theta = 0.25; orbit.phi = 1.18; orbit.radius = 9.4; orbit.targetY = 0.1; updateCameraOrbit();
+  addStageFloor();
+  const root = new THREE.Group();
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, metalness: 0.65, roughness: 0.28 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9ba8bf, metalness: 0.5, roughness: 0.35 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 0.28, 28), brassMat);
+  base.position.y = -1.5;
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 3.1, 18), brassMat);
+  pillar.position.y = 0.05;
+  root.add(base, pillar);
+
+  const beamGrp = new THREE.Group();
+  beamGrp.position.y = 1.6;
+  beamGrp.add(new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.14, 0.18), brassMat));
+
+  const leftPan = new THREE.Group();
+  leftPan.position.set(-2.3, 0, 0);
+  const lChain = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.35, 8), steelMat);
+  lChain.position.y = -0.68;
+  const lDisk = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.85, 0.12, 28), steelMat);
+  lDisk.position.y = -1.35;
+  leftPan.add(lChain, lDisk);
+
+  const vegHolder = new THREE.Group();
+  vegHolder.position.y = -0.82;
+  const potato = createRealisticPotato();
+  const eggplant = createRealisticEggplant();
+  const carrot = createRealisticCarrot();
+  vegHolder.add(potato, eggplant, carrot);
+  leftPan.add(vegHolder);
+
+  const rightPan = new THREE.Group();
+  rightPan.position.set(2.3, 0, 0);
+  const rChain = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.35, 8), steelMat);
+  rChain.position.y = -0.68;
+  const rDisk = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.85, 0.12, 28), steelMat);
+  rDisk.position.y = -1.35;
+
+  const weightBlock = new THREE.Group();
+  weightBlock.position.y = -0.95;
+  const wBody = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 0.68, 24), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, metalness: 0.6, roughness: 0.25 }));
+  const wHandle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.045, 10, 24, Math.PI), brassMat);
+  wHandle.position.y = 0.34;
+  weightBlock.add(wBody, wHandle);
+  rightPan.add(rChain, rDisk, weightBlock);
+
+  beamGrp.add(leftPan, rightPan);
+  root.add(beamGrp);
+  scene.add(root);
+  activeGroups.push(root);
+
+  simRefs.s1 = { beamGrp, leftPan, rightPan, vegHolder, potato, eggplant, carrot, tilt: 0 };
+  selectVegetable(simState.s1Veg);
+}
+
+function selectVegetable(type) {
+  simState.s1Veg = type;
+  ['potato', 'eggplant', 'carrot'].forEach(k => {
+    const b = document.getElementById('veg-btn-' + k);
+    if (b) b.classList.toggle('is-active', k === type || type === 'all');
+  });
+  const hud = document.getElementById('hud-s1');
+  const names = {
+    potato: 'চিত্র-১: 3D আলু বনাম 20Kg',
+    eggplant: 'চিত্র-২: 3D বেগুন বনাম 20Kg',
+    carrot: 'চিত্র-৩: 3D গাজর বনাম 20Kg',
+    all: 'চিত্র ১, ২ ও ৩ একসাথে'
+  };
+  if (hud) hud.textContent = names[type] || names.potato;
+
+  if (simRefs.s1) {
+    const { potato, eggplant, carrot } = simRefs.s1;
+    if (type === 'all') {
+      potato.visible = eggplant.visible = carrot.visible = true;
+      potato.position.set(-0.45, 0, 0.25); potato.scale.setScalar(0.55);
+      eggplant.position.set(0.35, 0.05, -0.2); eggplant.scale.setScalar(0.52);
+      carrot.position.set(0.05, 0.28, 0.35); carrot.scale.setScalar(0.52);
+    } else {
+      potato.visible = type === 'potato';
+      eggplant.visible = type === 'eggplant';
+      carrot.visible = type === 'carrot';
+      [potato, eggplant, carrot].forEach(m => {
+        m.position.set(0, 0, 0);
+        m.scale.setScalar(0.88);
+      });
+    }
+  }
+}
+
+function buildSlide2UnitSystems() {
+  orbit.theta = 0.45; orbit.phi = 1.12; orbit.radius = 9.5; updateCameraOrbit();
+  addStageFloor();
+  const root = new THREE.Group();
+  const ruler = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.6, 0.45), new THREE.MeshStandardMaterial({ color: 0xdfaa5b, roughness: 0.35 }));
+  ruler.position.set(-2.0, -0.35, 0);
+
+  const massCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, metalness: 0.5, roughness: 0.3 }));
+  massCyl.position.set(0, -0.95, 0);
+
+  const pendGroup = new THREE.Group();
+  pendGroup.position.set(2.0, 1.2, 0);
+  const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 8), new THREE.MeshBasicMaterial({ color: 0x9ba8bf }));
+  wire.position.y = -1.1;
+  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.35, 20, 20), new THREE.MeshStandardMaterial({ color: 0x52d19c }));
+  bob.position.y = -2.2;
+  pendGroup.add(wire, bob);
+
+  root.add(ruler, massCyl, pendGroup);
+  scene.add(root);
+  activeGroups.push(root);
+  simRefs.s2 = { ruler, massCyl, pendGroup };
+  setUnitSystem(simState.s2Sys);
+}
+
+function setUnitSystem(sys) {
+  simState.s2Sys = sys;
+  ['cgs', 'mks', 'fps'].forEach(k => {
+    const b = document.getElementById('sys-btn-' + k);
+    if (b) b.classList.toggle('is-active', k.toUpperCase() === sys);
+  });
+  const hud = document.getElementById('hud-s2');
+  const texts = {
+    CGS: 'CGS: cm, g, s',
+    MKS: 'MKS (SI): m, kg, s',
+    FPS: 'FPS: ft, lb, s'
+  };
+  if (hud) hud.textContent = texts[sys];
+  if (simRefs.s2) {
+    const s = sys === 'CGS' ? 0.55 : (sys === 'FPS' ? 0.78 : 1.15);
+    simRefs.s2.ruler.scale.y = s;
+    simRefs.s2.ruler.position.y = -1.65 + (2.6 * s) / 2;
+    simRefs.s2.massCyl.scale.set(s, s, s);
+    simRefs.s2.massCyl.position.y = -1.65 + (1.4 * s) / 2;
+  }
+}
+
+function buildSlide3MetricStairs() {
+  orbit.theta = 0.55; orbit.phi = 1.08; orbit.radius = 10.8; updateCameraOrbit();
+  addStageFloor();
+  const root = new THREE.Group();
+  const steps = [];
+  for (let i = -3; i <= 3; i++) {
+    const h = 0.4 + (i + 3) * 0.42;
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, h, 1.6),
+      new THREE.MeshStandardMaterial({ color: i === 0 ? 0x52d19c : 0x17243c, roughness: 0.4 })
+    );
+    box.position.set(i * 1.15, -1.65 + h / 2, 0);
+    root.add(box);
+    steps.push({ idx: i, mesh: box, topY: -1.65 + h });
+  }
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 20, 20),
+    new THREE.MeshStandardMaterial({ color: 0xdfaa5b, emissive: 0x5c3e12 })
+  );
+  root.add(ball);
+  scene.add(root);
+  activeGroups.push(root);
+  simRefs.s3 = { steps, ball };
+  updateStairStep(simState.s3Step);
+}
+
+function updateStairStep(val) {
+  const step = parseInt(val, 10);
+  simState.s3Step = step;
+  const names = { '-3': 'মিলি (mm)', '-2': 'সেন্টি (cm)', '-1': 'ডেসি (dm)', '0': 'মিটার (m)', '1': 'ডেকা (dam)', '2': 'হেক্টো (hm)', '3': 'কিলো (km)' };
+  const lbl = document.getElementById('s3-step-lbl');
+  const hud = document.getElementById('hud-s3');
+  if (lbl) lbl.textContent = `${names[String(step)]} (${step >= 0 ? '+' : ''}${step})`;
+  if (hud) hud.textContent = `ধাপ: ${names[String(step)]} (10^(${step}) m)`;
+  if (simRefs.s3) {
+    simRefs.s3.steps.forEach(st => {
+      if (st.idx === step) {
+        st.mesh.material.color.setHex(0x7cc4e8);
+        simRefs.s3.ball.position.set(st.idx * 1.15, st.topY + 0.36, 0);
+      } else {
+        st.mesh.material.color.setHex(st.idx === 0 ? 0x52d19c : 0x17243c);
+      }
+    });
+  }
+}
+
+function buildSlide4MacroTowers() {
+  orbit.theta = 0.5; orbit.phi = 1.12; orbit.radius = 10.2; updateCameraOrbit();
+  addStageFloor();
+  const root = new THREE.Group();
+  const bars = [];
+  const heights = [3.5, 3.0, 2.5, 2.0, 1.5, 1.0];
+  for (let i = 0; i < 6; i++) {
+    const h = heights[i];
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.85, h, 0.85), new THREE.MeshStandardMaterial({ color: 0xdfaa5b, roughness: 0.35 }));
+    bar.position.set((i - 2.5) * 1.25, -1.65 + h / 2, 0);
+    root.add(bar);
+    bars.push(bar);
+  }
+  scene.add(root);
+  activeGroups.push(root);
+  simRefs.s4 = { bars };
+  highlightMacroBar(simState.s4Highlight);
+}
+
+function highlightMacroBar(idx) {
+  const i = parseInt(idx, 10);
+  simState.s4Highlight = i;
+  const labels = ['Em (10¹⁸ m)', 'Pm (10¹⁵ m)', 'Tm (10¹² m)', 'Gm (10⁹ m)', 'Mm (10⁶ m)', 'Km (10³ m)'];
+  const lbl = document.getElementById('s4-sel-lbl');
+  const hud = document.getElementById('hud-s4');
+  if (lbl) lbl.textContent = labels[i];
+  if (hud) hud.textContent = `1 ${labels[i]}`;
+  if (simRefs.s4) {
+    simRefs.s4.bars.forEach((b, k) => b.material.color.setHex(k === i ? 0x52d19c : 0xdfaa5b));
+  }
+}
+
+function buildSlide5MicroTowers() {
+  orbit.theta = 0.5; orbit.phi = 1.12; orbit.radius = 10.2; updateCameraOrbit();
+  addStageFloor();
+  const root = new THREE.Group();
+  const bars = [];
+  const heights = [3.2, 2.7, 2.2, 1.7, 1.2, 0.7];
+  for (let i = 0; i < 6; i++) {
+    const h = heights[i];
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.85, h, 0.85), new THREE.MeshStandardMaterial({ color: 0x7cc4e8, roughness: 0.35 }));
+    bar.position.set((i - 2.5) * 1.25, -1.65 + h / 2, 0);
+    root.add(bar);
+    bars.push(bar);
+  }
+  scene.add(root);
+  activeGroups.push(root);
+  simRefs.s5Micro = { bars };
+  highlightMicroBar(simState.s5MicroHighlight);
+}
+
+function highlightMicroBar(idx) {
+  const i = parseInt(idx, 10);
+  simState.s5MicroHighlight = i;
+  const labels = ['mm (10⁻³ m)', 'µm (10⁻⁶ m)', 'nm (10⁻⁹ m)', 'pm (10⁻¹² m)', 'fm (10⁻¹⁵ m)', 'am (10⁻¹⁸ m)'];
+  const lbl = document.getElementById('s5-micro-lbl');
+  const hud = document.getElementById('hud-s5-micro');
+  if (lbl) lbl.textContent = labels[i];
+  if (hud) hud.textContent = `1 ${labels[i]}`;
+  if (simRefs.s5Micro) {
+    simRefs.s5Micro.bars.forEach((b, k) => b.material.color.setHex(k === i ? 0xdfaa5b : 0x7cc4e8));
+  }
+}
+
+function buildSlide6Bridge() {
+  orbit.theta = 0.48; orbit.phi = 1.12; orbit.radius = 9.8; updateCameraOrbit();
+  addStageFloor();
+  const root = new THREE.Group();
+  const leftBar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1, 1.1), new THREE.MeshStandardMaterial({ color: 0xdfaa5b }));
+  const rightBar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1, 1.1), new THREE.MeshStandardMaterial({ color: 0x7cc4e8 }));
+  leftBar.position.set(-1.7, 0, 0);
+  rightBar.position.set(1.7, 0, 0);
+  const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 12), new THREE.MeshStandardMaterial({ color: 0x52d19c }));
+  bridge.rotation.z = Math.PI / 2;
+  root.add(leftBar, rightBar, bridge);
+  scene.add(root);
+  activeGroups.push(root);
+  simRefs.s6 = { leftBar, rightBar, bridge };
+  updateBridgeSim();
+}
+
+function updateBridgeSim() {
+  const fSel = document.getElementById('s6-from');
+  const tSel = document.getElementById('s6-to');
+  const hud = document.getElementById('hud-s6');
+  if (!fSel || !tSel) return;
+  const fVal = parseInt(fSel.value, 10);
+  const tVal = parseInt(tSel.value, 10);
+  const diff = fVal - tVal;
+  const fTxt = fSel.options[fSel.selectedIndex].text.split(' ')[0];
+  const tTxt = tSel.options[tSel.selectedIndex].text.split(' ')[0];
+  if (hud) hud.textContent = `1 ${fTxt} = 10^(${diff}) ${tTxt}`;
+
+  if (simRefs.s6) {
+    const hL = Math.max(0.4, (fVal + 20) / 10);
+    const hR = Math.max(0.4, (tVal + 20) / 10);
+    simRefs.s6.leftBar.scale.y = hL;
+    simRefs.s6.leftBar.position.y = -1.65 + hL / 2;
+    simRefs.s6.rightBar.scale.y = hR;
+    simRefs.s6.rightBar.position.y = -1.65 + hR / 2;
+    simRefs.s6.bridge.position.y = -1.65 + (hL + hR) / 2;
+  }
+}
+
+/* =========================================================
+   ANIMATION LOOP & NAVIGATION
+   ========================================================= */
+function animateLoop(now) {
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (renderer && scene && camera) {
+    if (currentSlide === 0 && simRefs.s0) {
+      simRefs.s0.root.rotation.y += dt * 0.25 * simState.s0Speed;
+      for (const el of simRefs.s0.electrons) {
+        el.phase += dt * el.spd * simState.s0Speed * 1.6;
+        el.mesh.position.set(Math.cos(el.phase) * el.rad, 0, Math.sin(el.phase) * el.rad);
+      }
+      for (const r of simRefs.s0.rings) r.visible = simState.s0Orbits;
+    } else if (currentSlide === 1 && simRefs.s1) {
+      const diff = simState.s1Mass - 20;
+      const targetTilt = Math.max(-0.28, Math.min(0.28, diff / 60));
+      simRefs.s1.tilt += (targetTilt - simRefs.s1.tilt) * Math.min(1, dt * 6);
+      simRefs.s1.beamGrp.rotation.z = simRefs.s1.tilt;
+      simRefs.s1.leftPan.rotation.z = -simRefs.s1.tilt;
+      simRefs.s1.rightPan.rotation.z = -simRefs.s1.tilt;
+      simRefs.s1.vegHolder.rotation.y += dt * 0.45;
+    } else if (currentSlide === 2 && simRefs.s2) {
+      const freq = simState.s2Sys === 'CGS' ? 3.5 : (simState.s2Sys === 'FPS' ? 2.6 : 2.0);
+      simRefs.s2.pendGroup.rotation.z = Math.sin(now * 0.001 * freq) * 0.32;
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animateLoop);
+}
+
+function goToSlide(idx) {
+  if (idx < 0 || idx >= totalSlides) return;
+  document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === idx));
+  currentSlide = idx;
+
+  document.getElementById('slide-counter').textContent = `${toBn(String(idx + 1).padStart(2, '0'))} / ${toBn(String(totalSlides).padStart(2, '0'))}`;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === totalSlides - 1;
+  document.querySelectorAll('.dot-btn').forEach((d, i) => d.classList.toggle('active', i === idx));
+  document.querySelectorAll('.drawer-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+
+  mountSimulation(idx);
+}
+
+function changeSlide(delta) {
+  goToSlide(currentSlide + delta);
+}
+
+function toggleDrawer() {
+  document.getElementById('slide-drawer').classList.toggle('open');
+}
+
+function toggleFullscreen() {
+  const stage = document.getElementById('slide-stage');
+  const vp = document.getElementById('deck-viewport');
+  const lbl = document.getElementById('fs-label');
+  if (!document.fullscreenElement) {
+    if (stage.requestFullscreen) {
+      stage.requestFullscreen().then(() => {
+        lbl.textContent = '⛶ এক্সিট';
+        setTimeout(() => resizeThree(), 120);
+      }).catch(() => {
+        const tm = vp.classList.toggle('theater-mode');
+        lbl.textContent = tm ? '⛶ এক্সিট' : '⛶ ফুলস্ক্রিন';
+        setTimeout(() => resizeThree(), 120);
+      });
+    } else {
+      const tm = vp.classList.toggle('theater-mode');
+      lbl.textContent = tm ? '⛶ এক্সিট' : '⛶ ফুলস্ক্রিন';
+      setTimeout(() => resizeThree(), 120);
+    }
+  } else {
+    document.exitFullscreen().then(() => {
+      lbl.textContent = '⛶ ফুলস্ক্রিন';
+      setTimeout(() => resizeThree(), 120);
+    }).catch(() => {});
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const lbl = document.getElementById('fs-label');
+  if (lbl) lbl.textContent = document.fullscreenElement ? '⛶ এক্সিট' : '⛶ ফুলস্ক্রিন';
+  setTimeout(() => resizeThree(), 120);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if (e.key === 'Escape') {
+    const dr = document.getElementById('slide-drawer');
+    if (dr && dr.classList.contains('open')) dr.classList.remove('open');
+  }
+});
+
+function initDotsAndDrawer() {
+  const wrap = document.getElementById('progress-dots');
+  const grid = document.getElementById('drawer-grid');
+  wrap.innerHTML = '';
+  grid.innerHTML = '';
+
+  for (let i = 0; i < totalSlides; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot-btn' + (i === 0 ? ' active' : '');
+    b.setAttribute('aria-label', `স্লাইড ${i + 1}`);
+    b.onclick = () => goToSlide(i);
+    wrap.appendChild(b);
+
+    const info = SLIDE_INFO[i];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'drawer-card' + (i === 0 ? ' active' : '');
+    card.innerHTML = `<strong style="font-size:clamp(0.96rem,1.15vw,1.3rem);color:var(--primary);">${info.title}</strong><span style="font-size:clamp(0.82rem,0.95vw,1.08rem);color:var(--on-surface-variant);">${info.sub}</span>`;
+    card.onclick = () => {
+      goToSlide(i);
+      toggleDrawer();
+    };
+    grid.appendChild(card);
+  }
+}
+
+window.addEventListener('resize', () => {
+  resizeThree();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  initDotsAndDrawer();
+  goToSlide(0);
+});
+</script>
+</body>
+</html>
