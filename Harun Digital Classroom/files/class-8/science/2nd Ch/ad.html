@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HDC অষ্টম শ্রেণী - অনলাইন ও অফলাইন ব্যাচ 3D স্মার্টবোর্ড প্রেজেন্টেশন</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Three.js for Real 3D Background & Interactive Spatial Simulation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Google Fonts: Hind Siliguri for Ultra-Sharp Bengali Smartboard Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-primary: #255159;
+      --bg-dark: #18373d;
+      --bg-light: #316973;
+      --accent-gold: #FFD54F;
+      --accent-amber: #FFB300;
+      --accent-cyan: #64FFDA;
+      --text-white: #FFFFFF;
+      --text-soft: #E0F2F1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0d1d20;
+      font-family: 'Hind Siliguri', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Strict 16:9 Presentation Stage */
+    #presentation-stage {
+      position: relative;
+      width: 100vw;
+      max-width: 177.78vh;
+      height: 56.25vw;
+      max-height: 100vh;
+      background: radial-gradient(circle at 50% 40%, #2d626b 0%, #255159 55%, #17353b 100%);
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(100, 255, 218, 0.2);
+      perspective: 1400px;
+    }
+
+    #presentation-stage:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      border: none;
+    }
+
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 3D Glassmorphic Card Styling */
+    .glass-3d {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 
+        0 20px 40px rgba(10, 28, 32, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .glass-3d-gold {
+      background: linear-gradient(135deg, rgba(255, 213, 79, 0.24) 0%, rgba(255, 179, 0, 0.09) 100%);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 213, 79, 0.65);
+      box-shadow: 
+        0 20px 45px rgba(10, 28, 32, 0.5),
+        0 0 30px rgba(255, 213, 79, 0.25);
+      transform-style: preserve-3d;
+    }
+
+    .glass-3d-cyan {
+      background: linear-gradient(135deg, rgba(100, 255, 218, 0.18) 0%, rgba(37, 81, 89, 0.38) 100%);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(100, 255, 218, 0.45);
+      box-shadow: 
+        0 20px 45px rgba(10, 28, 32, 0.45),
+        0 0 25px rgba(100, 255, 218, 0.15);
+      transform-style: preserve-3d;
+    }
+
+    /* Slide Transitions */
+    .slide-container {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 4.5% 4.5% 6% 4.5%;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateZ(-180px) rotateY(12deg) scale(0.92);
+      transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-container.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateZ(0px) rotateY(0deg) scale(1);
+    }
+
+    .slide-container.prev-slide {
+      opacity: 0;
+      transform: translateZ(140px) rotateY(-12deg) scale(1.06);
+    }
+
+    @keyframes float3D {
+      0%, 100% {
+        transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+      }
+      50% {
+        transform: translateY(-7px) rotateX(1.2deg) rotateY(-1.2deg);
+      }
+    }
+
+    .animate-float-3d {
+      animation: float3D 5s ease-in-out infinite;
+    }
+
+    .animate-float-3d-delayed {
+      animation: float3D 5.5s ease-in-out 1.2s infinite;
+    }
+
+    .text-glow-gold {
+      text-shadow: 0 4px 20px rgba(255, 213, 79, 0.5);
+    }
+
+    .text-glow-cyan {
+      text-shadow: 0 4px 20px rgba(100, 255, 218, 0.45);
+    }
+
+    .text-shadow-strong {
+      text-shadow: 0 4px 14px rgba(11, 28, 32, 0.8);
+    }
+
+    .stage-title {
+      font-size: clamp(2rem, 4.1vw, 4.4rem);
+      line-height: 1.15;
+    }
+
+    .stage-subtitle {
+      font-size: clamp(1.15rem, 2.05vw, 2.2rem);
+      line-height: 1.3;
+    }
+
+    .stage-heading {
+      font-size: clamp(1.5rem, 2.8vw, 3rem);
+      line-height: 1.2;
+    }
+
+    .stage-body {
+      font-size: clamp(0.95rem, 1.55vw, 1.65rem);
+      line-height: 1.45;
+    }
+
+    .stage-small {
+      font-size: clamp(0.8rem, 1.15vw, 1.25rem);
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 2px dashed #FFD54F;
+      background: rgba(255, 213, 79, 0.15);
+      border-radius: 6px;
+      padding: 0 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main 16:9 Presentation Container -->
+  <div id="presentation-stage">
+    
+    <!-- Interactive 3D WebGL Background -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Top Header Bar -->
+    <header class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-[3.5%] py-[1.6%]">
+      
+      <!-- Logo Upload Button -->
+      <div class="flex items-center gap-3">
+        <input type="file" id="logo-input" accept="image/*" class="hidden" />
+        <button id="logo-upload-btn" onclick="document.getElementById('logo-input').click()" 
+          title="HDC লোগো আপলোড করতে ক্লিক করুন"
+          class="group flex items-center gap-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 px-3.5 py-2 backdrop-blur-md transition-all cursor-pointer shadow-lg">
+          
+          <div id="default-logo-icon" class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-[#FFD54F] to-[#FF8F00] flex items-center justify-center text-[#17353b] shadow-md font-extrabold text-sm md:text-base">
+            HDC
+          </div>
+
+          <img id="uploaded-logo-img" src="" alt="HDC Logo" class="hidden h-11 md:h-13 w-auto max-w-[180px] object-contain rounded-lg" />
+
+          <div id="logo-prompt-text" class="text-left">
+            <div class="text-white font-semibold text-xs md:text-sm leading-tight">Harun Digital Classroom</div>
+            <div class="text-[#B2DFDB] text-[11px]">লোগো যুক্ত করতে ক্লিক করো</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Top Right Controls -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 rounded-full bg-[#153136]/85 border border-[#64FFDA]/35 px-4 py-1.5 text-[#E0F2F1] stage-small font-medium backdrop-blur-md">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#64FFDA] animate-pulse"></span>
+          <span id="slide-counter-text">ধাপ ১ / ৬</span>
+        </div>
+
+        <button id="fullscreen-btn" onclick="toggleFullScreen()"
+          class="flex items-center gap-2 rounded-xl bg-[#FFD54F] hover:bg-[#FFE082] active:scale-95 text-[#143036] font-bold px-4 py-2 shadow-lg shadow-black/30 transition-all cursor-pointer stage-small">
+          <svg id="fs-enter-icon" class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+          </svg>
+          <svg id="fs-exit-icon" class="w-4 h-4 md:w-5 md:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m0 0l5 5M15 9V4h5m0 0l-5 5M9 15v5H4m0 0l5-5m6 5v-5h5m0 0l-5-5"/>
+          </svg>
+          <span id="fs-btn-label">ফুলস্ক্রিন</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 1: HERO & HIGHLIGHTED FREE CLASS (JAN 2)            -->
+    <!-- ========================================================= -->
+    <section class="slide-container active" data-slide="0">
+      <div class="w-full max-w-5xl flex flex-col items-center text-center">
+        
+        <div class="glass-3d-cyan animate-float-3d inline-flex items-center gap-3 px-6 py-2 rounded-full mb-4">
+          <span class="flex h-3 w-3 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#64FFDA] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-[#64FFDA]"></span>
+          </span>
+          <span class="text-[#64FFDA] font-bold tracking-wide stage-body text-glow-cyan">
+            ★ অষ্টম শ্রেণী — বৃত্তি পরীক্ষা ও স্কুল প্রস্তুতি ★
+          </span>
+        </div>
+
+        <div class="glass-3d w-full rounded-3xl p-7 md:p-11 relative overflow-hidden">
+          <div class="absolute -top-24 -right-24 w-64 h-64 bg-[#FFD54F]/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-[#64FFDA]/20 rounded-full blur-3xl pointer-events-none"></div>
+
+          <h1 class="stage-title font-bold text-white text-shadow-strong mb-3">
+            HDC <span class="text-[#FFD54F] text-glow-gold">Online & Offline</span> ব্যাচ
+          </h1>
+
+          <p class="stage-subtitle text-[#E0F2F1] font-medium mb-7">
+            অর্ধ-বার্ষিক, বার্ষিক ও <span class="text-[#64FFDA] font-bold">বৃত্তি পরীক্ষায়</span> সেরা ফলাফলের পূর্ণাঙ্গ প্যাকেজ (বিজ্ঞান ও গণিত)
+          </p>
+
+          <!-- Highlighted Free Class Banner -->
+          <div class="glass-3d-gold animate-float-3d-delayed inline-flex flex-col sm:flex-row items-center justify-center gap-5 px-8 py-5 rounded-2xl mx-auto">
+            <div class="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-[#FFD54F] to-[#FF8F00] text-[#17353b] flex flex-col items-center justify-center font-extrabold shadow-xl shrink-0">
+              <span class="text-4xl md:text-5xl leading-none">২</span>
+              <span class="text-sm md:text-base font-bold mt-0.5">জানুয়ারি</span>
+            </div>
+            <div class="text-center sm:text-left">
+              <div class="text-[#FFD54F] font-bold stage-heading leading-tight text-glow-gold">
+                ফ্রী ক্লাস শুরু ২ জানুয়ারি হতে!
+              </div>
+              <div class="text-white stage-body font-semibold mt-1">
+                পুরো এক সপ্তাহ জুড়ে ফ্রী ক্লাস • ফ্রী ক্লাস শেষে রেগুলার ক্লাস শুরু
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 2: 1-WEEK FREE CLASS & REGULAR BATCH FLOW           -->
+    <!-- ========================================================= -->
+    <section class="slide-container" data-slide="1">
+      <div class="w-full max-w-6xl">
+        <div class="text-center mb-6">
+          <span class="text-[#FFD54F] font-bold stage-small tracking-widest">ফ্রী ক্লাস ও রেগুলার ব্যাচ রোডম্যাপ</span>
+          <h2 class="stage-heading font-bold text-white text-shadow-strong mt-1">
+            ফ্রী ক্লাস করে যাচাই করো, তারপর শুরু করো মূল প্রস্তুতি
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          
+          <!-- Step 1 -->
+          <div class="glass-3d-gold animate-float-3d rounded-3xl p-6 md:p-7 flex flex-col items-center text-center">
+            <div class="w-16 h-16 rounded-2xl bg-[#FFD54F] text-[#143036] flex items-center justify-center font-extrabold text-3xl shadow-lg mb-4">
+              ২
+            </div>
+            <span class="px-3.5 py-1 rounded-full bg-[#FFD54F]/25 text-[#FFD54F] font-bold text-xs md:text-sm mb-2">ধাপ ০১ • শুভ উদ্বোধন</span>
+            <h3 class="text-2xl md:text-3xl font-bold text-white text-glow-gold mb-2">২ জানুয়ারি শুরু</h3>
+            <p class="text-[#E0F2F1] stage-small font-medium">
+              আগামী ২ জানুয়ারি থেকে পুরো এক সপ্তাহ জুড়ে সবার জন্য ফ্রী ক্লাস চলবে।
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="glass-3d-cyan animate-float-3d-delayed rounded-3xl p-6 md:p-7 flex flex-col items-center text-center">
+            <div class="w-16 h-16 rounded-2xl bg-[#64FFDA] text-[#143036] flex items-center justify-center font-extrabold text-2xl shadow-lg mb-4">
+              ৫+১
+            </div>
+            <span class="px-3.5 py-1 rounded-full bg-[#64FFDA]/20 text-[#64FFDA] font-bold text-xs md:text-sm mb-2">ধাপ ০২ • সাপ্তাহিক রুটিন</span>
+            <h3 class="text-2xl md:text-3xl font-bold text-white text-glow-cyan mb-2">৫ দিন ক্লাস, ১ দিন পরীক্ষা</h3>
+            <p class="text-[#E0F2F1] stage-small font-medium">
+              পুরো ফ্রী সপ্তাহ জুড়ে টপিকভিত্তিক ৫ দিন ক্লাস ও ১ দিন সাপ্তাহিক পরীক্ষা নেওয়া হবে।
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="glass-3d animate-float-3d rounded-3xl p-6 md:p-7 flex flex-col items-center text-center border-white/30">
+            <div class="w-16 h-16 rounded-2xl bg-white/15 border border-[#FFD54F]/50 text-[#FFD54F] flex items-center justify-center shadow-lg mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <span class="px-3.5 py-1 rounded-full bg-white/15 text-[#FFD54F] font-bold text-xs md:text-sm mb-2">ধাপ ০৩ • মূল ব্যাচ</span>
+            <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">রেগুলার ক্লাস শুরু</h3>
+            <p class="text-[#E0F2F1] stage-small font-medium">
+              ফ্রী ক্লাস শেষে যারা ভর্তি হয়েছে, তাদের নিয়ে পূর্ণাঙ্গ রুটিনে রেগুলার ক্লাস শুরু হবে।
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 3: WEEKLY ROUTINE & SUBJECT SPECIALISTS (OFFLINE)   -->
+    <!-- ========================================================= -->
+    <section class="slide-container" data-slide="2">
+      <div class="w-full max-w-6xl">
+        <div class="text-center mb-6">
+          <span class="text-[#64FFDA] font-semibold stage-small tracking-widest">অফলাইন ব্যাচ বৈশিষ্ট্য (বগুড়া)</span>
+          <h2 class="stage-heading font-bold text-white text-shadow-strong mt-1">
+            সপ্তাহে ৫ দিন ক্লাস, ১ দিন পরীক্ষা ও বিষয়ভিত্তিক শিক্ষক
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
+          
+          <!-- Left: 5 Days Class + Friday Exam -->
+          <div class="md:col-span-7 glass-3d animate-float-3d rounded-3xl p-6 md:p-8 flex flex-col justify-between">
+            <div>
+              <h3 class="stage-subtitle font-bold text-white mb-3">
+                প্রতিদিন <span class="text-[#64FFDA]">বিজ্ঞান ও গণিত</span> (১ ঘণ্টা করে প্রতিটি ক্লাস)
+              </h3>
+              <p class="text-[#E0F2F1] stage-small mb-5">
+                ক্লাসের পড়া ক্লাসেই শেষ করে নেওয়া হয় এবং প্রতিটি টপিক ধরে বিস্তারিত আলোচনা করা হয়।
+              </p>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2 md:gap-2.5">
+              <div class="rounded-xl bg-[#64FFDA]/20 border border-[#64FFDA]/50 py-3 text-center">
+                <div class="text-[#64FFDA] font-bold text-lg">১ম</div>
+                <div class="text-white text-xs">ক্লাস</div>
+              </div>
+              <div class="rounded-xl bg-[#64FFDA]/20 border border-[#64FFDA]/50 py-3 text-center">
+                <div class="text-[#64FFDA] font-bold text-lg">২য়</div>
+                <div class="text-white text-xs">ক্লাস</div>
+              </div>
+              <div class="rounded-xl bg-[#64FFDA]/20 border border-[#64FFDA]/50 py-3 text-center">
+                <div class="text-[#64FFDA] font-bold text-lg">৩য়</div>
+                <div class="text-white text-xs">ক্লাস</div>
+              </div>
+              <div class="rounded-xl bg-[#64FFDA]/20 border border-[#64FFDA]/50 py-3 text-center">
+                <div class="text-[#64FFDA] font-bold text-lg">৪র্থ</div>
+                <div class="text-white text-xs">ক্লাস</div>
+              </div>
+              <div class="rounded-xl bg-[#64FFDA]/20 border border-[#64FFDA]/50 py-3 text-center">
+                <div class="text-[#64FFDA] font-bold text-lg">৫ম</div>
+                <div class="text-white text-xs">ক্লাস</div>
+              </div>
+              <div class="rounded-xl bg-[#FFD54F] text-[#17353b] py-3 text-center shadow-lg transform scale-105">
+                <div class="font-extrabold text-sm md:text-base">শুক্রবার</div>
+                <div class="font-bold text-xs">পরীক্ষা</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 3 Science Parts Separate Teachers -->
+          <div class="md:col-span-5 glass-3d-gold animate-float-3d-delayed rounded-3xl p-6 md:p-8 flex flex-col justify-center">
+            <span class="text-[#FFD54F] font-bold stage-small mb-2">★ ইউনিক বৈশিষ্ট্য</span>
+            <h3 class="text-2xl md:text-3xl font-bold text-white mb-4">বিজ্ঞানের ৩ অংশে আলাদা শিক্ষক</h3>
+            <div class="space-y-3">
+              <div class="bg-[#143036]/75 border border-[#64FFDA]/35 rounded-xl px-4 py-2.5 flex items-center justify-between">
+                <span class="text-white font-bold text-lg">পদার্থবিজ্ঞান (Physics)</span>
+                <span class="text-[#64FFDA] font-semibold text-sm">বিশেষজ্ঞ শিক্ষক</span>
+              </div>
+              <div class="bg-[#143036]/75 border border-[#FFD54F]/40 rounded-xl px-4 py-2.5 flex items-center justify-between">
+                <span class="text-white font-bold text-lg">রসায়ন (Chemistry)</span>
+                <span class="text-[#FFD54F] font-semibold text-sm">বিশেষজ্ঞ শিক্ষক</span>
+              </div>
+              <div class="bg-[#143036]/75 border border-[#64FFDA]/35 rounded-xl px-4 py-2.5 flex items-center justify-between">
+                <span class="text-white font-bold text-lg">জীববিজ্ঞান (Biology)</span>
+                <span class="text-[#64FFDA] font-semibold text-sm">বিশেষজ্ঞ শিক্ষক</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 4: ONLINE BATCH FEATURES                            -->
+    <!-- ========================================================= -->
+    <section class="slide-container" data-slide="3">
+      <div class="w-full max-w-5xl">
+        <div class="text-center mb-6">
+          <span class="text-[#64FFDA] font-semibold stage-small tracking-widest">সারাদেশের শিক্ষার্থীদের জন্য</span>
+          <h2 class="stage-heading font-bold text-white text-shadow-strong mt-1">
+            HDC <span class="text-[#FFD54F]">Online</span> ব্যাচে যা থাকছে
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <div class="glass-3d-cyan animate-float-3d rounded-3xl p-7 md:p-8 flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-[#64FFDA] text-[#143036] flex items-center justify-center mb-4 shadow-lg">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">টপিকভিত্তিক রেকর্ডেড ক্লাস</h3>
+              <p class="text-[#E0F2F1] stage-small">
+                যারা আমাদের HDC এর Online ব্যাচে ভর্তি হবে, তারা পাবে প্রতিটি অধ্যায়ের টপিকভিত্তিক সাজানো রেকর্ডেড ক্লাস।
+              </p>
+            </div>
+          </div>
+
+          <div class="glass-3d-gold animate-float-3d-delayed rounded-3xl p-7 md:p-8 flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-[#FFD54F] text-[#143036] flex items-center justify-center mb-4 shadow-lg">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">সাপ্তাহিক লাইভ সেশন ও প্রবলেম সলভিং</h3>
+              <p class="text-[#E0F2F1] stage-small">
+                প্রতি সপ্তাহ শেষে একটি করে লাইভ ক্লাস! সেখানে সরাসরি স্যারদের সাথে কথা বলে নিজের সব সমস্যা সমাধান করে নিতে পারবে।
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 5: BATCH TIMINGS, ADMISSION & CAMPUS ADDRESS        -->
+    <!-- ========================================================= -->
+    <section class="slide-container" data-slide="4">
+      <div class="w-full max-w-6xl">
+        <div class="text-center mb-6">
+          <span class="text-[#FFD54F] font-bold stage-small tracking-wider">ভর্তি তথ্য, ব্যাচ সময়সূচী ও ঠিকানা</span>
+          <h2 class="stage-heading font-bold text-white text-shadow-strong mt-1">
+            আসন সংখ্যা সীমিত — ভর্তি শুরু ১ নভেম্বর থেকে
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
+          
+          <!-- Batch Timings -->
+          <div class="md:col-span-5 glass-3d-cyan animate-float-3d rounded-3xl p-6 md:p-8 flex flex-col justify-center">
+            <h3 class="text-xl md:text-2xl font-bold text-[#64FFDA] mb-4 flex items-center gap-2">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              অফলাইন ব্যাচ সময়সূচী (বগুড়া)
+            </h3>
+
+            <div class="space-y-3">
+              <div class="bg-[#143036]/75 border border-[#64FFDA]/40 rounded-2xl p-4 flex items-center justify-between">
+                <span class="text-[#64FFDA] font-bold text-lg">সকাল ব্যাচ</span>
+                <span class="text-white font-bold text-xl">৭:০০টা – ৯:০০টা</span>
+              </div>
+              <div class="bg-[#143036]/75 border border-[#FFD54F]/40 rounded-2xl p-4 flex items-center justify-between">
+                <span class="text-[#FFD54F] font-bold text-lg">বিকাল ব্যাচ</span>
+                <span class="text-white font-bold text-xl">৫:০০টা – ৭:০০টা</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address & Contact -->
+          <div class="md:col-span-7 glass-3d-gold animate-float-3d-delayed rounded-3xl p-6 md:p-8 flex flex-col justify-center">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-12 h-12 rounded-xl bg-[#FFD54F] text-[#143036] flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="text-[#FFD54F] font-bold stage-small">অফলাইন ক্যাম্পাস ঠিকানা</span>
+                <h3 class="text-white font-bold text-xl md:text-2xl">জলেশ্বরীতলা, বগুড়া</h3>
+              </div>
+            </div>
+
+            <p class="stage-body text-white font-semibold bg-[#143036]/70 p-4 rounded-2xl border border-white/15 mb-4">
+              নূর মসজিদ লেন, গণি টাওয়ার এর পাশে মামুন ভিলা, জলেশ্বরীতলা, বগুড়া।
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-[#E0F2F1] font-semibold stage-small">যোগাযোগ:</span>
+              <span contenteditable="true" class="px-4 py-1.5 rounded-xl bg-[#FFD54F] text-[#143036] font-extrabold text-lg md:text-xl tracking-wide">
+                ০১৩২৭-৭০৫২০৬
+              </span>
+              <span contenteditable="true" class="px-4 py-1.5 rounded-xl bg-[#FFD54F] text-[#143036] font-extrabold text-lg md:text-xl tracking-wide">
+                ০১৭৩৫-০৫৯৮১৮
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 6: COMPLETE OVERVIEW (CLOSING SHOT)                 -->
+    <!-- ========================================================= -->
+    <section class="slide-container" data-slide="5">
+      <div class="w-full max-w-6xl glass-3d rounded-3xl p-6 md:p-9 border-2 border-[#FFD54F]/50">
+        
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-white/15">
+          <div>
+            <div class="inline-block px-3.5 py-1 rounded-full bg-[#64FFDA]/20 text-[#64FFDA] font-bold text-sm mb-1">
+              ★ Harun Digital Classroom (HDC) ★
+            </div>
+            <h2 class="text-3xl md:text-4xl font-bold text-white">
+              অষ্টম শ্রেণী — <span class="text-[#FFD54F]">Online & Offline</span> ব্যাচ
+            </h2>
+          </div>
+
+          <div class="glass-3d-gold px-6 py-3 rounded-2xl text-center">
+            <div class="text-[#FFD54F] font-extrabold text-xl md:text-2xl text-glow-gold">ফ্রী ক্লাস শুরু: ২ জানুয়ারি</div>
+            <div class="text-white font-semibold text-sm md:text-base mt-0.5">পুরো ১ সপ্তাহ ফ্রী ক্লাস • তারপর রেগুলার ব্যাচ</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5">
+          <div class="bg-[#153136]/75 border border-white/15 rounded-2xl p-4 text-center">
+            <div class="text-[#64FFDA] font-bold text-lg md:text-xl">সপ্তাহে ৫ দিন ক্লাস</div>
+            <div class="text-white font-semibold text-sm md:text-base mt-1">ও শুক্রবারে ১ দিন পরীক্ষা</div>
+          </div>
+
+          <div class="bg-[#153136]/75 border border-white/15 rounded-2xl p-4 text-center">
+            <div class="text-[#FFD54F] font-bold text-lg md:text-xl">বিজ্ঞানের ৩ অংশে</div>
+            <div class="text-white font-semibold text-sm md:text-base mt-1">আলাদা বিশেষজ্ঞ শিক্ষক</div>
+          </div>
+
+          <div class="bg-[#153136]/75 border border-white/15 rounded-2xl p-4 text-center">
+            <div class="text-[#64FFDA] font-bold text-lg md:text-xl">Online ব্যাচ সুবিধা</div>
+            <div class="text-white font-semibold text-sm md:text-base mt-1">রেকর্ডেড ক্লাস + সাপ্তাহিক লাইভ</div>
+          </div>
+        </div>
+
+        <div class="bg-[#122b30]/85 border border-[#64FFDA]/35 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-3">
+          <div class="text-center md:text-left">
+            <span class="text-[#64FFDA] font-bold text-sm md:text-base">ঠিকানাঃ </span>
+            <span class="text-white font-medium text-sm md:text-lg">
+              নূর মসজিদ লেন, Gony Tower-এর পাশে মামুন ভিলা, জলেশ্বরীতলা, বগুড়া।
+            </span>
+          </div>
+
+          <div class="px-4 py-1.5 rounded-xl bg-[#64FFDA] text-[#143036] font-bold text-sm md:text-base shrink-0">
+            আমাদের লক্ষ্য: বৃত্তি নিশ্চিত করা!
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM SMARTBOARD PRESENTER NAVIGATION BAR                -->
+    <!-- ========================================================= -->
+    <footer class="absolute bottom-0 left-0 right-0 z-30 flex items-center justify-between px-[3.5%] py-[1.4%] bg-gradient-to-t from-[#11272b]/90 to-transparent">
+      
+      <button onclick="prevSlide()" 
+        class="flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white font-semibold px-4 py-2 backdrop-blur-md transition-all cursor-pointer stage-small">
+        <svg class="w-5 h-5 text-[#64FFDA]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>পূর্ববর্তী</span>
+      </button>
+
+      <div class="flex items-center gap-2 md:gap-3" id="slide-dots">
+        <button onclick="goToSlide(0)" class="dot-btn h-3 w-9 rounded-full bg-[#FFD54F] transition-all cursor-pointer" title="১. ফ্রী ক্লাস ২ জানুয়ারি"></button>
+        <button onclick="goToSlide(1)" class="dot-btn h-3 w-3 rounded-full bg-white/35 hover:bg-white/60 transition-all cursor-pointer" title="২. রোডম্যাপ"></button>
+        <button onclick="goToSlide(2)" class="dot-btn h-3 w-3 rounded-full bg-white/35 hover:bg-white/60 transition-all cursor-pointer" title="৩. অফলাইন ব্যাচ"></button>
+        <button onclick="goToSlide(3)" class="dot-btn h-3 w-3 rounded-full bg-white/35 hover:bg-white/60 transition-all cursor-pointer" title="৪. অনলাইন ব্যাচ"></button>
+        <button onclick="goToSlide(4)" class="dot-btn h-3 w-3 rounded-full bg-white/35 hover:bg-white/60 transition-all cursor-pointer" title="৫. সময়সূচী ও ঠিকানা"></button>
+        <button onclick="goToSlide(5)" class="dot-btn h-3 w-3 rounded-full bg-white/35 hover:bg-white/60 transition-all cursor-pointer" title="৬. সারসংক্ষেপ"></button>
+      </div>
+
+      <button onclick="nextSlide()" 
+        class="flex items-center gap-2 rounded-xl bg-[#64FFDA] hover:bg-[#84ffff] active:scale-95 text-[#143036] font-bold px-5 py-2 shadow-lg shadow-[#64FFDA]/20 transition-all cursor-pointer stage-small">
+        <span>পরবর্তী</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. Logo Upload Handler
+    const logoInput = document.getElementById('logo-input');
+    const uploadedLogoImg = document.getElementById('uploaded-logo-img');
+    const defaultLogoIcon = document.getElementById('default-logo-icon');
+    const logoPromptText = document.getElementById('logo-prompt-text');
+    const logoUploadBtn = document.getElementById('logo-upload-btn');
+
+    logoInput.addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedLogoImg.src = e.target.result;
+        uploadedLogoImg.classList.remove('hidden');
+        defaultLogoIcon.classList.add('hidden');
+        logoPromptText.classList.add('hidden');
+        logoUploadBtn.classList.remove('bg-white/10', 'border-white/25', 'px-3.5');
+        logoUploadBtn.classList.add('bg-transparent', 'border-transparent', 'px-1');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 2. Fullscreen Toggle Logic
+    const stage = document.getElementById('presentation-stage');
+    const fsEnterIcon = document.getElementById('fs-enter-icon');
+    const fsExitIcon = document.getElementById('fs-exit-icon');
+    const fsBtnLabel = document.getElementById('fs-btn-label');
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        if (stage.requestFullscreen) stage.requestFullscreen();
+        else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+    function updateFullscreenUI() {
+      if (document.fullscreenElement) {
+        fsEnterIcon.classList.add('hidden');
+        fsExitIcon.classList.remove('hidden');
+        fsBtnLabel.textContent = 'এক্সিট';
+      } else {
+        fsEnterIcon.classList.remove('hidden');
+        fsExitIcon.classList.add('hidden');
+        fsBtnLabel.textContent = 'ফুলস্ক্রিন';
+      }
+      onWindowResize();
+    }
+
+    // 3. Slide Navigation & 3D Camera Transitions
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-container');
+    const dots = document.querySelectorAll('.dot-btn');
+    const counterText = document.getElementById('slide-counter-text');
+    const bengaliDigits = ['১', '২', '৩', '৪', '৫', '৬'];
+
+    const cameraTargets = [
+      { x: 0, y: 0, z: 18, rotY: 0 },
+      { x: -3.2, y: 1.4, z: 16, rotY: 0.16 },
+      { x: 3.2, y: -1.1, z: 15.5, rotY: -0.16 },
+      { x: -2.2, y: -1.3, z: 16.5, rotY: 0.12 },
+      { x: 2.5, y: 1.2, z: 16, rotY: -0.14 },
+      { x: 0, y: 0.5, z: 19, rotY: 0 }
+    ];
+    let targetCam = { ...cameraTargets[0] };
+
+    function goToSlide(index) {
+      if (index < 0) index = slides.length - 1;
+      if (index >= slides.length) index = 0;
+
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev-slide');
+        if (idx === index) slide.classList.add('active');
+        else if (idx < index) slide.classList.add('prev-slide');
+      });
+
+      dots.forEach((dot, idx) => {
+        if (idx === index) {
+          dot.classList.remove('w-3', 'bg-white/35');
+          dot.classList.add('w-9', 'bg-[#FFD54F]');
+        } else {
+          dot.classList.remove('w-9', 'bg-[#FFD54F]');
+          dot.classList.add('w-3', 'bg-white/35');
+        }
+      });
+
+      currentSlide = index;
+      counterText.textContent = `ধাপ ${bengaliDigits[currentSlide]} / ৬`;
+      targetCam = { ...cameraTargets[currentSlide] };
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullScreen();
+      }
+    });
+
+    let touchStartX = 0;
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // 4. Three.js 3D Spatial Engine
+    let scene, camera, renderer, wireGroup, particles;
+
+    function initThreeJS() {
+      const canvas = document.getElementById('three-canvas');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x255159, 0.032);
+
+      camera = new THREE.PerspectiveCamera(55, stage.clientWidth / stage.clientHeight, 0.1, 1000);
+      camera.position.set(0, 0, 18);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      renderer.setSize(stage.clientWidth, stage.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      wireGroup = new THREE.Group();
+      scene.add(wireGroup);
+
+      const icoGeo = new THREE.IcosahedronGeometry(7.5, 1);
+      const icoMat = new THREE.MeshBasicMaterial({ color: 0x64FFDA, wireframe: true, transparent: true, opacity: 0.11 });
+      wireGroup.add(new THREE.Mesh(icoGeo, icoMat));
+
+      const octGeo = new THREE.OctahedronGeometry(4.8, 0);
+      const octMat = new THREE.MeshBasicMaterial({ color: 0xFFD54F, wireframe: true, transparent: true, opacity: 0.14 });
+      wireGroup.add(new THREE.Mesh(octGeo, octMat));
+
+      const torusGeo = new THREE.TorusGeometry(9.5, 0.04, 16, 100);
+      const torusMat = new THREE.MeshBasicMaterial({ color: 0x64FFDA, transparent: true, opacity: 0.22 });
+      const torusMesh = new THREE.Mesh(torusGeo, torusMat);
+      torusMesh.rotation.x = Math.PI / 2.6;
+      wireGroup.add(torusMesh);
+
+      const particleCount = 160;
+      const posArray = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 42;
+      }
+      const particlesGeo = new THREE.BufferGeometry();
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      const particlesMat = new THREE.PointsMaterial({ size: 0.16, color: 0xFFD54F, transparent: true, opacity: 0.55 });
+      particles = new THREE.Points(particlesGeo, particlesMat);
+      scene.add(particles);
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = stage.clientWidth / stage.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(stage.clientWidth, stage.clientHeight);
+    }
+
+    window.addEventListener('resize', onWindowResize);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (wireGroup) {
+        wireGroup.rotation.y += 0.0022;
+        wireGroup.rotation.x += 0.001;
+      }
+      if (particles) {
+        particles.rotation.y -= 0.0008;
+        particles.rotation.x += 0.0004;
+      }
+      if (camera) {
+        camera.position.x += (targetCam.x - camera.position.x) * 0.05;
+        camera.position.y += (targetCam.y - camera.position.y) * 0.05;
+        camera.position.z += (targetCam.z - camera.position.z) * 0.05;
+        camera.rotation.y += (targetCam.rotY - camera.rotation.y) * 0.05;
+      }
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    window.onload = function() {
+      initThreeJS();
+      animate();
+    };
+  </script>
+</body>
+</html>
