@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>দ্বিতীয় অধ্যায়: ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য — HDC Smartboard 3D</title>
+
+    <!-- Google Fonts: Noto Serif Bengali, Noto Sans Bengali, JetBrains Mono, EB Garamond, Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* =========================================================
+           HDC Smartboard Slides v2 — Glare-Free Dark Design Tokens
+           ========================================================= */
+        :root {
+            --outer-bg: #060a12;
+            --background: #0a101d;
+            --surface-container-low: #0e1626;
+            --surface-container: #111b2e;
+            --surface-container-high: #17243c;
+            --on-surface: #f4efe6;
+            --on-surface-variant: #b4c0d4;
+            --primary: #dfaa5b;
+            --primary-soft: rgba(223, 170, 91, 0.16);
+            --tertiary: #7cc4e8;
+            --tertiary-soft: rgba(124, 196, 232, 0.15);
+            --positive: #52d19c;
+            --positive-soft: rgba(82, 209, 156, 0.14);
+            --error: #f27474;
+            --error-soft: rgba(242, 116, 116, 0.14);
+            --outline: #384d73;
+            --outline-variant: #253657;
+
+            --font-sans: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+            --font-serif: 'Noto Serif Bengali', 'EB Garamond', serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--outer-bg);
+            color: var(--on-surface);
+            font-family: var(--font-sans);
+            font-size: clamp(1.02rem, 1.3vw, 1.5rem);
+            line-height: 1.55;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* =========================================================
+           Strict 16:9 Stage Shell
+           ========================================================= */
+        .slide-stage {
+            position: relative;
+            width: min(100vw, calc(100vh * 16 / 9));
+            height: min(100vh, calc(100vw * 9 / 16));
+            aspect-ratio: 16 / 9;
+            background: var(--background);
+            border: 1px solid var(--outline-variant);
+            border-radius: 12px;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        :fullscreen .slide-stage,
+        :-webkit-full-screen .slide-stage {
+            border-radius: 0;
+            border: none;
+            width: 100vw;
+            height: 100vh;
+            max-width: calc(100vh * 16 / 9);
+            max-height: calc(100vw * 9 / 16);
+        }
+
+        /* =========================================================
+           Top Header (.slide-topbar)
+           ========================================================= */
+        .slide-topbar {
+            flex: 0 0 auto;
+            height: 8.2%;
+            min-height: 46px;
+            background: var(--surface-container-low);
+            border-bottom: 1px solid var(--outline-variant);
+            padding: 0 1.4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            z-index: 20;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(223, 170, 91, 0.45);
+            border-radius: 999px;
+            padding: 0.28em 0.8em;
+            font-family: 'Plus Jakarta Sans', var(--font-sans);
+            font-size: clamp(0.72rem, 0.86vw, 1.02rem);
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+        }
+
+        .topbar-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+
+        .topbar-title {
+            font-family: var(--font-serif);
+            font-size: clamp(0.84rem, 1.05vw, 1.25rem);
+            font-weight: 700;
+            color: var(--on-surface);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lecture-tag {
+            font-size: clamp(0.68rem, 0.8vw, 0.96rem);
+            color: var(--tertiary);
+            background: var(--tertiary-soft);
+            border: 1px solid rgba(124, 196, 232, 0.3);
+            padding: 0.16em 0.6em;
+            border-radius: 6px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .ui-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35em;
+            background: var(--surface-container-high);
+            color: var(--on-surface);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-sm);
+            padding: 0.38em 0.82em;
+            font-family: var(--font-sans);
+            font-size: clamp(0.78rem, 0.92vw, 1.12rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+            white-space: nowrap;
+        }
+
+        .ui-btn:hover {
+            background: #1f3050;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .ui-btn:active {
+            transform: scale(0.97);
+        }
+
+        .ui-btn-accent {
+            background: var(--primary);
+            color: #0a101d;
+            border-color: var(--primary);
+        }
+
+        .ui-btn-accent:hover {
+            background: #e8ba75;
+            color: #060a12;
+            border-color: #e8ba75;
+        }
+
+        .ui-btn-active-3d {
+            background: var(--tertiary-soft);
+            color: var(--tertiary);
+            border-color: rgba(124, 196, 232, 0.5);
+        }
+
+        /* =========================================================
+           Main Two-Column Workspace (.slide-main-grid)
+           ========================================================= */
+        .slide-main-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 68% 32%;
+            gap: 1.1%;
+            padding: 1.1% 1.4%;
+            background: var(--background);
+            transition: grid-template-columns 0.25s ease;
+        }
+
+        .slide-stage.hide-3d .slide-main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .slide-stage.hide-3d .sim-col {
+            display: none;
+        }
+
+        /* Left Column: Slide Content Viewport */
+        .content-col {
+            position: relative;
+            background: var(--surface-container-low);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .slide-item {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 2.2% 2.8%;
+            overflow-y: auto;
+            animation: slideFadeIn 0.28s ease;
+        }
+
+        .slide-item.active {
+            display: flex;
+        }
+
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-item::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide-item::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .slide-item::-webkit-scrollbar-thumb {
+            background: var(--outline);
+            border-radius: 99px;
+        }
+        .slide-item::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Right Column: Persistent Three.js 3D Panel */
+        .sim-col {
+            background: var(--surface-container-low);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--radius-lg);
+            padding: 0.7rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .sim-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 0.2rem;
+        }
+
+        .sim-badge {
+            font-size: clamp(0.7rem, 0.82vw, 0.96rem);
+            font-weight: 700;
+            color: var(--tertiary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35em;
+        }
+
+        .sim-hint {
+            font-size: clamp(0.64rem, 0.72vw, 0.84rem);
+            color: var(--on-surface-variant);
+        }
+
+        .sim-well {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            background: radial-gradient(circle at 50% 42%, #132038 0%, #09101c 100%);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .sim-well:active {
+            cursor: grabbing;
+        }
+
+        .sim-canvas-host {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .sim-overlay-caption {
+            position: absolute;
+            bottom: 0.55rem;
+            left: 0.55rem;
+            right: 0.55rem;
+            background: rgba(10, 16, 29, 0.76);
+            border: 1px solid rgba(56, 77, 115, 0.55);
+            border-radius: 7px;
+            padding: 0.3rem 0.6rem;
+            font-size: clamp(0.64rem, 0.74vw, 0.86rem);
+            color: var(--on-surface-variant);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sim-controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+            flex-wrap: nowrap;
+        }
+
+        .sim-ctrl-btn {
+            flex: 1 1 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25em;
+            background: var(--surface-container-high);
+            color: var(--on-surface);
+            border: 1px solid var(--outline-variant);
+            border-radius: 7px;
+            padding: 0.36em 0.45em;
+            font-family: var(--font-sans);
+            font-size: clamp(0.68rem, 0.78vw, 0.92rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .sim-ctrl-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .sim-ctrl-btn.is-on {
+            background: var(--primary-soft);
+            border-color: rgba(223, 170, 91, 0.55);
+            color: var(--primary);
+        }
+
+        /* =========================================================
+           Slide Typography & Components
+           ========================================================= */
+        .slide-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--outline-variant);
+            padding-bottom: 0.55rem;
+            margin-bottom: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .slide-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.34rem, 1.85vw, 2.15rem);
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.25;
+            display: flex;
+            align-items: center;
+            gap: 0.45em;
+        }
+
+        .slide-title i {
+            color: var(--tertiary);
+            font-size: 0.88em;
+        }
+
+        .slide-tag {
+            font-size: clamp(0.68rem, 0.82vw, 0.96rem);
+            font-weight: 600;
+            padding: 0.22em 0.7em;
+            border-radius: 999px;
+            background: var(--tertiary-soft);
+            color: var(--tertiary);
+            border: 1px solid rgba(124, 196, 232, 0.35);
+            white-space: nowrap;
+        }
+
+        .slide-tag.positive {
+            background: var(--positive-soft);
+            color: var(--positive);
+            border-color: rgba(82, 209, 156, 0.35);
+        }
+
+        .slide-tag.primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: rgba(223, 170, 91, 0.4);
+        }
+
+        /* Required HDC utility classes */
+        .hisab-card {
+            background: var(--surface-container);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+        }
+
+        sup {
+            font-size: 0.68em;
+            vertical-align: super;
+            line-height: 0;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-size: 0.86em;
+            margin: 0 0.12em;
+            line-height: 1.1;
+        }
+        .frac > span:first-child {
+            border-bottom: 1px solid currentColor;
+            padding: 0 0.2em;
+        }
+        .frac > span:last-child {
+            padding: 0 0.2em;
+        }
+
+        /* Cards & Grids inside Slides */
+        .hdc-card {
+            background: var(--surface-container);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+            transition: border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .hdc-card:hover {
+            border-color: var(--outline);
+            background: var(--surface-container-high);
+        }
+
+        .accent-left-primary { border-left: 4px solid var(--primary); }
+        .accent-left-tertiary { border-left: 4px solid var(--tertiary); }
+        .accent-left-positive { border-left: 4px solid var(--positive); }
+        .accent-top-primary { border-top: 3px solid var(--primary); }
+        .accent-top-tertiary { border-top: 3px solid var(--tertiary); }
+        .accent-top-positive { border-top: 3px solid var(--positive); }
+
+        .card-heading {
+            font-family: var(--font-serif);
+            font-size: clamp(0.98rem, 1.2vw, 1.38rem);
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .text-primary { color: var(--primary); }
+        .text-tertiary { color: var(--tertiary); }
+        .text-positive { color: var(--positive); }
+        .text-muted { color: var(--on-surface-variant); }
+
+        .hdc-text {
+            font-size: clamp(0.88rem, 1.06vw, 1.22rem);
+            color: var(--on-surface);
+            line-height: 1.58;
+        }
+
+        .hdc-list {
+            list-style: disc;
+            padding-left: 1.25em;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            font-size: clamp(0.85rem, 1.02vw, 1.18rem);
+            color: var(--on-surface);
+            line-height: 1.52;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.8rem;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .span-2 {
+            grid-column: span 2 / span 2;
+        }
+
+        /* Smartboard High-Contrast Table */
+        .table-wrap {
+            background: var(--surface-container);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .table-caption-bar {
+            background: var(--surface-container-high);
+            padding: 0.38rem 0.85rem;
+            font-size: clamp(0.76rem, 0.9vw, 1.02rem);
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 1px solid var(--outline-variant);
+        }
+
+        .smart-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.78rem, 0.92vw, 1.06rem);
+            line-height: 1.45;
+        }
+
+        .smart-table th {
+            background: rgba(23, 36, 60, 0.95);
+            color: var(--primary);
+            font-weight: 700;
+            text-align: left;
+            padding: 0.55rem 0.75rem;
+            border-bottom: 2px solid var(--outline);
+        }
+
+        .smart-table td {
+            padding: 0.52rem 0.75rem;
+            border-bottom: 1px solid var(--outline-variant);
+            color: var(--on-surface);
+            vertical-align: top;
+        }
+
+        .smart-table tr:nth-child(even) td {
+            background: rgba(14, 22, 38, 0.65);
+        }
+
+        .smart-table tr:hover td {
+            background: rgba(124, 196, 232, 0.08);
+        }
+
+        /* Interactive Answer Toggle (MCQ / CQ / Short Questions) */
+        .ans-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35em;
+            background: var(--tertiary-soft);
+            color: var(--tertiary);
+            border: 1px solid rgba(124, 196, 232, 0.45);
+            border-radius: 6px;
+            padding: 0.28em 0.72em;
+            font-family: var(--font-sans);
+            font-size: clamp(0.72rem, 0.84vw, 0.96rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .ans-btn:hover {
+            background: var(--tertiary);
+            color: #0a101d;
+        }
+
+        .ans-btn.is-open {
+            background: var(--positive-soft);
+            color: var(--positive);
+            border-color: rgba(82, 209, 156, 0.5);
+        }
+
+        .answer-box {
+            display: none;
+            margin-top: 0.55rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+            background: var(--positive-soft);
+            border-left: 3px solid var(--positive);
+            font-size: clamp(0.76rem, 0.88vw, 1.02rem);
+            color: var(--on-surface);
+            line-height: 1.5;
+        }
+
+        .answer-box.show {
+            display: block;
+            animation: slideFadeIn 0.22s ease;
+        }
+
+        .stem-box {
+            background: var(--primary-soft);
+            border: 1px solid rgba(223, 170, 91, 0.4);
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 0.85rem;
+            font-size: clamp(0.78rem, 0.9vw, 1.04rem);
+            color: var(--on-surface);
+            line-height: 1.48;
+        }
+
+        /* Cover Slide Specific */
+        .cover-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .cover-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45em;
+            padding: 0.35em 1.1em;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            border: 1px solid rgba(223, 170, 91, 0.5);
+            color: var(--primary);
+            font-size: clamp(0.82rem, 1vw, 1.16rem);
+            font-weight: 700;
+        }
+
+        .cover-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.9rem, 3.1vw, 3.6rem);
+            font-weight: 700;
+            line-height: 1.24;
+            color: var(--on-surface);
+        }
+
+        .cover-title span {
+            color: var(--primary);
+        }
+
+        .cover-sub {
+            font-size: clamp(1rem, 1.35vw, 1.52rem);
+            color: var(--on-surface-variant);
+            font-weight: 500;
+        }
+
+        .cover-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        /* =========================================================
+           Bottom Footer (.slide-footer) — NO pen/eraser tools
+           ========================================================= */
+        .slide-footer {
+            flex: 0 0 auto;
+            height: 8%;
+            min-height: 44px;
+            background: var(--surface-container-low);
+            border-top: 1px solid var(--outline-variant);
+            padding: 0 1.4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            z-index: 20;
+        }
+
+        .footer-brand {
+            font-size: clamp(0.76rem, 0.88vw, 1.04rem);
+            color: var(--on-surface-variant);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .footer-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 0.2rem;
+        }
+
+        .dot-btn {
+            width: 0.55rem;
+            height: 0.55rem;
+            border-radius: 999px;
+            background: var(--outline);
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .dot-btn:hover {
+            background: var(--tertiary);
+        }
+
+        .dot-btn.active {
+            width: 1.55rem;
+            background: var(--primary);
+        }
+
+        .footer-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .slide-counter {
+            font-family: var(--font-mono);
+            font-size: clamp(0.8rem, 0.94vw, 1.12rem);
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 4.5ch;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           Slide Overview Drawer
+           ========================================================= */
+        .drawer-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 10, 18, 0.93);
+            backdrop-filter: blur(10px);
+            z-index: 60;
+            display: none;
+            flex-direction: column;
+            padding: 1.6rem 2rem;
+        }
+
+        .drawer-backdrop.open {
+            display: flex;
+            animation: slideFadeIn 0.2s ease;
+        }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--outline-variant);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .drawer-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.2rem, 1.6vw, 1.85rem);
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .drawer-grid {
+            flex: 1;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+            padding-right: 0.35rem;
+        }
+
+        .drawer-card {
+            text-align: left;
+            background: var(--surface-container);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.9rem;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            color: var(--on-surface);
+            font-family: var(--font-sans);
+        }
+
+        .drawer-card:hover {
+            border-color: var(--tertiary);
+            background: var(--surface-container-high);
+        }
+
+        .drawer-card.current {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .drawer-card-num {
+            font-size: clamp(0.68rem, 0.78vw, 0.9rem);
+            font-weight: 700;
+            color: var(--tertiary);
+            margin-bottom: 0.25rem;
+        }
+
+        .drawer-card-title {
+            font-size: clamp(0.8rem, 0.94vw, 1.06rem);
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        /* ===== Cover Slide (HDC Reference Layout) ===== */
+/* ===== Cover Slide (HDC Reference Layout) ===== */
+/* ===== Cover Slide (Colorful & Stylish HDC Layout) ===== */
+.slide-stage.is-cover .slide-main-grid {
+  grid-template-columns: 1fr !important;
+}
+
+.slide-stage.is-cover .sim-col {
+  display: none !important;
+}
+
+.slide-item.cover-slide {
+  padding: 0 !important;
+  background: radial-gradient(circle at 75% 45%, #162a4a 0%, #0a101d 68%) !important;
+  overflow: hidden;
+}
+
+.cover-hero {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  padding: 2.2rem 3.2rem;
+  overflow: hidden;
+}
+
+.cover-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124, 196, 232, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 196, 232, 0.05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  pointer-events: none;
+}
+
+.cover-left {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.cover-class-pill {
+  background: linear-gradient(135deg, rgba(10, 142, 217, 0.25) 0%, rgba(17, 37, 72, 0.9) 100%);
+  border: 2px solid #7cc4e8;
+  border-radius: 14px;
+  padding: 0.52rem 1.85rem;
+  font-family: 'Noto Sans Bengali', sans-serif;
+  font-size: clamp(1.25rem, 2vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #7cc4e8;
+  text-shadow: 0 2px 12px rgba(124, 196, 232, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(124, 196, 232, 0.16);
+}
+
+.cover-subject-banner {
+  margin-left: 2rem;
+  background: linear-gradient(135deg, #1a3566 0%, #0d1a33 100%);
+  border: 3px solid #dfaa5b;
+  border-radius: 18px;
+  padding: 0.85rem 2.4rem;
+  font-family: 'Noto Serif Bengali', serif;
+  font-size: clamp(1.9rem, 3.2vw, 3.35rem);
+  font-weight: 800;
+  background-clip: border-box;
+  color: #ffd54f;
+  text-shadow: 0 4px 16px rgba(243, 138, 22, 0.42), 0 2px 6px rgba(0, 0, 0, 0.8);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.58),
+    0 0 26px rgba(223, 170, 91, 0.22),
+    inset 0 0 20px rgba(223, 170, 91, 0.18);
+  position: relative;
+}
+
+.cover-subject-banner::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -3px;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0a8ed9, #dfaa5b, #f38a16, #52d19c);
+}
+
+.cover-chapter-pill {
+  margin-left: 4rem;
+  background: linear-gradient(135deg, rgba(82, 209, 156, 0.16) 0%, rgba(12, 23, 43, 0.94) 100%);
+  border: 2px solid #52d19c;
+  border-radius: 14px;
+  padding: 0.72rem 1.85rem;
+  font-family: 'Noto Sans Bengali', sans-serif;
+  font-size: clamp(1.12rem, 1.62vw, 1.76rem);
+  font-weight: 700;
+  color: #8df0c5;
+  text-shadow: 0 2px 10px rgba(82, 209, 156, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(82, 209, 156, 0.14);
+  line-height: 1.4;
+}
+
+.cover-presenter-pill {
+  margin-top: 1.9rem;
+  margin-left: 2rem;
+  border: 2px solid #f38a16;
+  background: linear-gradient(135deg, rgba(243, 138, 22, 0.18) 0%, rgba(17, 27, 46, 0.85) 100%);
+  border-radius: 999px;
+  padding: 0.65rem 2.1rem;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+  font-size: clamp(1.02rem, 1.48vw, 1.58rem);
+  font-weight: 600;
+  color: #f4efe6;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 20px rgba(243, 138, 22, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.cover-presenter-pill strong {
+  color: #ffd54f;
+  font-weight: 800;
+  text-shadow: 0 2px 10px rgba(255, 213, 79, 0.38);
+}
+
+.cover-hero {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  padding: 2.2rem 3.2rem;
+  overflow: hidden;
+}
+
+.cover-right {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.cover-teacher-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) scale(1.22);
+  transform-origin: bottom center;
+  z-index: 3;
+  height: 85%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 0 18px rgba(124, 196, 232, 0.45));
+}
+
+.cover-teacher-placeholder {
+  position: relative;
+  z-index: 3;
+  width: 68%;
+  height: 76%;
+  margin-bottom: 1.5rem;
+  border: 2px dashed rgba(223, 170, 91, 0.65);
+  border-radius: 20px;
+  background: rgba(14, 22, 38, 0.72);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+  padding: 1.2rem;
+  color: #b4c0d4;
+  font-size: clamp(0.9rem, 1.15vw, 1.25rem);
+}
+
+.cover-teacher-placeholder strong {
+  color: #dfaa5b;
+}
+.slide-main-grid {
+  grid-template-columns: 1fr !important;
+}
+
+.sim-col {
+  display: none !important;
+}
+
+#btn-toggle-3d {
+  display: none !important;
+}
+    </style>
+</head>
+<body>
+
+    <!-- Strict 16:9 Smartboard Stage -->
+    <div class="slide-stage" id="slide-stage">
+
+        <!-- Top Header (.slide-topbar) -->
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="brand-pill">Harun Digital Classroom</span>
+                <div class="topbar-title-group">
+                    <span class="topbar-title">দ্বিতীয় অধ্যায়: ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য</span>
+                    <span class="lecture-tag">অষ্টম শ্রেণি</span>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button class="ui-btn ui-btn-active-3d" id="btn-toggle-3d" onclick="toggle3D()" title="3D প্যানেল লুকান/দেখান">
+                    <i class="fa-solid fa-cube"></i>
+                    <span id="toggle-3d-label">3D হাইড</span>
+                </button>
+                <button class="ui-btn" onclick="toggleDrawer()" title="সব স্লাইড দেখুন">
+                    ☰ স্লাইড
+                </button>
+                <button class="ui-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="ফুলস্ক্রিন (F)">
+                    ⛶ ফুলস্ক্রিন
+                </button>
+            </div>
+        </header>
+
+        <!-- Two-Column Workspace -->
+        <main class="slide-main-grid">
+
+            <!-- Left Column: 17 Slides Content -->
+            <section class="content-col" id="content-col">
+
+                <!-- স্লাইড ১: কভার স্লাইড -->
+                <article class="slide-item cover-slide active" data-title="কভার স্লাইড">
+    <div class="cover-hero">
+        
+
+        <div class="cover-left">
+            <div class="cover-class-pill">অষ্টম শ্রেণি</div>
+            <div class="cover-subject-banner">বাংলাদেশ ও বিশ্বপরিচয়</div>
+            <div class="cover-chapter-pill">২য় অধ্যায়: ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য</div>
+            <div class="cover-presenter-pill">Presented By <strong>ফাহিম স্যার</strong></div>
+        </div>
+
+        <div class="cover-right">
+            <div class="cover-teacher-glow"></div>
+            <img
+                src="Fahim.png"
+                alt="শিক্ষকের ছবি"
+                class="cover-teacher-img"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="cover-teacher-placeholder">
+                <strong>শিক্ষকের ছবির স্থান</strong>
+                <span>HTML ফাইলের পাশে <code>images</code> ফোল্ডারে<br><code>teacher.png</code> নামে ছবিটি রাখুন।</span>
+            </div>
+        </div>
+    </div>
+</article>
+                <!-- স্লাইড ৩: ১. অধ্যায় কাঠামো ও পাঠ পরিচিতি (ডায়াগ্রাম-১) -->
+                <article class="slide-item" data-title="১. অধ্যায় কাঠামো ও পাঠ পরিচিতি (ডায়াগ্রাম-১)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-sitemap"></i> ১. অধ্যায় কাঠামো ও পাঠ পরিচিতি (ডায়াগ্রাম-১)</h2>
+                        <span class="slide-tag positive">তিনটি মূল পাঠ</span>
+                    </div>
+                    <p class="hdc-text text-muted" style="margin-bottom:0.75rem;">
+                        এই অধ্যায়টি তিনটি মূল পাঠে বিভক্ত—ঢাকা শহরের প্রত্ননিদর্শন, ঢাকার বাইরের প্রত্ননিদর্শন এবং জাদুঘরে সংরক্ষিত প্রত্নসম্পদ।
+                    </p>
+                    <div class="table-wrap">
+                        <table class="smart-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:12%;">পাঠ নম্বর</th>
+                                    <th style="width:24%;">পাঠের শিরোনাম</th>
+                                    <th style="width:30%;">মূল আলোচ্য বিষয়সমূহ</th>
+                                    <th>প্রধান উদাহরণ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong class="text-primary">পাঠ-১</strong></td>
+                                    <td><strong class="text-tertiary">ঢাকা শহরের প্রত্ননিদর্শন</strong></td>
+                                    <td>ধর্মীয় স্থাপত্য (মসজিদ, মন্দির, গির্জা) ও লৌকিক-প্রশাসনিক স্থাপত্য</td>
+                                    <td>লালবাগ মসজিদ, ঢাকেশ্বরী মন্দির, আর্মানিয়ান গির্জা, বাহাদুর শাহ পার্ক, আহসান মঞ্জিল, কার্জন হল, গ্রিক সমাধিসৌধ</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">পাঠ-২</strong></td>
+                                    <td><strong class="text-tertiary">ঢাকার বাইরের প্রত্ননিদর্শন</strong></td>
+                                    <td>সোনারগাঁও, পানাম নগর, সরদারবাড়ি ও দেশের বিভিন্ন অঞ্চলের জমিদার বাড়ি</td>
+                                    <td>পানাম নগরের ৫২টি ইমারত, বড়ো সরদারবাড়ি, শশীলজ, বালিয়াটি, তাজহাট, উত্তরা গণভবন, শমসের গাজী সুড়ঙ্গ</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">পাঠ-৩</strong></td>
+                                    <td><strong class="text-tertiary">জাদুঘরে সংরক্ষিত প্রত্নসম্পদ</strong></td>
+                                    <td>জাতীয় ও আঞ্চলিক জাদুঘরে সংরক্ষিত নবাব, জমিদার ও ইংরেজ আমলের নিদর্শন</td>
+                                    <td>বাংলাদেশ জাতীয় জাদুঘর, আহসান মঞ্জিল জাদুঘর, ময়মনসিংহ জাদুঘর, তাজহাট জাদুঘর, শিলাইদহ কুঠিবাড়ি</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ৪: ২. গুরুত্বপূর্ণ সংজ্ঞাসমূহ (১–৩) -->
+                <article class="slide-item" data-title="২. গুরুত্বপূর্ণ সংজ্ঞাসমূহ (১–৩)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-book-open"></i> ২. গুরুত্বপূর্ণ সংজ্ঞাসমূহ (১–৩)</h2>
+                        <span class="slide-tag primary">মৌলিক ধারণা</span>
+                    </div>
+                    <div class="stack" style="flex:1; justify-content:center;">
+                        <div class="hdc-card accent-left-primary">
+                            <h3 class="card-heading text-primary">১. ঔপনিবেশিক যুগ</h3>
+                            <p class="hdc-text">বাংলাদেশে প্রায় দুইশত বছরের ইংরেজ শাসনামলকে (১৭৫৭–১৯৪৭ সাল) ঔপনিবেশিক যুগ বলা হয়।</p>
+                        </div>
+                        <div class="hdc-card accent-left-tertiary">
+                            <h3 class="card-heading text-tertiary">২. প্রত্ন ও প্রত্নসম্পদ</h3>
+                            <p class="hdc-text">‘প্রত্ন’ শব্দের অর্থ হলো পুরানো। আর প্রত্নসম্পদ বলতে পুরানো স্থাপত্য ও শিল্পকর্ম, মূর্তি বা ভাস্কর্য, অলঙ্কার, প্রাচীন আমলের মুদ্রা ইত্যাদি ঐতিহাসিক নিদর্শনকে বোঝায়।</p>
+                        </div>
+                        <div class="hdc-card accent-left-positive">
+                            <h3 class="card-heading text-positive">৩. প্রত্নতত্ত্ব</h3>
+                            <p class="hdc-text">যে শাস্ত্র বা জ্ঞানের শাখায় প্রাচীন বা পুরানো আমলের স্থাপত্য, শিল্পকর্ম, মূর্তি, অলঙ্কার, মুদ্রা ও নানা ঐতিহাসিক নিদর্শন (প্রত্নসম্পদ) নিয়ে গবেষণা ও পর্যালোচনা করা হয় এবং সেগুলোর মাধ্যমে অতীতের মানুষের জীবনযাত্রা ও সংস্কৃতি জানা যায়, তাকে প্রত্নতত্ত্ব বলে।</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ৫: ২. গুরুত্বপূর্ণ সংজ্ঞাসমূহ (৪–৬) -->
+                <article class="slide-item" data-title="২. গুরুত্বপূর্ণ সংজ্ঞাসমূহ (৪–৬)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-book-open"></i> ২. গুরুত্বপূর্ণ সংজ্ঞাসমূহ (৪–৬)</h2>
+                        <span class="slide-tag primary">মৌলিক ধারণা</span>
+                    </div>
+                    <div class="stack" style="flex:1; justify-content:center;">
+                        <div class="hdc-card accent-left-primary">
+                            <h3 class="card-heading text-primary">৪. ধর্মীয় ও লৌকিক স্থাপত্য</h3>
+                            <p class="hdc-text">উপাসনা বা ধর্মীয় কাজের জন্য নির্মিত স্থাপনা (যেমন—মসজিদ, মন্দির, গির্জা) হলো ধর্মীয় স্থাপত্য। অন্যদিকে শাসনকাজ, বসবাস, ব্যবসা বা বিনোদনের জন্য নির্মিত সাধারণ স্থাপনা (যেমন—প্রাসাদ, অফিস ভবন, পার্ক) হলো লৌকিক স্থাপত্য।</p>
+                        </div>
+                        <div class="hdc-card accent-left-tertiary">
+                            <h3 class="card-heading text-tertiary">৫. পরিখা</h3>
+                            <p class="hdc-text">শত্রু বা বহিরাগতের আক্রমণ থেকে বসবাসের এলাকা ও ইমারতগুলোকে সুরক্ষিত রাখার জন্য চারপাশ ঘিরে খনন করা গভীর খাল বা গর্তকে পরিখা বলে (যেমন—পানাম নগরের চারপাশে খনন করা পরিখা)।</p>
+                        </div>
+                        <div class="hdc-card accent-left-positive">
+                            <h3 class="card-heading text-positive">৬. ডরিক রীতি</h3>
+                            <p class="hdc-text">প্রাচীন গ্রিসের একটি বিখ্যাত স্থাপত্যশৈলী, যেখানে বর্গাকার গঠন ও সমতল ছাদযুক্ত নকশা অনুসরণ করা হয়। ঢাকা বিশ্ববিদ্যালয়ের টিএসসি চত্বরের গ্রিক সমাধিসৌধটি এই রীতিতে নির্মিত।</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ৬: ৩. পাঠ-১: ঢাকা শহরের প্রত্ননিদর্শনের শ্রেণিবিন্যাস (ডায়াগ্রাম-২) -->
+                <article class="slide-item" data-title="৩. পাঠ-১: ঢাকা শহরের প্রত্ননিদর্শনের শ্রেণিবিন্যাস (ডায়াগ্রাম-২)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-city"></i> ৩. পাঠ-১: ঢাকা শহরের প্রত্ননিদর্শনের শ্রেণিবিন্যাস (ডায়াগ্রাম-২)</h2>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="smart-table">
+                            <thead>
+                                <tr>
+                                    <th>স্থাপত্যের ধরন</th>
+                                    <th>উপবিভাগ</th>
+                                    <th>উল্লেখযোগ্য নিদর্শনসমূহ</th>
+                                    <th>স্থাপত্যরীতি ও সময়কাল</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong class="text-positive">ধর্মীয় স্থাপত্য</strong></td>
+                                    <td><strong>মসজিদ</strong></td>
+                                    <td>লালবাগ, লক্ষ্মীবাজার শাহী, কলুটোলা জামে, বেচারাম দেউড়ি, কায়েতটুলি, সিতারা বেগম ও চিনি টিকরি মসজিদ</td>
+                                    <td>মোগল স্থাপত্যরীতির সাথে কিছুটা ইউরোপীয় রীতি (উনিশ শতক)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-positive">ধর্মীয় স্থাপত্য</strong></td>
+                                    <td><strong>ইমামবাড়া</strong></td>
+                                    <td>শিয়াদের ইমামবাড়া ও হোসেনি দালান</td>
+                                    <td>ভূমিকম্পে ক্ষতিগ্রস্ত হওয়ায় ইংরেজ আমলে নতুন করে নির্মিত</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-positive">ধর্মীয় স্থাপত্য</strong></td>
+                                    <td><strong>মন্দির</strong></td>
+                                    <td>ঢাকেশ্বরী মন্দির ও রমনা কালীমন্দির</td>
+                                    <td>ঔপনিবেশিক যুগের আগে তৈরি; রমনা কালীমন্দির ইংরেজ আমলে পুনর্নির্মিত</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-positive">ধর্মীয় স্থাপত্য</strong></td>
+                                    <td><strong>গির্জা</strong></td>
+                                    <td>আর্মানিয়ান গির্জা, সেন্ট টমাস অ্যাংলিকান গির্জা ও হলিক্রস গির্জা</td>
+                                    <td>আঠারো ও উনিশ শতক (আর্মানিয়ান গির্জা ১৭৮১ সালে নির্মিত)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-tertiary">লৌকিক স্থাপত্য</strong></td>
+                                    <td><strong>প্রাসাদ ও আবাসিক</strong></td>
+                                    <td>আহসান মঞ্জিল, রূপলাল হাউস ও রোজ গার্ডেন</td>
+                                    <td>নওয়াব, জমিদার ও বণিকদের তৈরি প্রাসাদ ও অট্টালিকা</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-tertiary">লৌকিক স্থাপত্য</strong></td>
+                                    <td><strong>অফিস ও আদালত</strong></td>
+                                    <td>কার্জন হল ও পুরানো হাইকোর্ট ভবন</td>
+                                    <td>ইংরেজ আমলে নির্মিত সরকারি ও প্রাতিষ্ঠানিক ভবন</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">ঐতিহাসিক স্থান</strong></td>
+                                    <td><strong>পার্ক ও সমাধিসৌধ</strong></td>
+                                    <td>বাহাদুর শাহ পার্ক ও গ্রিক সমাধিসৌধ (১৯১৫)</td>
+                                    <td>উনিশ শতকের পার্ক (১৯৫৭-এ স্মৃতিস্তম্ভ) ও গ্রিক ডরিক রীতির সৌধ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ৭: ৩.১ ঢাকা শহরের ধর্মীয় স্থাপত্যের বিস্তারিত বিবরণ -->
+                <article class="slide-item" data-title="৩.১ ঢাকা শহরের ধর্মীয় স্থাপত্যের বিস্তারিত বিবরণ">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-mosque"></i> ৩.১ ঢাকা শহরের ধর্মীয় স্থাপত্যের বিস্তারিত বিবরণ</h2>
+                    </div>
+                    <div class="grid-3" style="flex:1; align-items:stretch;">
+                        <div class="hdc-card accent-top-positive span-2">
+                            <h3 class="card-heading text-positive">মসজিদসমূহ (বৈশিষ্ট্য ও উদাহরণ)</h3>
+                            <ul class="hdc-list">
+                                <li>ঢাকার মসজিদগুলো মূলত মোগল স্থাপত্যরীতিতে তৈরি, তবে এর সঙ্গে কিছুটা ইউরোপীয় রীতিও যোগ হয়েছে।</li>
+                                <li>এগুলোর নির্মাণকলা ও বিচিত্র কারুকাজ অত্যন্ত চিত্তাকর্ষক।</li>
+                                <li>উনিশ শতকে নির্মিত উল্লেখযোগ্য মসজিদ: লালবাগ (হরনাথ ঘোষ রোড) মসজিদ, লক্ষ্মীবাজার শাহী মসজিদ, সূত্রাপুরের কলুটোলা জামে মসজিদ, বেচারাম দেউড়ি মসজিদ, কায়েতটুলি মসজিদ এবং সূত্রাপুরের সিতারা বেগম মসজিদ।</li>
+                                <li>এছাড়া নারিন্দার চিনি টিকরি মসজিদও স্থাপত্যশিল্পের একটি চমৎকার নিদর্শন।</li>
+                                <li>ভূমিকম্পে ক্ষতিগ্রস্ত হওয়ায় শিয়াদের ইমামবাড়া ও হোসেনি দালান ইংরেজ আমলে নতুন করে নির্মিত হয়।</li>
+                            </ul>
+                        </div>
+                        <div class="stack">
+                            <div class="hdc-card accent-top-primary" style="flex:1;">
+                                <h3 class="card-heading text-primary">মন্দিরসমূহ</h3>
+                                <ul class="hdc-list">
+                                    <li>ঢাকা শহরের বিখ্যাত ঢাকেশ্বরী মন্দির ও রমনা কালীমন্দির ঔপনিবেশিক যুগের আগেই তৈরি হয়েছিল।</li>
+                                    <li>তবে রমনা কালীমন্দিরটি ঔপনিবেশিক আমলে আবার নতুন করে নির্মিত হয়েছিল।</li>
+                                </ul>
+                            </div>
+                            <div class="hdc-card accent-top-tertiary" style="flex:1;">
+                                <h3 class="card-heading text-tertiary">গির্জাসমূহ</h3>
+                                <ul class="hdc-list">
+                                    <li>আঠারো ও উনিশ শতকে ঢাকা শহরে বেশ কয়েকটি গির্জা তৈরি হয়।</li>
+                                    <li>এর মধ্যে সবচেয়ে পুরানো হলো আর্মানিয়ান গির্জা, যা আরমানিটোলায় ১৭৮১ সালে নির্মিত হয়।</li>
+                                    <li>উনিশ শতকে নির্মিত অন্যান্য উল্লেখযোগ্য গির্জা হলো সেন্ট টমাস অ্যাংলিকান গির্জা এবং হলিক্রস গির্জা।</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ৮: ৩.২ বাহাদুর শাহ পার্ক: ইতিহাস ও বিবর্তনের ধারাক্রম (ডায়াগ্রাম-৩) -->
+                <article class="slide-item" data-title="৩.২ বাহাদুর শাহ পার্ক: ইতিহাস ও বিবর্তনের ধারাক্রম (ডায়াগ্রাম-৩)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-clock-rotate-left"></i> ৩.২ বাহাদুর শাহ পার্ক: ইতিহাস ও বিবর্তনের ধারাক্রম (ডায়াগ্রাম-৩)</h2>
+                    </div>
+                    <p class="hdc-text text-muted" style="margin-bottom:0.8rem;">
+                        সদরঘাট এলাকায় জগন্নাথ বিশ্ববিদ্যালয়ের পাশে অবস্থিত বাহাদুর শাহ পার্ক ঢাকার অন্যতম ঐতিহাসিক লৌকিক স্থাপনা।
+                    </p>
+                    <div class="table-wrap">
+                        <table class="smart-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:24%;">সময়কাল</th>
+                                    <th style="width:28%;">স্থানটির নাম / ঘটনা</th>
+                                    <th>ঐতিহাসিক তাৎপর্য</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong class="text-tertiary">উনিশ শতকের মাঝামাঝি (পূর্ব)</strong></td>
+                                    <td><strong class="text-primary">আন্টাঘর ময়দান</strong></td>
+                                    <td>পার্ক তৈরির আগে জায়গাটির আদি নাম ছিল আন্টাঘর ময়দান</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-tertiary">১৮৫৭ সাল</strong></td>
+                                    <td><strong class="text-primary">প্রথম ভারতীয় স্বাধীনতা যুদ্ধ (সিপাহি বিদ্রোহ)</strong></td>
+                                    <td>ঢাকায় বন্দি বিদ্রোহী এদেশীয় সৈন্যদের ইংরেজরা এই ময়দানের গাছের সঙ্গে ঝুলিয়ে ফাঁসি দেয়</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-tertiary">উনিশ শতকের মাঝামাঝি</strong></td>
+                                    <td><strong class="text-primary">ভিক্টোরিয়া পার্ক</strong></td>
+                                    <td>ঢাকার নওয়াব আব্দুল গণি এ পার্ক তৈরি করে ব্রিটেনের রানি ভিক্টোরিয়ার নামে নামকরণ করেন</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-tertiary">১৯৫৭ সাল</strong></td>
+                                    <td><strong class="text-positive">স্মৃতিস্তম্ভ ও বাহাদুর শাহ পার্ক</strong></td>
+                                    <td>ঘটনার ঠিক ১০০ বছর পর শহিদ সৈনিকদের স্মরণে স্মৃতিস্তম্ভ নির্মিত হয় এবং শেষ মুঘল সম্রাট বাহাদুর শাহ জাফরের নামে পার্কটির নাম রাখা হয়</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ৯: ৩.৩ প্রাসাদ, অফিস ভবন ও গ্রিক সমাধিসৌধ -->
+                <article class="slide-item" data-title="৩.৩ প্রাসাদ, অফিস ভবন ও গ্রিক সমাধিসৌধ">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-building-columns"></i> ৩.৩ প্রাসাদ, অফিস ভবন ও গ্রিক সমাধিসৌধ</h2>
+                    </div>
+                    <div class="grid-3" style="flex:1; align-items:center;">
+                        <div class="hdc-card accent-top-primary" style="height:100%;">
+                            <h3 class="card-heading text-primary">প্রাসাদ ও আবাসিক অট্টালিকা</h3>
+                            <ul class="hdc-list">
+                                <li><strong>আহসান মঞ্জিল:</strong> বুড়িগঙ্গা নদীর তীরে অবস্থিত ঢাকার নওয়াবদের তৈরি বিখ্যাত প্রাসাদ।</li>
+                                <li><strong>রূপলাল হাউস ও রোজ গার্ডেন:</strong> জমিদার ও বণিকদের তৈরি পুরানো ঢাকার দুটি চমৎকার স্থাপত্যকর্ম।</li>
+                            </ul>
+                        </div>
+                        <div class="hdc-card accent-top-tertiary" style="height:100%;">
+                            <h3 class="card-heading text-tertiary">সরকারি ও প্রাতিষ্ঠানিক ভবন</h3>
+                            <ul class="hdc-list">
+                                <li><strong>কার্জন হল:</strong> ইংরেজ আমলে অফিস বাড়ি হিসেবে ঢাকায় নির্মিত ভবনগুলোর মধ্যে সবচেয়ে সুন্দর স্থাপনা। এটি বহুকাল ধরে ঢাকা বিশ্ববিদ্যালয়ের বিজ্ঞান অনুষদের অংশ হিসেবে ব্যবহৃত হয়ে আসছে।</li>
+                                <li><strong>পুরানো হাইকোর্ট ভবন:</strong> এটিও ইংরেজ আমলে নির্মিত অন্যতম প্রধান প্রাতিষ্ঠানিক ভবন।</li>
+                            </ul>
+                        </div>
+                        <div class="hdc-card accent-top-positive" style="height:100%;">
+                            <h3 class="card-heading text-positive">গ্রিক সমাধিসৌধ (বৈশিষ্ট্যসমূহ)</h3>
+                            <ul class="hdc-list">
+                                <li><strong>অবস্থান:</strong> ঢাকা বিশ্ববিদ্যালয়ের ছাত্র-শিক্ষক কেন্দ্রের (টিএসসি) চত্বরে অবস্থিত।</li>
+                                <li><strong>নির্মাণকাল:</strong> ১৯১৫ সালে নির্মিত।</li>
+                                <li><strong>স্থাপত্য বৈশিষ্ট্য:</strong> এটি বর্গাকার এবং সমতল ছাদযুক্ত; এর স্থাপত্যে প্রাচীন গ্রিসের ‘ডরিক রীতি’ অনুসৃত হয়েছে।</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১০: ৪. পাঠ-২: সোনারগাঁও, পানাম নগর ও বড়ো সরদারবাড়ি -->
+                <article class="slide-item" data-title="৪. পাঠ-২: সোনারগাঁও, পানাম নগর ও বড়ো সরদারবাড়ি">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-archway"></i> ৪. পাঠ-২: সোনারগাঁও, পানাম নগর ও বড়ো সরদারবাড়ি</h2>
+                    </div>
+                    <div class="grid-2" style="flex:1;">
+                        <div class="hdc-card accent-left-primary">
+                            <h3 class="card-heading text-primary">৪.১ সোনারগাঁও ও পানাম নগর</h3>
+                            <p class="hdc-text text-muted" style="margin-bottom:0.55rem;">
+                                সুলতানি আমলে বাংলার রাজধানী ছিল সোনারগাঁও। পরবর্তীকালে মুঘল যুগে এর প্রশাসনিক গুরুত্ব কমে গেলেও মসলিন শাড়ির উৎপাদন ও ব্যবসাকেন্দ্র হিসেবে এর খ্যাতি অক্ষুণ্ণ ছিল। উনিশ শতকে ধনী ব্যবসায়ীরা বসবাসের জন্য সোনারগাঁওয়ের পানাম এলাকাটি বেছে নেন।
+                            </p>
+                            <ul class="hdc-list">
+                                <li><strong class="text-tertiary">ইমারতের সংখ্যা ও বিন্যাস:</strong> পানামের মূল সড়কের দুই পাশে সারিবদ্ধভাবে অনেক ঘরবাড়ি নির্মিত হয়েছিল। এখনও এরকম ৫২টি ইমারত টিকে আছে, যার মধ্যে পথের উত্তর পাশে ৩১টি এবং দক্ষিণ পাশে ২১টি ইমারত রয়েছে (এর কয়েকটি বর্তমানে প্রায় ধ্বংসপ্রাপ্ত)।</li>
+                                <li><strong class="text-tertiary">নিরাপত্তা ব্যবস্থা:</strong> এলাকার নিরাপত্তার জন্য পানামের অধিবাসীরা ইমারতগুলোর চারপাশ ঘিরে পরিখা খনন করেছিলেন।</li>
+                                <li><strong class="text-tertiary">স্থাপত্যরীতি ও অলঙ্করণ:</strong> ব্রিটিশ আমলে নির্মিত এসব ভবনে ইউরোপীয় স্থাপত্যরীতি অনুসরণ করা হলেও এদের নির্মাণকলায় মুঘল স্থাপত্যেরও প্রভাব রয়েছে। অনেক অট্টালিকা রঙিন মোজাইকে সাজানো হয়েছিল।</li>
+                            </ul>
+                        </div>
+                        <div class="hdc-card accent-left-positive">
+                            <h3 class="card-heading text-positive">৪.২ সরদারবাড়ি (বড়ো সরদারবাড়ি)</h3>
+                            <p class="hdc-text text-muted" style="margin-bottom:0.55rem;">
+                                পানামের আশেপাশে সরদারবাড়ি, আনন্দমোহন পোদ্দারের বাড়ি ও হাসিময় সেনের বাড়ি উল্লেখযোগ্য।
+                            </p>
+                            <ul class="hdc-list">
+                                <li><strong class="text-primary">নির্মাণকাল:</strong> ১৯০১ সাল।</li>
+                                <li><strong class="text-primary">কাঠামো ও আয়তন:</strong> এটি দুটি বড়ো প্রাসাদকে নিয়ে তৈরি, যা একটি করিডর বা লম্বা বারান্দা দিয়ে একে অপরের সঙ্গে যুক্ত। দোতলা এই বাড়িতে মোট ৭০টি কক্ষ রয়েছে।</li>
+                                <li><strong class="text-primary">অলঙ্করণ ও বর্তমান ব্যবহার:</strong> রঙিন মোজাইকের নানা কারুকাজে শোভিত এই সরদারবাড়িতে বর্তমানে লোকশিল্প জাদুঘর স্থাপিত হয়েছে।</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১১: পানাম নগর ও সরদারবাড়ি (ডায়াগ্রাম-৪) ও অন্যান্য জমিদার বাড়ি -->
+                <article class="slide-item" data-title="পানাম নগর ও সরদারবাড়ি (ডায়াগ্রাম-৪) ও অন্যান্য জমিদার বাড়ি">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-table-columns"></i> পানাম নগর ও সরদারবাড়ির স্থাপত্য কাঠামো (ডায়াগ্রাম-৪)</h2>
+                    </div>
+                    <div class="stack">
+                        <div class="table-wrap">
+                            <div class="table-caption-bar">টেবিল ১ (ডায়াগ্রাম-৪)</div>
+                            <table class="smart-table">
+                                <thead>
+                                    <tr>
+                                        <th>স্থাপনার নাম</th>
+                                        <th>মোট ইমারত / কক্ষ</th>
+                                        <th>অবস্থান ও বিন্যাস</th>
+                                        <th>নিরাপত্তা ও সংযোগ ব্যবস্থা</th>
+                                        <th>বর্তমান অবস্থা / ব্যবহার</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong class="text-tertiary">পানাম নগর</strong></td>
+                                        <td>৫২টি ইমারত</td>
+                                        <td>মূল চওড়া সড়কের উত্তর পাশে ৩১টি ও দক্ষিণ পাশে ২১টি</td>
+                                        <td>চারপাশ ঘিরে খননকৃত পরিখা</td>
+                                        <td>কয়েকটি প্রায় ধ্বংসপ্রাপ্ত, ঐতিহাসিক নিদর্শন হিসেবে টিকে আছে</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong class="text-tertiary">বড়ো সরদারবাড়ি (১৯০১)</strong></td>
+                                        <td>৭০টি কক্ষ (দোতলা)</td>
+                                        <td>দুটি বড়ো প্রাসাদ নিয়ে গঠিত</td>
+                                        <td>একটি করিডর বা লম্বা বারান্দা দিয়ে প্রাসাদ দুটি যুক্ত</td>
+                                        <td>এখানে লোকশিল্প জাদুঘর স্থাপিত হয়েছে</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-wrap">
+                            <div class="table-caption-bar" style="color:var(--positive);">টেবিল ২ (৪.৩ ঢাকার বাইরের অন্যান্য জমিদার বাড়ি ও প্রত্নতাত্ত্বিক নিদর্শন)</div>
+                            <table class="smart-table">
+                                <thead>
+                                    <tr>
+                                        <th>স্থাপনার নাম</th>
+                                        <th>অবস্থান (জেলা/উপজেলা)</th>
+                                        <th>নির্মাতা / বর্তমান পরিচিতি</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong class="text-primary">শশীলজ</strong></td>
+                                        <td>ময়মনসিংহ</td>
+                                        <td>মুক্তাগাছার জমিদাররা এটি তৈরি করেছিলেন</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong class="text-primary">বালিয়াটি জমিদারবাড়ি</strong></td>
+                                        <td>সাটুরিয়া, মানিকগঞ্জ</td>
+                                        <td>চমৎকার স্থাপত্যকর্মের নিদর্শন হিসেবে পরিচিত</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong class="text-primary">তাজহাট জমিদার বাড়ি</strong></td>
+                                        <td>রংপুর</td>
+                                        <td>স্থাপত্যকীর্তির নিদর্শন হিসেবে সংরক্ষিত (বর্তমানে জাদুঘর)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong class="text-primary">দিঘাপতিয়ার জমিদার প্রাসাদ</strong></td>
+                                        <td>নাটোর</td>
+                                        <td>বর্তমানে উত্তরা গণভবন নামে পরিচিত ও সংরক্ষিত</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong class="text-primary">শমসের গাজী সুড়ঙ্গ</strong></td>
+                                        <td>ছাগলনাইয়া, ফেনী</td>
+                                        <td>দেশের অন্যতম তালিকাভুক্ত প্রত্নতাত্ত্বিক নিদর্শন</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১২: ৫. পাঠ-৩: জাদুঘর ও সংরক্ষিত প্রত্নসম্পদের তুলনামূলক ছক (ডায়াগ্রাম-৫) -->
+                <article class="slide-item" data-title="৫. পাঠ-৩: জাদুঘর ও সংরক্ষিত প্রত্নসম্পদের তুলনামূলক ছক (ডায়াগ্রাম-৫)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-building-wheat"></i> ৫. পাঠ-৩: জাদুঘর ও সংরক্ষিত প্রত্নসম্পদের তুলনামূলক ছক (ডায়াগ্রাম-৫)</h2>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="smart-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:24%;">জাদুঘর / সংগ্রহশালার নাম</th>
+                                    <th style="width:22%;">অবস্থান ও প্রতিষ্ঠা</th>
+                                    <th>প্রধান সংরক্ষিত প্রত্নসম্পদসমূহ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong class="text-primary">বাংলাদেশ জাতীয় জাদুঘর</strong></td>
+                                    <td>শাহবাগ, ঢাকা</td>
+                                    <td>দিনাজপুরের মহারাজা, বলধার জমিদার নরেন্দ্র নারায়ণ রায় চৌধুরী, নাটোরের দিঘাপতিয়ার জমিদার ও ঢাকার নওয়াবদের ব্যবহৃত দ্রব্য, পোশাক, হাতির দাঁতের কারুকাজ, ঢাল-তলোয়ার ও সিংহাসন</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">আহসান মঞ্জিল জাদুঘর</strong></td>
+                                    <td>বুড়িগঙ্গা তীর, ঢাকা</td>
+                                    <td>ঢাকার নওয়াবদের পোশাক, খাট-পালঙ্ক, চেয়ার, সোফা, অলঙ্কার ও আলোকচিত্র</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">ময়মনসিংহ জাদুঘর</strong></td>
+                                    <td>ময়মনসিংহ শহর (প্রতিষ্ঠিত ১৯৬৯ সাল)</td>
+                                    <td>মুক্তাগাছার ও বৃহত্তর ময়মনসিংহের জমিদারদের ব্যবহৃত পাথরের ফুলদানি, কম্পাস, ঘড়ি, অলঙ্কার, মৃৎপাত্র, কাপড়বোনার যন্ত্র, লোহার সিন্দুক, খেলার সরঞ্জাম, সরস্বতী ও বিষ্ণুমূর্তি, বাঘ, ড্রাগন, বন্য ষাঁড় ও হরিণের মাথা, সোফাসেট ও ইতালিতে তৈরি মূর্তি</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">তাজহাট জমিদার প্রাসাদ জাদুঘর</strong></td>
+                                    <td>রংপুর</td>
+                                    <td>উত্তরবঙ্গের প্রত্ননিদর্শনের সঙ্গে তাজহাট জমিদারদের ব্যবহৃত দ্রব্যসামগ্রী এবং সংস্কৃত ও আরবি ভাষায় লেখা পাণ্ডুলিপি</td>
+                                </tr>
+                                <tr>
+                                    <td><strong class="text-primary">রবীন্দ্রনাথ ঠাকুরের কুঠিবাড়ি</strong></td>
+                                    <td>শিলাইদহ, কুষ্টিয়া</td>
+                                    <td>বিশ্বকবি রবীন্দ্রনাথ ঠাকুরের স্মৃতিজড়ানো নানা নিদর্শন ও আলোকচিত্র</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১৩: জাদুঘরভিত্তিক বিস্তারিত পয়েন্টসমূহ -->
+                <article class="slide-item" data-title="জাদুঘরভিত্তিক বিস্তারিত পয়েন্টসমূহ">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-gem"></i> জাদুঘরভিত্তিক বিস্তারিত পয়েন্টসমূহ</h2>
+                    </div>
+                    <div class="grid-2" style="flex:1; align-items:center;">
+                        <div class="hdc-card accent-left-primary" style="height:100%;">
+                            <h3 class="card-heading text-primary">বাংলাদেশ জাতীয় জাদুঘর (ঢাকা)</h3>
+                            <ul class="hdc-list">
+                                <li><strong class="text-tertiary">দিনাজপুরের মহারাজা:</strong> তাঁর ব্যবহার করা দ্রব্য এবং হাতির দাঁতের কারুকাজ করা শিল্পদ্রব্য।</li>
+                                <li><strong class="text-tertiary">বলধার জমিদার নরেন্দ্র নারায়ণ রায় চৌধুরী:</strong> তাঁর সংগ্রহ থেকে আনা পোশাক, হাতির দাঁতের নানা কারুকাজ করা দ্রব্য ও ঢাল-তলোয়ার।</li>
+                                <li><strong class="text-tertiary">নাটোরের দিঘাপতিয়ার জমিদার:</strong> তাঁদের ব্যবহার করা দ্রব্য, পোশাক, ঢাল-তলোয়ার ও সিংহাসন।</li>
+                                <li><strong class="text-tertiary">ঢাকার নওয়াব:</strong> তাঁদের ব্যবহার করা কারুকার্যখচিত পোশাক ও জিনিসপত্র।</li>
+                            </ul>
+                        </div>
+                        <div class="hdc-card accent-left-positive" style="height:100%; display:flex; flex-direction:column; justify-content:center;">
+                            <h3 class="card-heading text-positive">আঞ্চলিক জাদুঘরগুলোর বিশেষত্ব</h3>
+                            <p class="hdc-text">
+                                অধিকাংশ আঞ্চলিক সংগ্রহশালা জমিদারদের পুরানো প্রাসাদেই অবস্থিত। যেমন—আহসান মঞ্জিল, রংপুরের তাজহাট জমিদার প্রাসাদ এবং শিলাইদহের কুঠিবাড়ি। ১৯৬৯ সালে প্রতিষ্ঠিত ময়মনসিংহ জাদুঘরে বৃহত্তর ময়মনসিংহের (বিশেষত মুক্তাগাছার) জমিদারদের ব্যবহৃত বহুবিধ দ্রব্য ও প্রাণী-ভাস্কর্য সংরক্ষিত রয়েছে।
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১৪: ৬.১ বহুনির্বাচনি প্রশ্ন (MCQ) ও উত্তর (১–৪) -->
+                <article class="slide-item" data-title="৬.১ বহুনির্বাচনি প্রশ্ন (MCQ) ও উত্তর (১–৪)">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-circle-question"></i> ৬.১ বহুনির্বাচনি প্রশ্ন (MCQ) ও উত্তর (১–৪)</h2>
+                        <span class="slide-tag positive">ক্লিক করে উত্তর দেখুন</span>
+                    </div>
+                    <div class="grid-2">
+                        <!-- MCQ 1 -->
+                        <div class="hdc-card">
+                            <p class="hdc-text" style="font-weight:700; margin-bottom:0.25rem;">১। বাংলাদেশে ঔপনিবেশিক যুগ ছিল কোনটি?</p>
+                            <p class="text-muted" style="font-size:0.84em; margin-bottom:0.5rem;">ক. ১৭৫৭–১৮৫৭ &nbsp;|&nbsp; খ. ১৭৮১–১৮৫৭ &nbsp;|&nbsp; গ. ১৭৫৭–১৯৪৭ &nbsp;|&nbsp; ঘ. ১৮৫৭–১৯৫৭</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                <strong class="text-positive">সঠিক উত্তর: গ. ১৭৫৭–১৯৪৭</strong><br>
+                                ব্যাখ্যা: বাংলাদেশে প্রায় দুইশত বছরের ইংরেজ শাসনামল অর্থাৎ ১৭৫৭ সাল থেকে ১৯৪৭ সাল পর্যন্ত সময়কালকে ঔপনিবেশিক যুগ বলা হয়।
+                            </div>
+                        </div>
+                        <!-- MCQ 2 -->
+                        <div class="hdc-card">
+                            <p class="hdc-text" style="font-weight:700; margin-bottom:0.2rem;">২। সোনারগাঁও এর পানাম নগরটি ছিল—</p>
+                            <p class="text-muted" style="font-size:0.78em; margin-bottom:0.2rem;">i. সুলতানি আমলে বাংলার কেন্দ্রস্থল &nbsp; ii. ইউরোপীয় স্থাপত্য রীতিতে তৈরি ইমারতের সারিবদ্ধ রূপ &nbsp; iii. নিরাপত্তার জন্য পরিখাসমৃদ্ধ</p>
+                            <p class="text-muted" style="font-size:0.84em; margin-bottom:0.5rem;">ক. i ও ii &nbsp;|&nbsp; খ. i ও iii &nbsp;|&nbsp; গ. ii ও iii &nbsp;|&nbsp; ঘ. i, ii ও iii</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                <strong class="text-positive">সঠিক উত্তর: গ. ii ও iii</strong><br>
+                                ব্যাখ্যা: সুলতানি আমলে বাংলার রাজধানী ছিল সোনারগাঁও, আর পানাম নগরটি তৈরি হয়েছিল উনিশ শতকে (ব্রিটিশ আমলে) ইউরোপীয় স্থাপত্যরীতিতে সারিবদ্ধ ইমারত নিয়ে, যার চারপাশে নিরাপত্তার জন্য পরিখা খনন করা হয়েছিল।
+                            </div>
+                        </div>
+                        <!-- Stem for 3 & 4 -->
+                        <div class="stem-box span-2">
+                            <strong class="text-primary">উদ্দীপক (৩ ও ৪):</strong> বার্ষিক পরীক্ষা শেষ হলে শিক্ষক আজাদ রহমান শিক্ষার্থীদের নিয়ে শাহবাগে একটি ভবন পরিদর্শনে যান। ভবনটিতে প্রবেশ করে শিক্ষার্থীরা বইয়ে পড়া প্রাচীন নিদর্শনগুলো বাস্তবে দেখে খুবই অভিভূত হয়।
+                        </div>
+                        <!-- MCQ 3 -->
+                        <div class="hdc-card">
+                            <p class="hdc-text" style="font-weight:700; margin-bottom:0.25rem;">৩। আজাদ সাহেব শিক্ষার্থীদের কোন ভবন পরিদর্শনে নিয়ে যান?</p>
+                            <p class="text-muted" style="font-size:0.84em; margin-bottom:0.5rem;">ক. বাংলা একাডেমি &nbsp;|&nbsp; খ. জাতীয় গ্রন্থাগার &nbsp;|&nbsp; গ. শিল্পকলা একাডেমি &nbsp;|&nbsp; ঘ. বাংলাদেশ জাতীয় জাদুঘর</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                <strong class="text-positive">সঠিক উত্তর: ঘ. বাংলাদেশ জাতীয় জাদুঘর</strong><br>
+                                ব্যাখ্যা: ঢাকার শাহবাগে অবস্থিত বাংলাদেশ জাতীয় জাদুঘরে সারাদেশের প্রাচীন প্রত্ননিদর্শন ও নবাব-জমিদারদের ব্যবহৃত প্রত্নসম্পদ সংরক্ষিত ও প্রদর্শিত হয়।
+                            </div>
+                        </div>
+                        <!-- MCQ 4 -->
+                        <div class="hdc-card">
+                            <p class="hdc-text" style="font-weight:700; margin-bottom:0.2rem;">৪। আজাদ সাহেব শিক্ষার্থীদেরকে এ ধরনের ভবন পরিদর্শনে নেওয়ার কারণ হলো—</p>
+                            <p class="text-muted" style="font-size:0.78em; margin-bottom:0.2rem;">i. জমিদারদের নিত্যব্যবহার্য দ্রব্যাদি প্রদর্শন &nbsp; ii. ইতিহাসের চরিত্রগুলোর সাথে পরিচিত করানো &nbsp; iii. বিভিন্ন আমলের ঐতিহ্যকে পরবর্তী প্রজন্মের কাছে পৌঁছে দেওয়া</p>
+                            <p class="text-muted" style="font-size:0.84em; margin-bottom:0.5rem;">ক. i ও ii &nbsp;|&nbsp; খ. i ও iii &nbsp;|&nbsp; গ. ii ও iii &nbsp;|&nbsp; ঘ. i, ii ও iii</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                <strong class="text-positive">সঠিক উত্তর: ঘ. i, ii ও iii</strong><br>
+                                ব্যাখ্যা: জাদুঘর পরিদর্শনের মাধ্যমে শিক্ষার্থীরা জমিদার ও নবাবদের ব্যবহৃত দ্রব্যাদি দেখতে পায়, ইতিহাসের চরিত্রগুলো সম্পর্কে জানতে পারে এবং অতীত ঐতিহ্য সম্পর্কে সচেতন হয়ে ওঠে।
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১৫: ৬.২ সৃজনশীল প্রশ্ন ১ (CQ) ও আদর্শ উত্তর -->
+                <article class="slide-item" data-title="৬.২ সৃজনশীল প্রশ্ন ১ (CQ) ও আদর্শ উত্তর">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-pen-nib"></i> ৬.২ সৃজনশীল প্রশ্ন ১ (CQ) ও আদর্শ উত্তর</h2>
+                    </div>
+                    <div class="stack">
+                        <div class="stem-box">
+                            <strong class="text-primary">উদ্দীপক:</strong> হিশাম ও পারিশার মামা তাদেরকে মসলিনের জন্য বিখ্যাত স্থানটি ঘুরতে নিয়ে গেলেন। তারা সেখানকার প্রাচীন বিভিন্ন ইমারতের স্থাপত্য ও নকশা দেখে মুগ্ধ হয়ে গেল। মামা তাদেরকে দ্বিতীয় দিন বিভিন্ন স্থান থেকে প্রাপ্ত পুরাকীর্তিগুলোর নিদর্শন দেখাতে নিয়ে যান যাতে তারা অতীত ঐতিহ্য সম্পর্কে জানতে পারে।
+                        </div>
+                        <div class="grid-2">
+                            <div class="hdc-card">
+                                <p class="hdc-text" style="font-weight:700; margin-bottom:0.4rem;">ক. রবীন্দ্রনাথ ঠাকুরের কুঠিবাড়ি কোথায় অবস্থিত?</p>
+                                <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                                <div class="answer-box">উত্তর (ক): রবীন্দ্রনাথ ঠাকুরের কুঠিবাড়ি কুষ্টিয়ার শিলাইদহে অবস্থিত।</div>
+                            </div>
+                            <div class="hdc-card">
+                                <p class="hdc-text" style="font-weight:700; margin-bottom:0.4rem;">খ. প্রত্নতত্ত্ব বলতে কী বোঝায়?</p>
+                                <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                                <div class="answer-box">উত্তর (খ): ‘প্রত্ন’ শব্দের অর্থ হলো পুরানো। যে শাস্ত্রে প্রাচীন বা পুরানো আমলের স্থাপত্য, শিল্পকর্ম, মূর্তি বা ভাস্কর্য, অলঙ্কার, মুদ্রা ইত্যাদি প্রত্নসম্পদ সম্পর্কে আলোচনা ও গবেষণা করা হয়, তাকে প্রত্নতত্ত্ব বলে। এসব প্রত্ননিদর্শনের মাধ্যমে সেকালের মানুষের সামাজিক ও সাংস্কৃতিক অবস্থা, জীবনযাত্রা, বিশ্বাস-সংস্কার এবং রুচি সম্পর্কে ধারণা পাওয়া যায়।</div>
+                            </div>
+                            <div class="hdc-card span-2">
+                                <p class="hdc-text" style="font-weight:700; margin-bottom:0.4rem;">গ. তারা প্রথম দিন যে স্থানটি পরিদর্শন করে সেটির ঐতিহ্য ব্যাখ্যা করো।</p>
+                                <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                                <div class="answer-box">
+                                    উত্তর (গ): হিশাম ও পারিশা প্রথম দিন মসলিনের জন্য বিখ্যাত সোনারগাঁওয়ের পানাম নগর পরিদর্শন করেছিল। নিচে স্থানটির ঐতিহ্য ব্যাখ্যা করা হলো:
+                                    <ul class="hdc-list" style="margin-top:0.3rem; font-size:0.95em;">
+                                        <li><strong>ঐতিহাসিক গুরুত্ব:</strong> সুলতানি আমলে সোনারগাঁও ছিল বাংলার রাজধানী। পরবর্তীতে মুঘল যুগে এর গুরুত্ব কিছুটা কমলেও মসলিন শাড়ির উৎপাদন ও ব্যবসাকেন্দ্র হিসেবে এর খ্যাতি ছিল।</li>
+                                        <li><strong>নগর পরিকল্পনা ও ইমারত:</strong> উনিশ শতকে ধনী ব্যবসায়ীরা বসবাসের জন্য পানাম এলাকাটি বেছে নেন এবং মূল সড়কের দুপাশে সারিবদ্ধ ঘরবাড়ি নির্মাণ করেন। এখনো সেখানে ৫২টি ইমারত টিকে আছে (উত্তর পাশে ৩১টি এবং দক্ষিণ পাশে ২১টি)।</li>
+                                        <li><strong>স্থাপত্যশৈলী ও নিরাপত্তা:</strong> ব্রিটিশ আমলে নির্মিত এ ভবনগুলোতে ইউরোপীয় স্থাপত্যরীতি অনুসরণ করা হলেও এতে মুঘল স্থাপত্যেরও প্রভাব রয়েছে। অনেক অট্টালিকা রঙিন মোজাইকে সাজানো হয়েছিল এবং নিরাপত্তার জন্য ইমারতগুলোর চারপাশে পরিখা খনন করা হয়েছিল।</li>
+                                        <li><strong>আশেপাশের নিদর্শন:</strong> পানামের কাছেই ১৯০১ সালে নির্মিত ৭০ কক্ষবিশিষ্ট রঙিন মোজাইকে শোভিত ‘বড়ো সরদারবাড়ি’ অবস্থিত, যেখানে বর্তমানে লোকশিল্প জাদুঘর স্থাপিত হয়েছে।</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="hdc-card span-2">
+                                <p class="hdc-text" style="font-weight:700; margin-bottom:0.4rem;">ঘ. দ্বিতীয় দিনের ভ্রমণ কিভাবে তাদের ঐতিহ্য সচেতন করবে—মতামতসহ ব্যাখ্যা করো।</p>
+                                <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                                <div class="answer-box">
+                                    উত্তর (ঘ): দ্বিতীয় দিন মামা হিশাম ও পারিশাকে বিভিন্ন স্থান থেকে প্রাপ্ত পুরাকীর্তির নিদর্শন দেখাতে জাদুঘরে (যেমন—বাংলাদেশ জাতীয় জাদুঘর) নিয়ে গিয়েছিলেন। এই ভ্রমণ তাদের ঐতিহ্য সচেতন করতে গুরুত্বপূর্ণ ভূমিকা রাখবে:
+                                    <ul class="hdc-list" style="margin-top:0.3rem; font-size:0.95em;">
+                                        <li><strong>বাস্তব ধারণা লাভ:</strong> বইয়ের পাতায় পড়া নবাব, জমিদার ও ইংরেজ শাসনকালের ইতিহাস জাদুঘরে সংরক্ষিত প্রত্নসম্পদগুলো (যেমন—দিনাজপুরের মহারাজা ও বলধার জমিদারের হাতির দাঁতের কারুকাজ, দিঘাপতিয়ার জমিদারের সিংহাসন ও ঢাল-তলোয়ার, ঢাকার নওয়াবদের পোশাক) সরাসরি দেখার মাধ্যমে জীবন্ত হয়ে উঠবে।</li>
+                                        <li><strong>সেকালের জীবনযাত্রা ও রুচি উপলব্ধি:</strong> প্রাচীন স্থাপত্য, ভাস্কর্য, অলঙ্কার ও ব্যবহার্য দ্রব্যাদি দেখে তারা সেকালের মানুষের সামাজিক-সাংস্কৃতিক অবস্থা, বিশ্বাস-সংস্কার ও শিল্পরুচি বুঝতে পারবে।</li>
+                                        <li><strong>ঐতিহ্য সংরক্ষণের মানসিকতা:</strong> প্রাচীন নিদর্শনগুলোর মূল্য অনুধাবন করতে পারলে তাদের মনে প্রত্নস্থান ও প্রত্নসম্পদের প্রতি আগ্রহ তৈরি হবে এবং ভবিষ্যতে সেগুলো সংরক্ষণে তারা উদ্বুদ্ধ হবে।</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১৬: ৬.৩ সংক্ষিপ্ত-উত্তর প্রশ্ন ও সমাধান -->
+                <article class="slide-item" data-title="৬.৩ সংক্ষিপ্ত-উত্তর প্রশ্ন ও সমাধান">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-list-check"></i> ৬.৩ সংক্ষিপ্ত-উত্তর প্রশ্ন ও সমাধান</h2>
+                    </div>
+                    <div class="grid-2">
+                        <div class="hdc-card">
+                            <p class="hdc-text text-primary" style="font-weight:700; margin-bottom:0.45rem;">১। পানাম নগরের স্থাপত্য নিদর্শন উল্লেখ করো।</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                পানাম নগরে মূল চওড়া সড়কের দুই পাশে সারিবদ্ধভাবে নির্মিত ৫২টি ইমারত এখনও টিকে আছে, যার উত্তর পাশে ৩১টি এবং দক্ষিণ পাশে ২১টি ইমারত রয়েছে। নিরাপত্তার জন্য ইমারতগুলোর চারপাশ ঘিরে পরিখা খনন করা হয়েছিল। ভবনগুলো ব্রিটিশ আমলে ইউরোপীয় স্থাপত্যরীতিতে তৈরি হলেও এতে মুঘল স্থাপত্যের প্রভাব রয়েছে এবং অনেক অট্টালিকা রঙিন মোজাইকে সাজানো হয়েছিল।
+                            </div>
+                        </div>
+                        <div class="hdc-card">
+                            <p class="hdc-text text-primary" style="font-weight:700; margin-bottom:0.45rem;">২। ১৯৫৭ সালে ঢাকায় তৈরি স্মৃতিস্তম্ভটি কাদের স্মরণে তৈরি? ব্যাখ্যা করো।</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                ১৯৫৭ সালে ঢাকায় (বাহাদুর শাহ পার্কে) তৈরি স্মৃতিস্তম্ভটি ১৮৫৭ সালের প্রথম ভারতীয় স্বাধীনতা যুদ্ধের (সিপাহি বিদ্রোহ) শহিদ সৈনিকদের স্মরণে নির্মিত। ১৮৫৭ সালে ব্রিটিশ সেনাবাহিনীর এদেশীয় সৈন্যরা ইংরেজদের বিরুদ্ধে বিদ্রোহ করলে ঢাকায় বন্দি হওয়া বিদ্রোহী সৈন্যদের ইংরেজরা আন্টাঘর ময়দানে (বর্তমান বাহাদুর শাহ পার্ক) গাছের সঙ্গে ঝুলিয়ে ফাঁসি দেয়। এই ঘটনার ঠিক একশো বছর পর ১৯৫৭ সালে স্বাধীনতার জন্য জীবনদানকারী সেই সৈনিকদের স্মৃতিরক্ষার্থে এই স্মৃতিস্তম্ভটি নির্মাণ করা হয় এবং শেষ মুঘল সম্রাট বাহাদুর শাহ জাফরের নামে পার্কটির নামকরণ করা হয়।
+                            </div>
+                        </div>
+                        <div class="hdc-card">
+                            <p class="hdc-text text-primary" style="font-weight:700; margin-bottom:0.45rem;">৩। বাংলাদেশ জাতীয় জাদুঘরে কী কী প্রত্নসম্পদ রয়েছে?</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                বাংলাদেশ জাতীয় জাদুঘরে সারাদেশের প্রত্ননিদর্শনের পাশাপাশি বাংলার নবাব, জমিদার ও ইংরেজ শাসনকালের নানা প্রত্নসম্পদ রয়েছে। যেমন: দিনাজপুরের মহারাজার ব্যবহার করা দ্রব্য ও হাতির দাঁতের কারুকাজ করা শিল্পদ্রব্য; বলধার জমিদার নরেন্দ্র নারায়ণ রায় চৌধুরীর সংগ্রহ থেকে আনা পোশাক, হাতির দাঁতের কারুকাজ করা দ্রব্য ও ঢাল-তলোয়ার; নাটোরের দিঘাপতিয়ার জমিদারদের ব্যবহার করা দ্রব্য, পোশাক, ঢাল-তলোয়ার ও সিংহাসন; এবং ঢাকার নওয়াবদের ব্যবহার করা কারুকার্যখচিত পোশাক ও জিনিসপত্র।
+                            </div>
+                        </div>
+                        <div class="hdc-card">
+                            <p class="hdc-text text-primary" style="font-weight:700; margin-bottom:0.45rem;">৪। ঐতিহাসিক স্থানগুলো আমাদের ভ্রমণ করা উচিত কেন?</p>
+                            <button class="ans-btn" onclick="toggleAnswer(this)">উত্তর দেখুন</button>
+                            <div class="answer-box">
+                                ঐতিহাসিক স্থানগুলো ভ্রমণ করার মাধ্যমে আমরা দেশের পুরানো ইতিহাস ও ঐতিহ্য সম্পর্কে বাস্তব ও প্রত্যক্ষ ধারণা লাভ করতে পারি। এসব স্থানের স্থাপত্য, ভাস্কর্য ও পুরাকীর্তি পর্যবেক্ষণ করে সেকালের মানুষের সামাজিক ও সাংস্কৃতিক অবস্থা, জীবনযাত্রা, বিশ্বাস-সংস্কার, রুচি ও দৃষ্টিভঙ্গি সম্পর্কে জানা যায়। ফলে আমাদের মনে প্রত্নস্থান ও প্রত্নসম্পদের প্রতি আগ্রহ জন্মে এবং নিজস্ব ঐতিহ্য সংরক্ষণে সচেতনতা তৈরি হয়।
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- স্লাইড ১৭: ৬.৪ পাঠ্যবইয়ের অনুশীলনমূলক ‘কাজ’-এর সংক্ষিপ্ত তালিকা -->
+                <article class="slide-item" data-title="৬.৪ পাঠ্যবইয়ের অনুশীলনমূলক ‘কাজ’-এর সংক্ষিপ্ত তালিকা">
+                    <div class="slide-header">
+                        <h2 class="slide-title"><i class="fa-solid fa-clipboard-list"></i> ৬.৪ পাঠ্যবইয়ের অনুশীলনমূলক ‘কাজ’-এর সংক্ষিপ্ত তালিকা</h2>
+                    </div>
+                    <div class="stack" style="flex:1; justify-content:center;">
+                        <div class="hdc-card accent-left-primary">
+                            <h3 class="card-heading text-primary">কাজ-১ (ঢাকা শহরের কয়েকটি প্রধান প্রত্ননিদর্শন)</h3>
+                            <p class="hdc-text">লালবাগ মসজিদ, লক্ষ্মীবাজার শাহী মসজিদ, ঢাকেশ্বরী মন্দির, রমনা কালীমন্দির, আর্মানিয়ান গির্জা, বাহাদুর শাহ পার্ক, আহসান মঞ্জিল, রূপলাল হাউস, রোজ গার্ডেন, কার্জন হল, পুরানো হাইকোর্ট ভবন ও গ্রিক সমাধিসৌধ।</p>
+                        </div>
+                        <div class="hdc-card accent-left-tertiary">
+                            <h3 class="card-heading text-tertiary">কাজ-২ (ঢাকার বাইরের কয়েকটি স্থাপত্যকীর্তি)</h3>
+                            <p class="hdc-text">সোনারগাঁওয়ের পানাম নগর, বড়ো সরদারবাড়ি, আনন্দমোহন পোদ্দারের বাড়ি, হাসিময় সেনের বাড়ি, ময়মনসিংহের শশীলজ, মানিকগঞ্জের বালিয়াটি জমিদারবাড়ি, রংপুরের তাজহাট জমিদার বাড়ি, নাটোরের দিঘাপতিয়া জমিদার প্রাসাদ (উত্তরা গণভবন) ও ফেনীর শমসের গাজী সুড়ঙ্গ।</p>
+                        </div>
+                        <div class="hdc-card accent-left-positive">
+                            <h3 class="card-heading text-positive">কাজ-৩ (বাংলাদেশ জাতীয় জাদুঘরে সংরক্ষিত প্রত্ননিদর্শনের তালিকা)</h3>
+                            <p class="hdc-text">দিনাজপুরের মহারাজার ব্যবহৃত দ্রব্য ও হাতির দাঁতের শিল্পদ্রব্য; বলধার জমিদার নরেন্দ্র নারায়ণ রায় চৌধুরীর পোশাক, হাতির দাঁতের দ্রব্য ও ঢাল-তলোয়ার; নাটোরের দিঘাপতিয়ার জমিদারদের দ্রব্য, পোশাক, ঢাল-তলোয়ার ও সিংহাসন; এবং ঢাকার নওয়াবদের কারুকার্যখচিত পোশাক ও জিনিসপত্র।</p>
+                        </div>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- Right Column: Persistent Three.js 3D Heritage Simulation Panel -->
+            <aside class="sim-col">
+                <div class="sim-header">
+                    <span class="sim-badge"><i class="fa-solid fa-cube"></i> 3D ঐতিহ্য মডেল</span>
+                    <span class="sim-hint">ড্র্যাগ করে ঘোরান · হুইলে জুম</span>
+                </div>
+                <div class="sim-well" id="sim-well">
+                    <div class="sim-canvas-host" id="sim-canvas-host"></div>
+                    <div class="sim-overlay-caption">
+                        <span id="sim-caption-title">ঔপনিবেশিক গম্বুজ ও স্তম্ভ</span>
+                        <span style="color:var(--primary); font-family:var(--font-mono); font-size:0.9em;">১৭৫৭–১৯৪৭</span>
+                    </div>
+                </div>
+                <div class="sim-controls-bar">
+                    <button class="sim-ctrl-btn is-on" id="btn-autorotate" onclick="toggleAutoRotate()" title="অটো রোটেট চালু/বন্ধ">
+                        <i class="fa-solid fa-rotate"></i> অটো
+                    </button>
+                    <button class="sim-ctrl-btn" onclick="resetCameraView()" title="রিসেট ভিউ">
+                        <i class="fa-solid fa-arrows-rotate"></i> রিসেট
+                    </button>
+                    <button class="sim-ctrl-btn" onclick="zoomThree(-2.5)" title="জুম ইন">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button class="sim-ctrl-btn" onclick="zoomThree(2.5)" title="জুম আউট">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                </div>
+            </aside>
+
+        </main>
+
+        <!-- Clean Footer (.slide-footer) — NO pen/eraser tools -->
+        <footer class="slide-footer">
+            <div class="footer-brand">Harun Digital Classroom · বগুড়া</div>
+            <div class="footer-dots" id="footer-dots"></div>
+            <div class="footer-nav">
+                <button class="ui-btn" onclick="prevSlide()">পূর্ববর্তী</button>
+                <span class="slide-counter" id="slide-counter">০১ / ১৭</span>
+                <button class="ui-btn ui-btn-accent" onclick="nextSlide()">পরবর্তী</button>
+            </div>
+        </footer>
+
+        <!-- Slide Overview Drawer -->
+        <div class="drawer-backdrop" id="drawer-backdrop">
+            <div class="drawer-header">
+                <h2 class="drawer-title"><i class="fa-solid fa-grip"></i> স্লাইড তালিকা (১৬টি স্লাইড)</h2>
+                <button class="ui-btn" onclick="toggleDrawer()" style="border-color:var(--error); color:var(--error);">
+                    ✕ বন্ধ করুন
+                </button>
+            </div>
+            <div class="drawer-grid" id="drawer-grid"></div>
+        </div>
+
+    </div>
+
+    <script>
+        /* =========================================================
+           1. Slide Navigation, Bengali Numerals, Drawer & Fullscreen
+           ========================================================= */
+        const stage = document.getElementById('slide-stage');
+        const slides = Array.from(document.querySelectorAll('.slide-item'));
+        const footerDots = document.getElementById('footer-dots');
+        const slideCounter = document.getElementById('slide-counter');
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+        const drawerGrid = document.getElementById('drawer-grid');
+        const simCaptionTitle = document.getElementById('sim-caption-title');
+
+        let currentIndex = 0;
+
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        function toBengaliNumber(num, pad = 2) {
+            return String(num).padStart(pad, '0').split('').map(ch => bnDigits[Number(ch)] ?? ch).join('');
+        }
+
+        function buildDots() {
+            footerDots.innerHTML = '';
+            slides.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.className = 'dot-btn' + (idx === currentIndex ? ' active' : '');
+                dot.title = `স্লাইড ${toBengaliNumber(idx + 1, 1)}`;
+                dot.onclick = () => goToSlide(idx);
+                footerDots.appendChild(dot);
+            });
+        }
+
+        function updateDots() {
+            const dots = footerDots.querySelectorAll('.dot-btn');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentIndex);
+            });
+        }
+
+        function buildDrawer() {
+            drawerGrid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const title = slide.getAttribute('data-title') || `স্লাইড ${idx + 1}`;
+                const card = document.createElement('button');
+                card.className = 'drawer-card' + (idx === currentIndex ? ' current' : '');
+                card.innerHTML = `
+                    <div class="drawer-card-num">স্লাইড ${toBengaliNumber(idx + 1, 2)}</div>
+                    <div class="drawer-card-title">${title}</div>
+                `;
+                card.onclick = () => {
+                    goToSlide(idx);
+                    toggleDrawer(false);
+                };
+                drawerGrid.appendChild(card);
+            });
+        }
+
+        function toggleDrawer(forceState) {
+            const willOpen = typeof forceState === 'boolean' ? forceState : !drawerBackdrop.classList.contains('open');
+            if (willOpen) {
+                buildDrawer();
+                drawerBackdrop.classList.add('open');
+            } else {
+                drawerBackdrop.classList.remove('open');
+            }
+        }
+
+        function showSlide(index) {
+            currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('active', idx === currentIndex);
+            });
+            slides[currentIndex].scrollTop = 0;
+
+            stage.classList.toggle('is-cover', currentIndex === 0);
+            if (currentIndex !== 0 && !stage.classList.contains('hide-3d')) {
+                setTimeout(() => resizeThree(), 80);
+            }
+
+            slideCounter.textContent = `${toBengaliNumber(currentIndex + 1)} / ${toBengaliNumber(slides.length)}`;
+            updateDots();
+
+            const t = slides[currentIndex].getAttribute('data-title') || 'ঔপনিবেশিক ঐতিহ্য';
+            simCaptionTitle.textContent = t.length > 28 ? t.slice(0, 26) + '…' : t;
+
+            targetRotationY += 0.35;
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+        }
+
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) showSlide(currentIndex + 1);
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) showSlide(currentIndex - 1);
+        }
+
+        function toggleAnswer(btn) {
+            const box = btn.nextElementSibling;
+            const isShown = box.classList.toggle('show');
+            btn.classList.toggle('is-open', isShown);
+            btn.textContent = isShown ? 'উত্তর লুকান' : 'উত্তর দেখুন';
+        }
+
+        /* 3D Panel Hide / Show Toggle */
+        function toggle3D() {
+            const isHidden = stage.classList.toggle('hide-3d');
+            const label = document.getElementById('toggle-3d-label');
+            const btn = document.getElementById('btn-toggle-3d');
+            label.textContent = isHidden ? '3D দেখান' : '3D হাইড';
+            btn.classList.toggle('ui-btn-active-3d', !isHidden);
+            if (!isHidden) {
+                setTimeout(() => resizeThree(), 80);
+            }
+        }
+
+        /* Fullscreen Toggle */
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const fsBtn = document.getElementById('btn-fullscreen');
+            fsBtn.textContent = document.fullscreenElement ? '⛶ প্রস্থান' : '⛶ ফুলস্ক্রিন';
+            setTimeout(() => resizeThree(), 100);
+        });
+
+        /* Keyboard Navigation */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            } else if (e.key === 'Escape' && drawerBackdrop.classList.contains('open')) {
+                toggleDrawer(false);
+            }
+        });
+
+        /* Touch Swipe Navigation on Content Column */
+        const contentCol = document.getElementById('content-col');
+        let touchStartX = 0;
+        let touchStartY = 0;
+        contentCol.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        contentCol.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        /* =========================================================
+           2. Three.js 3D Heritage Monument + Particle Field
+           ========================================================= */
+        let scene, camera, renderer, monumentGroup, particles, gridHelper;
+        let autoRotate = true;
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+        let targetRotationY = 0.4;
+        let targetRotationX = 0.12;
+        let cameraRadius = 14.5;
+        let targetCameraRadius = 14.5;
+
+        function initThree() {
+            const host = document.getElementById('sim-canvas-host');
+            const well = document.getElementById('sim-well');
+            const width = host.clientWidth || 320;
+            const height = host.clientHeight || 360;
+
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 120);
+            camera.position.set(0, 3.6, cameraRadius);
+            camera.lookAt(0, 1.4, 0);
+
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            host.appendChild(renderer.domElement);
+
+            // Soft Ambient & Accent Lights
+            const ambient = new THREE.AmbientLight(0xf4efe6, 0.65);
+            scene.add(ambient);
+
+            const warmLight = new THREE.PointLight(0xdfaa5b, 1.4, 40);
+            warmLight.position.set(8, 10, 8);
+            scene.add(warmLight);
+
+            const coolLight = new THREE.PointLight(0x7cc4e8, 1.1, 40);
+            coolLight.position.set(-8, 6, -6);
+            scene.add(coolLight);
+
+            // Subtle 3D Grid Floor
+            gridHelper = new THREE.GridHelper(32, 24, 0x384d73, 0x1e2e4a);
+            gridHelper.position.y = -2.0;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.45;
+            scene.add(gridHelper);
+
+            // Symbolic Colonial Architectural Monument Group (Dome + Columns + Base)
+            monumentGroup = new THREE.Group();
+            monumentGroup.position.y = -1.9;
+
+            const goldMat = new THREE.MeshStandardMaterial({
+                color: 0xdfaa5b,
+                metalness: 0.45,
+                roughness: 0.35,
+                transparent: true,
+                opacity: 0.88
+            });
+            const wireGoldMat = new THREE.MeshBasicMaterial({
+                color: 0xdfaa5b,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.55
+            });
+            const cyanWireMat = new THREE.MeshBasicMaterial({
+                color: 0x7cc4e8,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.42
+            });
+            const mintMat = new THREE.MeshStandardMaterial({
+                color: 0x52d19c,
+                metalness: 0.3,
+                roughness: 0.45,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            // Stepped Plinth Base
+            const base1 = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, 6.8), cyanWireMat);
+            base1.position.y = 0.22;
+            monumentGroup.add(base1);
+
+            const base2 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.45, 5.6), goldMat);
+            base2.position.y = 0.65;
+            monumentGroup.add(base2);
+
+            // Main Hall Body (Wireframe Arch Silhouette)
+            const hall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 4.4), cyanWireMat);
+            hall.position.y = 1.95;
+            monumentGroup.add(hall);
+
+            // Doric-inspired Corner Columns
+            const colGeo = new THREE.CylinderGeometry(0.18, 0.22, 2.35, 12);
+            const colOffsets = [
+                [-2.25, -2.25], [2.25, -2.25],
+                [-2.25, 2.25], [2.25, 2.25],
+                [-0.85, -2.25], [0.85, -2.25],
+                [-0.85, 2.25], [0.85, 2.25]
+            ];
+            colOffsets.forEach(([x, z]) => {
+                const col = new THREE.Mesh(colGeo, goldMat);
+                col.position.set(x, 2.02, z);
+                monumentGroup.add(col);
+            });
+
+            // Cornice / Roof Slab
+            const cornice = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.32, 5.1), goldMat);
+            cornice.position.y = 3.25;
+            monumentGroup.add(cornice);
+
+            // Drum beneath Central Dome
+            const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.65, 0.9, 18, 1, true), cyanWireMat);
+            drum.position.y = 3.85;
+            monumentGroup.add(drum);
+
+            // Iconic Colonial Dome (wireframe + glowing finial)
+            const domeGeo = new THREE.SphereGeometry(1.58, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.56);
+            const dome = new THREE.Mesh(domeGeo, wireGoldMat);
+            dome.position.y = 4.28;
+            monumentGroup.add(dome);
+
+            const innerDome = new THREE.Mesh(
+                new THREE.SphereGeometry(1.38, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+                new THREE.MeshBasicMaterial({ color: 0x17243c, transparent: true, opacity: 0.72 })
+            );
+            innerDome.position.y = 4.28;
+            monumentGroup.add(innerDome);
+
+            // Spire / Finial
+            const spire = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.15, 8), mintMat);
+            spire.position.y = 6.32;
+            monumentGroup.add(spire);
+
+            // Four Corner Minarets / Turrets
+            const turretGeo = new THREE.CylinderGeometry(0.28, 0.32, 1.1, 10);
+            const turretDomeGeo = new THREE.SphereGeometry(0.3, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
+            [[-2.05, -2.05], [2.05, -2.05], [-2.05, 2.05], [2.05, 2.05]].forEach(([x, z]) => {
+                const t = new THREE.Mesh(turretGeo, cyanWireMat);
+                t.position.set(x, 3.95, z);
+                monumentGroup.add(t);
+                const td = new THREE.Mesh(turretDomeGeo, goldMat);
+                td.position.set(x, 4.48, z);
+                monumentGroup.add(td);
+            });
+
+            scene.add(monumentGroup);
+
+            // Floating Gold / Cyan / Mint Particle Field
+            const particleCount = 360;
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            const palette = [
+                new THREE.Color('#dfaa5b'),
+                new THREE.Color('#7cc4e8'),
+                new THREE.Color('#52d19c')
+            ];
+
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 32;
+                positions[i * 3 + 1] = Math.random() * 18 - 3;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 32;
+                const col = palette[i % palette.length];
+                colors[i * 3] = col.r;
+                colors[i * 3 + 1] = col.g;
+                colors[i * 3 + 2] = col.b;
+            }
+
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            const pMat = new THREE.PointsMaterial({
+                size: 0.14,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.78
+            });
+            particles = new THREE.Points(pGeo, pMat);
+            scene.add(particles);
+
+            // Pointer Drag Rotation (Mouse + Touch)
+            const onDown = (x, y) => {
+                isDragging = true;
+                prevPointer = { x, y };
+            };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                const dx = x - prevPointer.x;
+                const dy = y - prevPointer.y;
+                targetRotationY += dx * 0.01;
+                targetRotationX = Math.max(-0.45, Math.min(0.65, targetRotationX + dy * 0.008));
+                prevPointer = { x, y };
+            };
+            const onUp = () => { isDragging = false; };
+
+            well.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            well.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (isDragging && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', onUp);
+
+            // Mouse Wheel Zoom
+            well.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                zoomThree(e.deltaY > 0 ? 1.2 : -1.2);
+            }, { passive: false });
+
+            window.addEventListener('resize', resizeThree);
+            animate();
+        }
+
+        function resizeThree() {
+            if (!renderer || !camera) return;
+            const host = document.getElementById('sim-canvas-host');
+            const width = host.clientWidth;
+            const height = host.clientHeight;
+            if (width === 0 || height === 0) return;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        function toggleAutoRotate() {
+            autoRotate = !autoRotate;
+            const btn = document.getElementById('btn-autorotate');
+            btn.classList.toggle('is-on', autoRotate);
+        }
+
+        function resetCameraView() {
+            targetRotationY = 0.4;
+            targetRotationX = 0.12;
+            targetCameraRadius = 14.5;
+        }
+
+        function zoomThree(delta) {
+            targetCameraRadius = Math.max(8, Math.min(24, targetCameraRadius + delta));
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!renderer || !scene || !camera) return;
+
+            if (autoRotate && !isDragging) {
+                targetRotationY += 0.0045;
+            }
+
+            monumentGroup.rotation.y += (targetRotationY - monumentGroup.rotation.y) * 0.08;
+            monumentGroup.rotation.x += (targetRotationX - monumentGroup.rotation.x) * 0.08;
+
+            cameraRadius += (targetCameraRadius - cameraRadius) * 0.1;
+            camera.position.z = cameraRadius;
+            camera.position.y = 2.8 + targetRotationX * 4;
+            camera.lookAt(0, 1.35, 0);
+
+            if (particles) {
+                particles.rotation.y -= 0.0009;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            buildDots();
+            showSlide(0);
+            initThree();
+        };
+    </script>
+</body>
+</html>
