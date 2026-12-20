@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য — ৮২টি MCQ (3D Smartboard)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+      --on-surface: #f4efe6;
+      --on-surface-variant: #b4c0d4;
+      --primary: #dfaa5b;
+      --tertiary: #7cc4e8;
+      --positive: #52d19c;
+      --error: #f27474;
+      --slate: #8fa3c0;
+      --outline: #384d73;
+      --outline-variant: #253657;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1.5px solid var(--outline);
+      --rounded: 12px;
+      --rounded-sm: 8px;
+      --rounded-pill: 999px;
+
+      --font-display: 'Noto Serif Bengali', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050811;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: clamp(13px, 0.98vw, 16px);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .viewport-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(124, 196, 232, 0.06), transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(223, 170, 91, 0.06), transparent 42%),
+        #050811;
+    }
+
+    /* Strict 16:9 Stage */
+    .slide-stage {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+
+    .slide-stage:fullscreen,
+    .slide-stage.theater-mode {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: auto;
+      border: none;
+    }
+
+    /* Top Bar */
+    .slide-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.48rem 1.05rem;
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      min-height: 2.95rem;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.62rem;
+      min-width: 0;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, rgba(223, 170, 91, 0.18), rgba(223, 170, 91, 0.06));
+      border: 1px solid rgba(223, 170, 91, 0.5);
+      color: var(--primary);
+      padding: 0.24rem 0.68rem;
+      border-radius: var(--rounded-pill);
+      font-family: var(--font-label);
+      font-size: clamp(0.74rem, 0.88vw, 1.0rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 0.44rem;
+      height: 0.44rem;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .course-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--on-surface-variant);
+      font-size: clamp(0.74rem, 0.88vw, 1.0rem);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lecture-tag {
+      background: rgba(124, 196, 232, 0.14);
+      border: 1px solid rgba(124, 196, 232, 0.45);
+      color: var(--tertiary);
+      padding: 0.16rem 0.56rem;
+      border-radius: var(--rounded-pill);
+      font-family: var(--font-body);
+      font-size: clamp(0.72rem, 0.84vw, 0.94rem);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+      padding: 0.28rem 0.64rem;
+      border-radius: var(--rounded-sm);
+      font-family: var(--font-body);
+      font-size: clamp(0.73rem, 0.86vw, 0.98rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: #1f3050;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .nav-btn.accent-3d {
+      border-color: rgba(124, 196, 232, 0.55);
+      color: var(--tertiary);
+      background: rgba(124, 196, 232, 0.08);
+    }
+
+    .nav-btn.accent-ans {
+      border-color: rgba(82, 209, 156, 0.5);
+      color: var(--positive);
+      background: rgba(82, 209, 156, 0.08);
+    }
+
+    .nav-btn.accent-ans:hover {
+      background: rgba(82, 209, 156, 0.18);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+
+    /* Main Viewport */
+    .slides-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      padding: 0.66rem 1.05rem 0.58rem;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      gap: 0.95rem;
+      align-items: stretch;
+    }
+
+    .slide.active {
+      display: grid;
+      grid-template-columns: 1.32fr 0.68fr;
+    }
+
+    .slide-stage.hide-3d .slide.active,
+    .slide-stage.hide-3d .slide.active.wide-left {
+      grid-template-columns: 1fr;
+    }
+
+    .slide-stage.hide-3d .sim-col { display: none; }
+    .slide-stage.hide-3d .content-col { padding-right: 0; }
+
+    /* Left Content Column */
+    .content-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 0.18rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--outline) transparent;
+    }
+
+    .slide-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      border-bottom: var(--hairline);
+      padding-bottom: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.16rem, 1.56vw, 1.88rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.22;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .slide-title .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(223, 170, 91, 0.16);
+      border: 1px solid rgba(223, 170, 91, 0.5);
+      color: var(--primary);
+      font-family: var(--font-body);
+      font-size: 0.72em;
+      font-weight: 800;
+      padding: 0.08rem 0.48rem;
+      border-radius: var(--rounded-sm);
+      white-space: nowrap;
+    }
+
+    .rule-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(82, 209, 156, 0.1);
+      border: 1px solid rgba(82, 209, 156, 0.42);
+      color: var(--positive);
+      padding: 0.16rem 0.55rem;
+      border-radius: var(--rounded-pill);
+      font-size: clamp(0.7rem, 0.82vw, 0.94rem);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Cover Slide Stats Grid */
+    .cover-hero {
+      background: linear-gradient(135deg, var(--surface-container) 0%, rgba(23, 36, 60, 0.9) 100%);
+      border: var(--hairline-strong);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.95rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .cover-kicker {
+      font-size: clamp(0.84rem, 1.02vw, 1.18rem);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .cover-big-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 2.55vw, 3.0rem);
+      color: var(--on-surface);
+      line-height: 1.22;
+    }
+
+    .cover-sub {
+      font-size: clamp(0.9rem, 1.08vw, 1.24rem);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .cover-author {
+      margin-top: 0.15rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: clamp(0.84rem, 1.0vw, 1.16rem);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+
+    .legend-card {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .legend-card.r { border-top: 3px solid var(--error); }
+    .legend-card.b { border-top: 3px solid var(--tertiary); }
+    .legend-card.g { border-top: 3px solid var(--positive); }
+    .legend-card.s { border-top: 3px solid var(--slate); }
+
+    .legend-card .lg-num {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 1.75vw, 2.0rem);
+      font-weight: 800;
+    }
+    .legend-card.r .lg-num { color: var(--error); }
+    .legend-card.b .lg-num { color: var(--tertiary); }
+    .legend-card.g .lg-num { color: var(--positive); }
+    .legend-card.s .lg-num { color: var(--slate); }
+
+    .legend-card .lg-lbl {
+      font-size: clamp(0.76rem, 0.9vw, 1.04rem);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .lesson-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .lesson-jump-card {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.78rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35rem;
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      transition: all 0.16s ease;
+    }
+
+    .lesson-jump-card:hover {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+      transform: translateY(-2px);
+    }
+
+    .lesson-jump-card .lj-tag {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: clamp(0.84rem, 1.0vw, 1.15rem);
+    }
+
+    .lesson-jump-card .lj-name {
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 1.16vw, 1.32rem);
+      line-height: 1.32;
+    }
+
+    .lesson-jump-card .lj-meta {
+      color: var(--on-surface-variant);
+      font-size: clamp(0.72rem, 0.84vw, 0.96rem);
+      line-height: 1.38;
+    }
+
+    .lesson-jump-card .lj-go {
+      color: var(--tertiary);
+      font-weight: 700;
+      font-size: clamp(0.74rem, 0.86vw, 0.98rem);
+    }
+
+    /* MCQ Cards Grid */
+    .mcq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.52rem;
+      flex: 1;
+      min-height: 0;
+      align-content: stretch;
+    }
+
+    .mcq-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .mcq-grid.three-items .mcq-card:first-child {
+      grid-column: span 2;
+    }
+
+    .mcq-card {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.48rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.3rem;
+      min-height: 0;
+      transition: border-color 0.16s ease;
+    }
+
+    .mcq-card.imp-red { border-left: 4px solid var(--error); }
+    .mcq-card.imp-blue { border-left: 4px solid var(--tertiary); }
+    .mcq-card.imp-green { border-left: 4px solid var(--positive); }
+    .mcq-card.imp-gray { border-left: 4px solid var(--slate); }
+
+    .mcq-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .imp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: clamp(0.66rem, 0.76vw, 0.86rem);
+      font-weight: 700;
+      padding: 0.08rem 0.44rem;
+      border-radius: var(--rounded-pill);
+      white-space: nowrap;
+    }
+
+    .imp-pill.red { background: rgba(242, 116, 116, 0.16); color: var(--error); border: 1px solid rgba(242, 116, 116, 0.45); }
+    .imp-pill.blue { background: rgba(124, 196, 232, 0.14); color: var(--tertiary); border: 1px solid rgba(124, 196, 232, 0.45); }
+    .imp-pill.green { background: rgba(82, 209, 156, 0.12); color: var(--positive); border: 1px solid rgba(82, 209, 156, 0.4); }
+    .imp-pill.gray { background: rgba(143, 163, 192, 0.14); color: var(--slate); border: 1px solid rgba(143, 163, 192, 0.4); }
+
+    .mcq-reveal-btn {
+      background: var(--surface-container-high);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      padding: 0.08rem 0.44rem;
+      border-radius: var(--rounded-sm);
+      font-family: var(--font-body);
+      font-size: clamp(0.65rem, 0.74vw, 0.84rem);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .mcq-reveal-btn:hover,
+    .mcq-card.revealed .mcq-reveal-btn {
+      border-color: var(--positive);
+      color: var(--positive);
+      background: rgba(82, 209, 156, 0.12);
+    }
+
+    .mcq-stem {
+      font-size: clamp(0.76rem, 0.9vw, 1.02rem);
+      color: var(--on-surface-variant);
+      background: rgba(23, 36, 60, 0.72);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 var(--rounded-sm) var(--rounded-sm) 0;
+      padding: 0.24rem 0.5rem;
+      line-height: 1.38;
+    }
+
+    .mcq-stem strong { color: var(--primary); }
+
+    .hisab-q {
+      display: block;
+      font-family: var(--font-body);
+      font-size: clamp(0.84rem, 1.04vw, 1.22rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.38;
+      white-space: normal;
+    }
+
+    .hisab-q .q-num {
+      color: var(--primary);
+      font-family: var(--font-body);
+      font-weight: 800;
+      margin-right: 0.28rem;
+    }
+
+    .mcq-stmts {
+      margin-top: 0.18rem;
+      padding-left: 0.45rem;
+      font-size: clamp(0.78rem, 0.92vw, 1.06rem);
+      line-height: 1.36;
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.28rem;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sm);
+      padding: 0.24rem 0.46rem;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: clamp(0.76rem, 0.9vw, 1.05rem);
+      font-weight: 600;
+      line-height: 1.28;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+
+    .opt-btn .opt-lbl {
+      color: var(--primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-btn .opt-check {
+      display: none;
+      margin-left: auto;
+      color: var(--positive);
+      font-weight: 800;
+    }
+
+    .mcq-card.revealed .opt-btn.is-correct,
+    .opt-btn.picked-correct {
+      background: rgba(82, 209, 156, 0.18);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .mcq-card.revealed .opt-btn.is-correct .opt-lbl,
+    .opt-btn.picked-correct .opt-lbl {
+      color: var(--positive);
+    }
+
+    .mcq-card.revealed .opt-btn.is-correct .opt-check,
+    .opt-btn.picked-correct .opt-check {
+      display: inline;
+    }
+
+    .opt-btn.picked-wrong {
+      background: rgba(242, 116, 116, 0.16);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .mcq-meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    .mcq-board {
+      font-size: clamp(0.66rem, 0.76vw, 0.86rem);
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+
+    .mcq-warn {
+      font-size: clamp(0.66rem, 0.76vw, 0.86rem);
+      color: #f6c97a;
+      background: rgba(223, 170, 91, 0.1);
+      border: 1px solid rgba(223, 170, 91, 0.35);
+      border-radius: 6px;
+      padding: 0.16rem 0.42rem;
+      line-height: 1.3;
+    }
+
+    /* Hide answers nicely on wide 1-column 3D-hidden view */
+    .slide-stage.hide-3d .hisab-q {
+      font-size: clamp(0.96rem, 1.18vw, 1.38rem);
+    }
+    .slide-stage.hide-3d .opt-btn {
+      font-size: clamp(0.86rem, 1.04vw, 1.2rem);
+      padding: 0.34rem 0.62rem;
+    }
+
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: super;
+      position: relative;
+      top: -0.12em;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      padding: 0 0.22rem;
+      font-size: 0.9em;
+    }
+    .frac .num { border-bottom: 1.8px solid var(--on-surface); padding: 0 0.24rem 0.22rem; }
+    .frac .den { padding: 0.36rem 0.24rem 0; }
+
+    /* Right 3D Simulation Panel */
+    .sim-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .sim-well {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.4rem 0.68rem;
+      background: var(--surface-container);
+      border-bottom: var(--hairline);
+      font-size: clamp(0.74rem, 0.86vw, 0.98rem);
+    }
+
+    .sim-title {
+      font-weight: 700;
+      color: var(--tertiary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sim-hint {
+      color: var(--on-surface-variant);
+      font-size: 0.82em;
+      white-space: nowrap;
+    }
+
+    .sim-canvas-host {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 45%, #182542 0%, #09101d 78%);
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+
+    .sim-canvas-host:active { cursor: grabbing; }
+    .sim-canvas-host canvas { display: block; width: 100% !important; height: 100% !important; }
+
+    .sim-badge-overlay {
+      position: absolute;
+      top: 0.48rem;
+      left: 0.52rem;
+      right: 0.52rem;
+      background: rgba(10, 16, 29, 0.82);
+      border: 1px solid rgba(56, 77, 115, 0.85);
+      border-radius: var(--rounded-sm);
+      padding: 0.24rem 0.52rem;
+      font-size: clamp(0.72rem, 0.82vw, 0.94rem);
+      color: var(--on-surface);
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .sim-badge-overlay .gold { color: var(--primary); font-weight: 700; }
+    .sim-badge-overlay .cyan { color: var(--tertiary); font-weight: 700; }
+
+    .sim-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.42rem 0.62rem;
+      background: var(--surface-container);
+      border-top: var(--hairline);
+      font-size: clamp(0.72rem, 0.84vw, 0.94rem);
+    }
+
+    .sim-btn {
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline);
+      color: var(--on-surface);
+      padding: 0.2rem 0.54rem;
+      border-radius: var(--rounded-sm);
+      font-family: var(--font-body);
+      font-size: 0.92em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sim-btn:hover,
+    .sim-btn.active {
+      background: rgba(223, 170, 91, 0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sim-fact-strip {
+      color: var(--on-surface-variant);
+      font-size: 0.88em;
+      flex: 1;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      color: var(--on-surface-variant);
+      gap: 0.35rem;
+    }
+
+    /* Clean Footer (No Pen/Eraser Tools) */
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.44rem 1.05rem;
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+      min-height: 2.7rem;
+      z-index: 20;
+    }
+
+    .footer-brand {
+      color: var(--on-surface-variant);
+      font-size: clamp(0.74rem, 0.86vw, 1.0rem);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .footer-brand span { color: var(--primary); }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .dot-btn {
+      width: 0.46rem;
+      height: 0.46rem;
+      border-radius: 50%;
+      border: 1px solid var(--outline);
+      background: var(--surface-container-high);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .dot-btn.active {
+      width: 1.25rem;
+      border-radius: var(--rounded-pill);
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .slide-counter {
+      font-family: var(--font-body);
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: clamp(0.78rem, 0.92vw, 1.04rem);
+      min-width: 4.3rem;
+      text-align: center;
+    }
+
+    /* Slide Drawer */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .slide-drawer {
+      width: min(29rem, 48%);
+      height: 100%;
+      background: var(--surface-container-low);
+      border-left: var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      padding: 0.85rem;
+      gap: 0.55rem;
+      overflow-y: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--hairline);
+      padding-bottom: 0.45rem;
+    }
+
+    .drawer-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      color: var(--primary);
+    }
+
+    .drawer-filters {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 0.52rem;
+      padding: 0.44rem 0.62rem;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container);
+      border: var(--hairline);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .drawer-item:hover,
+    .drawer-item.active {
+      background: rgba(223, 170, 91, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .drawer-item .d-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--tertiary);
+      min-width: 1.8rem;
+    }
+
+    .drawer-item .d-tag {
+      margin-left: auto;
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 960px) {
+      .course-meta, .sim-hint, .sim-fact-strip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-shell">
+    <div id="slide-stage" class="slide-stage">
+
+      <!-- TOP BAR -->
+      <header class="slide-topbar">
+        <div class="topbar-left">
+          <div class="brand-pill">
+            <span class="brand-dot"></span>
+            <span>Harun Digital Classroom</span>
+          </div>
+          <div class="course-meta">
+            <span>বাংলাদেশ ও বিশ্বপরিচয় · অষ্টম শ্রেণি · অধ্যায় ২ ·</span>
+          </div>
+          <span id="lecture-tag" class="lecture-tag">সূচনা</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-reveal-slide" class="nav-btn accent-ans" type="button" onclick="toggleSlideAnswers()">
+            <span>👁</span>
+            <span id="reveal-slide-label">উত্তর দেখান</span>
+          </button>
+          <button id="btn-toggle-3d" class="nav-btn accent-3d" type="button" onclick="toggle3D()">
+            <span>🧊</span>
+            <span id="toggle-3d-label">3D হাইড</span>
+          </button>
+          <button class="nav-btn" type="button" onclick="toggleDrawer()">
+            <span>☰</span>
+            <span>স্লাইড</span>
+          </button>
+          <button class="nav-btn" type="button" onclick="toggleFullscreen()">
+            <span>⛶</span>
+            <span>ফুলস্ক্রিন</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SLIDES VIEWPORT (Dynamically Populated from Verified 82 MCQ Dataset) -->
+      <main class="slides-viewport" id="slides-viewport"></main>
+
+      <!-- CLEAN FOOTER (NO PEN/ERASER TOOLS) -->
+      <footer class="slide-footer">
+        <div class="footer-brand"><span>Harun Digital Classroom</span> · বগুড়া</div>
+        <div class="progress-dots" id="progress-dots"></div>
+        <div class="footer-nav">
+          <button class="nav-btn" type="button" onclick="prevSlide()">← পূর্বের</button>
+          <div class="slide-counter" id="slide-counter">০১ / ২২</div>
+          <button class="nav-btn" type="button" onclick="nextSlide()">পরের →</button>
+        </div>
+      </footer>
+
+      <!-- SLIDE DRAWER -->
+      <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawerOnBackdrop(event)">
+        <aside class="slide-drawer" role="dialog" aria-label="স্লাইড সূচি">
+          <div class="drawer-head">
+            <h2>স্লাইড সূচি (২২টি · ৮২ MCQ)</h2>
+            <button class="nav-btn" type="button" onclick="toggleDrawer()">✕ বন্ধ</button>
+          </div>
+          <div class="drawer-filters">
+            <button class="sim-btn active" type="button" onclick="filterDrawer('ALL', this)">সব</button>
+            <button class="sim-btn" type="button" onclick="filterDrawer('পাঠ-১', this)">পাঠ-১ (২৫)</button>
+            <button class="sim-btn" type="button" onclick="filterDrawer('পাঠ-২', this)">পাঠ-২ (৩০)</button>
+            <button class="sim-btn" type="button" onclick="filterDrawer('পাঠ-৩', this)">পাঠ-৩ (২৭)</button>
+          </div>
+          <div class="drawer-list" id="drawer-list"></div>
+        </aside>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Three.js UMD (works on both http:// and local file://) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBn(num, pad = 2) {
+      const s = pad ? String(num).padStart(pad, '0') : String(num);
+      return s.replace(/\d/g, d => BN_DIGITS[d]);
+    }
+
+    const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+    const IMP_META = {
+      red: { cls: 'imp-red', pill: 'red', label: 'সর্বোচ্চ গুরুত্ব · ৩+ বার' },
+      blue: { cls: 'imp-blue', pill: 'blue', label: 'গুরুত্বপূর্ণ · ২ বার' },
+      green: { cls: 'imp-green', pill: 'green', label: 'মাঝারি গুরুত্ব · ১ বার' },
+      gray: { cls: 'imp-gray', pill: 'gray', label: 'অনুশীলন · বোর্ড ট্যাগ নেই' }
+    };
+
+    const STEMS = {
+      mizan: 'মিজান শিক্ষা সফরে ঢাকার কাছে এমন একটি স্থানে যায়, যেখানে ভবন নির্মাণে ইউরোপীয় স্থাপত্য রীতি অনুসরণ করা হয়। নিরাপত্তার জন্য ভবনগুলোর পাশে খালও খনন করা হয়।',
+      twin: 'নিচের চিত্রটি দেখে ৫৪ ও ৫৫নং প্রশ্নের উত্তর দাও (দুটি বড় প্রাসাদ একটি করিডোর বা লম্বা বারান্দা দিয়ে যুক্ত):',
+      riya: 'রিয়া ও দিয়া দুই বোন। রিয়া তার বাবার সাথে বুড়িগঙ্গা নদীর তীরে অবস্থিত একটি প্রাচীন প্রাসাদে গিয়ে খাট, পালঙ্ক, চেয়ার ও সোফা ইত্যাদি প্রাচীন নিদর্শন দেখতে পেল। অন্যদিকে দিয়া তার মায়ের সাথে শাহবাগে একটি ভবনে গিয়ে বইয়ে পড়া প্রাচীন নিদর্শনগুলো দেখে অভিভূত হলো।',
+      rita: 'রিতার বাবা রিতাকে নিয়ে ঢাকায় তার মামার বাসায় বেড়াতে যান। রিতা ঢাকার ঐতিহাসিক স্থানগুলো দেখতে চাইলে, বাবা তাকে শাহবাগে একটি ভবনে নিয়ে যান। ভবনটিতে প্রবেশ করে রিতা বইয়ে পড়া প্রাচীন নিদর্শনগুলো দেখে অভিভূত হয়।',
+      adnan: 'আদনান তার বাবার সাথে একটি বিখ্যাত ভবনে বেড়াতে গিয়েছিল। সেখানে সে দিনাজপুরের মহারাজার ব্যবহার করা দ্রব্য, বলধার জমিদার নরেন্দ্র নারায়ণ রায় চৌধুরীর পোশাক দেখতে পেয়েছিল।',
+      bithi: 'বীথি ঢাকার একটি জাদুঘরে যেয়ে প্রাচীনকালের কিছু শিল্পকর্ম, মুদ্রা ও আসবাবপত্র দেখে মুগ্ধ হয়ে গেল।',
+      othoi: 'অথৈ তার মায়ের সাথে একটি জাদুঘরে ঘুরতে যায়। এটি প্রতিষ্ঠিত হয়েছিল ১৯৬৯ সালে। জমিদারদের ব্যবহৃত জিনিসপত্রই সেখানে বেশি স্থান পেয়েছে।'
+    };
+
+    /* ================= COMPLETE VERIFIED 82 MCQ DATASET ================= */
+    const MCQS = [
+      // পাঠ-১ (1..25)
+      { id:1, imp:'red', q:'আহসান মঞ্জিল কোন নদীর তীরে অবস্থিত?', opts:['মেঘনা','বুড়িগঙ্গা','করতোয়া','যমুনা'], ans:1, board:"৮ বার (ঢা. বো. '১৫; রা. বো. '১৯, '১৬; ব. বো. '১৯; কু. বো. '১৭; সি. বো. '১৬; দি. বো. '১৬; সকল বোর্ড '১৩)" },
+      { id:2, imp:'red', q:'আর্মেনিয়ান গির্জা নির্মিত হয়েছে কত সালে?', opts:['১৭৫৭','১৭৮১','১৮৫৭','১৯৫৭'], ans:1, board:"৩ বার (য. বো. '১৮; কু. বো. '১৭; চ. বো. '১৫)" },
+      { id:3, imp:'blue', q:'প্রত্নসম্পদ বলতে বোঝায়—', stmts:['i. পুরানো স্থাপত্য শিল্পকর্ম','ii. প্রাচীন আমলের মুদ্রা','iii. বিশ্বাস ও সংস্কার','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:0, board:"২ বার (য. বো. '১৬; সি. বো. '১৭)" },
+      { id:4, imp:'blue', q:'প্রথম ভারতীয় স্বাধীনতা যুদ্ধের সঙ্গে জড়িয়ে আছে কোন স্থানটি?', opts:['আন্টাঘর ময়দান','পানাম নগর','আহসান মঞ্জিল','মুজিবনগর'], ans:0, board:"২ বার (রা. বো. '১৬; দি. বো. '১৬)" },
+      { id:5, imp:'blue', q:'ঔপনিবেশিক যুগের প্রত্ন পরিচয় বহন করে কোনটি?', opts:['শহিদ মিনার','জাতীয় সংসদ','আহসান মঞ্জিল','সাভার স্মৃতিসৌধ'], ans:2, board:"২ বার (রা. বো. '১৬; দি. বো. '১৬)" },
+      { id:6, imp:'blue', q:"'ভিক্টোরিয়া' পার্কের অপর নাম কী?", opts:['আন্টাঘর ময়দান','সোহরাওয়ার্দী উদ্যান','রমনা পার্ক','পল্টন ময়দান'], ans:0, board:"২ বার (য. বো. '১৫; দি. বো. '১৫)" },
+      { id:7, imp:'green', q:"'প্রত্ন' শব্দের অর্থ কী?", opts:['নতুন','আধুনিক','পুরোনো','উন্নত'], ans:2, board:"১ বার (রা. বো. '১৯)" },
+      { id:8, imp:'green', q:'কেউ অতীত মানুষের সামাজিক ও সাংস্কৃতিক ঐতিহ্য জানতে চায়। অতীত সংস্কৃতি জানতে তার করণীয় কী?', opts:['প্রত্নতত্ত্ব পরিদর্শন','মসজিদ পরিদর্শন','মাদ্রাসা পরিদর্শন','মন্দির পরিদর্শন'], ans:0, board:'১ বার (বরিশাল বোর্ড)' },
+      { id:9, imp:'green', q:'ডরিক রীতিতে তৈরি দালান কোন ধরনের শিল্প?', opts:['প্রাচীন শিল্প','মধ্যযুগীয় শিল্প','স্থাপত্য শিল্প','ভাস্কর্য শিল্প'], ans:0, board:"১ বার (ঢা. বো. '১৯)", warn:'বইয়ের ছাপা চিহ্ন অনুযায়ী (ক)। ডরিক রীতি স্থাপত্যের রীতি, তাই (গ) স্থাপত্য শিল্প-ও যুক্তিসঙ্গত মনে হয়। শিক্ষকের সাথে মিলিয়ে নাও।' },
+      { id:10, imp:'green', q:"কোন স্থাপত্যটিতে প্রাচীন গ্রিসের 'ডরিক রীতি' অনুসৃত হয়েছে?", opts:['হলিক্রস গির্জায়','ঢাকেশ্বরী মন্দিরে','গ্রিক সমাধিসৌধে','আর্মেনিয়ান গির্জায়'], ans:2, board:"১ বার (কু. বো. '১৯)" },
+      { id:11, imp:'green', q:'রোজ গার্ডেন কী?', opts:['স্থাপত্যকর্ম','মন্দির','গির্জা','জাদুঘর'], ans:0, board:"১ বার (সি. বো. '১৮)" },
+      { id:12, imp:'green', q:"পুরনো স্থাপত্যকর্ম 'রোজগার্ডেন' কোথায়?", opts:['নারায়ণগঞ্জে','ঢাকায়','মুন্সিগঞ্জে','নরসিংদীতে'], ans:1, board:"১ বার (ব. বো. '১৮)" },
+      { id:13, imp:'green', q:'ঢাকা বিশ্ববিদ্যালয়ের ছাত্র-শিক্ষক কেন্দ্রের চত্বরে অবস্থিত গ্রিক সমাধি সৌধটি নির্মাণে কোন রীতি অনুসরণ করা হয়েছে?', opts:['পারস্যরীতি','ডরিকরীতি','মোঘলরীতি','ইউরোপীয় রীতি'], ans:1, board:"১ বার (রা. বো. '১৭)" },
+      { id:14, imp:'green', q:'গ্রিক সমাধি সৌধটি কত সালে নির্মিত?', opts:['১৮৯৫ সালে','১৯১৫ সালে','১৯২৫ সালে','১৯৩৫ সালে'], ans:1, board:"১ বার (দি. বো. '১৭)" },
+      { id:15, imp:'green', q:'আজান সাহেব বেচারাম দেউরি মসজিদে নিয়মিত নামাজ পড়েন। এ মসজিদটির বিশেষত্ব কী?', opts:['সুলতানি আমলের স্থাপত্য শিল্পের নিদর্শন','পাল যুগের স্থাপত্য শিল্পের নিদর্শন','সেন আমলের স্থাপত্য শিল্পের নিদর্শন','মুঘল আমলের স্থাপত্য শিল্পের নিদর্শন'], ans:3, board:"১ বার (সি. বো. '১৬)" },
+      { id:16, imp:'green', q:'ঢাকার পুরানো গির্জা কোনটি?', opts:['আর্মেনিয়ান চার্চ','সেন্ট টমাস অ্যাংলিকান চার্চ','যোসেফ চার্চ','হলিক্রস চার্চ'], ans:0, board:"১ বার (কু. বো. '১২)" },
+      { id:17, imp:'green', q:'জাতীয় মন্দির কোনটি?', opts:['কালি মন্দির','ঢাকেশ্বরী মন্দির','নিচিতপুর মন্দির','রামকৃষ্ণ মন্দির'], ans:1, board:"১ বার (ব. বো. '১৫)", warn:'(গ) অপশনের নাম ছবিতে অস্পষ্ট ছিল।' },
+      { id:18, imp:'gray', q:'পুরনো স্থাপত্য ও শিল্পকর্ম, মূর্তি বা ভাস্কর্য, অলঙ্কার, প্রাচীন আমলের মুদ্রা ইত্যাদিকে বোঝায়—', opts:['নির্মাণকলা','ডরিক স্থাপত্য','প্রত্নসম্পদ','স্থাপত্য শিল্প'], ans:2, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:19, imp:'gray', q:'ঔপনিবেশিক যুগে কোথায় বেশ কয়েকটি ধর্মীয় ইমারত নির্মাণ করা হয়েছিল?', opts:['কলকাতায়','রাজশাহীতে','চট্টগ্রাম শহরে','ঢাকা শহরে'], ans:3, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:20, imp:'gray', q:'ঢাকায় হলিক্রস গির্জা নির্মিত হয় কোন শতকে?', opts:['ষোল','আঠার','সতর','উনিশ'], ans:3, board:'বোর্ড ট্যাগ নেই (অনুশীলন)', warn:'ছাপা চিহ্ন ঝাপসা, বইয়ের সাথে মিলিয়ে নাও।' },
+      { id:21, imp:'gray', q:'শিয়া মুসলমানদের ধর্মীয় প্রতিষ্ঠান কোনটি?', opts:['ইমামছড়ি','ইমামবাড়া','শিয়াবাড়া','শিয়াছড়ি'], ans:1, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:22, imp:'gray', q:'ঢাকার চমৎকার ইমারত কোনটি?', opts:['জহুরুল হক হল','সলিমুল্লাহ হল','কার্জন হল','সূর্যসেন হল'], ans:2, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:23, imp:'gray', q:'বর্গাকার ও সমতল ছাদযুক্ত এ স্থাপত্য প্রাচীন গ্রিসের কোন রীতি অনুসৃত হয়েছে?', opts:['ডরিক রীতি','ভায়েস রীতি','মুঘল রীতি','স্থাপত্যে রীতি'], ans:0, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:24, imp:'gray', q:'ঢাকা শহরের উল্লেখযোগ্য মন্দির হলো—', stmts:['i. ঢাকেশ্বরী মন্দির','ii. রমনা কালি মন্দির','iii. লালবাগ মন্দির','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:0, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:25, imp:'gray', q:'সিপাহি বিদ্রোহে ভারতীয় সৈন্যরা পরাজিত হলে তাদেরকে ইংরেজরা—', stmts:['i. বন্দি করে','ii. বন্দিদের ফাঁসি দেয়','iii. মৃতদেহ কয়েকদিন ঝুলিয়ে রাখে','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:3, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+
+      // পাঠ-২ (26..55)
+      { id:26, imp:'red', q:'কোন আমলে সোনারগাঁও বাংলার রাজধানী ছিল?', opts:['সুলতানি','পাল','মোগল','ইংরেজ'], ans:0, board:"৩ বার (ঢা. বো. '১৬, '১৮; য. বো. '১৯)" },
+      { id:27, imp:'red', q:'পানাম নগরে ইমারত কতটি?', opts:['২১','৩১','৫২','৭০'], ans:2, board:"৪ বার (য. বো. '১৯, '১৭; চ. বো. '১৬; দি. বো. '১৪)" },
+      { id:28, imp:'red', q:'তাজহাট জমিদার প্রাসাদ কোন জেলায় অবস্থিত?', opts:['মানিকগঞ্জ','নাটোর','রংপুর','ময়মনসিংহ'], ans:2, board:"৩ বার (য. বো. '১৪; ব. বো. '১৮; দি. বো. '১৪)" },
+      { id:29, imp:'red', q:'সরদার বাড়িতে কতটি কক্ষ আছে?', opts:['৬০','৭০','৮০','৯০'], ans:1, board:"৩ বার (য. বো. '১৭, '১৫; দি. বো. '১৫)" },
+      { id:30, imp:'blue', q:'সুলতানি আমলে বাংলার রাজধানী কোথায় ছিল?', opts:['পাবনা','সোনারগাঁও','রংপুর','রাজশাহী'], ans:1, board:"২ বার (ঢা. বো. '১৬, '১৪)" },
+      { id:31, imp:'blue', q:'পানাম নগরের কোন বাড়িতে লোকশিল্প জাদুঘর স্থাপিত হয়েছে?', opts:['আনন্দমোহন পোদ্দারের বাড়ি','মুক্তাগাছার জমিদার বাড়ি','বড়ো সরদার বাড়ি','হাসিময় সেনের বাড়ি'], ans:2, board:"২ বার (য. বো. '১৫; দি. বো. '১৫)" },
+      { id:32, imp:'green', q:'কোনটি উত্তরা গণভবন নামে পরিচিত?', opts:['ময়মনসিংহের শশীলজ','বালিয়াটির জমিদারবাড়ি','তাজহাট জমিদার প্রাসাদ','দিঘাপাতিয়ার জমিদার প্রাসাদ'], ans:3, board:"১ বার (কু. বো. '১৯)" },
+      { id:33, imp:'green', q:'শিরবাস কী?', opts:['বিহার','কাপড়','উপন্যাস','স্থাপত্য শিল্প'], ans:1, board:"১ বার (ঢা. বো. '১৯)", warn:'প্রশ্নের মূল শব্দটি ছবিতে অস্পষ্ট ছিল। বইয়ে দেখে নিও।' },
+      { id:34, imp:'green', q:'শশীলজ কোথায় অবস্থিত?', opts:['ময়মনসিংহে','মানিকগঞ্জ','নাটোর','রংপুর'], ans:0, board:"১ বার (ঢা. বো. '১৯)" },
+      { id:35, imp:'green', q:'লোকশিল্প জাদুঘরে কয়টি কক্ষ আছে?', opts:['৪০','৫০','৬০','৭০'], ans:3, board:"১ বার (সি. বো. '১৯)" },
+      { id:36, imp:'green', q:'সাটুরিয়া বালিয়াটির জমিদার বাড়ি কোথায় অবস্থিত?', opts:['মানিকগঞ্জে','রংপুরে','ময়মনসিংহে','নাটোরে'], ans:0, board:"১ বার (য. বো. '১৮)" },
+      { id:37, imp:'green', q:'উত্তরা গণভবন কোন জেলায় অবস্থিত?', opts:['নাটোর','রংপুর','ময়মনসিংহ','মানিকগঞ্জ'], ans:0, board:"১ বার (কু. বো. '১৮)" },
+      { id:38, imp:'green', q:'ধনী ব্যবসায়ীরা বসবাসের জন্য পানাম এলাকাটি বেছে নেন কোন শতকে?', opts:['১৭তম','১৮তম','১৯তম','২০তম'], ans:2, board:"১ বার (চ. বো. '১৭)" },
+      { id:39, imp:'green', q:'স্থানীয় জমিদার ও ব্যবসায়ীরা সম্মিলিতভাবে তৈরি করেছিলেন—', opts:['পানাম নগর','জাহাঙ্গীরাবাদ','ঢাকা','পুন্ড্রনগর'], ans:0, board:"১ বার (সি. বো. '১৭)" },
+      { id:40, imp:'green', q:'পানাম নগরের স্থাপনাগুলো কী দিয়ে সাজানো হয়েছিল?', opts:['মার্বেল পাথর দিয়ে','টেরাকোটা দিয়ে','রঙিন মোজাইক দিয়ে','টাইলস দিয়ে'], ans:2, board:"১ বার (সি. বো. '১৬)" },
+      { id:41, imp:'green', q:'লোকশিল্প জাদুঘর এখন স্থাপিত হয়েছে—', opts:['বড় সরদার বাড়িতে','শশীলজে','মুক্তাগাছায়','বালিয়াটিতে'], ans:0, board:"১ বার (ব. বো. '১৬)" },
+      { id:42, imp:'green', q:'পানাম নগরের চারপাশ দিয়ে পরিখা খনন করা হয়েছিল কেন?', opts:['যুদ্ধের জন্য','পানির জন্য','নিরাপত্তার জন্য','সৌন্দর্য বৃদ্ধির জন্য'], ans:2, board:"১ বার (ঢা. বো. '১৫)" },
+      { id:43, imp:'green', q:'দিঘাপাতিয়ার জমিদার প্রাসাদ কোথায় অবস্থিত?', opts:['রাজশাহী','নাটোর','ময়মনসিংহ','ঢাকা'], ans:1, board:"১ বার (সি. বো. '১৫)" },
+      { id:44, imp:'green', q:'পানাম নগরের সুদৃশ্য ইমারতগুলো তৈরি হয়েছে—', stmts:['i. ইউরোপীয় প্রকৌশল রীতিতে','ii. মোগল স্থাপত্য কৌশলে','iii. ডরিক রীতি অনুসরণে','নিচের কোনটি সঠিক?'], opts:['i','ii','i ও ii','i, ii ও iii'], ans:2, board:"১ বার (ঢা. বো. '১৯)" },
+      { id:45, imp:'green', q:'প্রাচীনকালে সোনারগাঁও ছিল—', stmts:['i. প্রশাসনিক শহর','ii. বিনোদনের জায়গা','iii. ব্যবসায় বাণিজ্যের কেন্দ্র','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:1, board:"১ বার (রা. বো. '১৯)" },
+      { id:46, imp:'green', q:'সোনারগাঁওয়ের স্থাপত্য নিদর্শন সরদার বাড়ি—', stmts:['i. একাধিক দালান নিয়ে গঠিত','ii. শিল্পাচার্য জয়নুল আবেদিন নির্মিত','iii. রঙিন ও কারুকাজ শোভিত','নিচের কোনটি সঠিক?'], opts:['i ও ii','ii ও iii','i ও iii','i, ii ও iii'], ans:2, board:"১ বার (দি. বো. '১৮)", warn:'ছাপা চিহ্ন ঝাপসা। তথ্য অনুযায়ী (গ) দিয়েছি, কিন্তু বইয়ে (ঘ) থাকতে পারে। মিলিয়ে নাও।' },
+      { id:47, imp:'green', stem:STEMS.mizan, q:'উদ্দীপকের কোন এলাকার কথা মনে করিয়ে দেয়?', opts:['পানাম নগর','সরদার বাড়ি','আহসান মঞ্জিল','উত্তরার গণভবন'], ans:0, board:"১ বার (কু. বো. '১৬)" },
+      { id:48, imp:'green', stem:STEMS.mizan, q:'উক্ত ভবনে আর যে বৈশিষ্ট্য বিদ্যমান—', stmts:['i. লম্বা বারান্দা','ii. রঙিন মোজাইক','iii. মুঘল স্থাপত্যের প্রভাব','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:2, board:"১ বার (কু. বো. '১৬)" },
+      { id:49, imp:'gray', q:'সোনারগাঁওয়ের পানাম নগরে রাস্তার উত্তর দিকে কয়টি ইমারত রয়েছে?', opts:['২৩টি','২৭টি','৩১টি','৩৩টি'], ans:2, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:50, imp:'gray', q:'সোনারগাঁওয়ের পানাম নগরে রাস্তার দক্ষিণ পাশে ইমারতের সংখ্যা কত?', opts:['১৮টি','২১টি','২৭টি','৩০টি'], ans:1, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:51, imp:'gray', q:'ঔপনিবেশিক যুগে স্থাপিত কোন বাড়িটিকে নিয়ে লোকশিল্প জাদুঘর স্থাপন করা হয়েছে?', opts:['সরদার বাড়ি','সেনবাড়ি','পোদ্দার বাড়ি','আনন্দ বাড়ি'], ans:0, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:52, imp:'gray', q:'মুক্তাগাছার জমিদার ময়মনসিংহে যে অনুপম সুন্দর প্রাসাদ তৈরি করেন তার নাম কী?', opts:['শশীলজ','শশীকুঞ্জ','শশীকুটির','শশীমঞ্জিল'], ans:0, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:53, imp:'gray', q:'শমসের গাজী সুড়ঙ্গ কোন জেলায় অবস্থিত?', opts:['ঢাকা','রাজশাহী','ফরিদপুর','ফেনী'], ans:3, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:54, imp:'gray', stem:STEMS.twin, q:'চিত্রের বাড়িটি নির্মিত হয় কত সালে?', opts:['১৮৯৫ সালে','১৯০০ সালে','১৯০১ সালে','১৯১০ সালে'], ans:2, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:55, imp:'gray', stem:STEMS.twin, q:'উক্ত বাড়ির ক্ষেত্রে যেসব তথ্য প্রযোজ্য তা হলো—', stmts:['i. এটি তৈরি হয়েছে দুটি বড় প্রাসাদকে নিয়ে','ii. একটি করিডোর বা লম্বা বারান্দা দিয়ে প্রাসাদ দুটি একে অপরের সঙ্গে যুক্ত হয়েছে','iii. দোতলা এ বাড়িটিতে আছে ৮০টি কক্ষ','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:0, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+
+      // পাঠ-৩ (56..82)
+      { id:56, imp:'blue', q:'তাসকিয়া রবীন্দ্রনাথ ঠাকুরের স্মৃতি বিজড়িত স্থানটি দেখার জন্য তার বাবার কাছে বায়না ধরল। তাসকিয়াকে কোথায় যেতে হবে?', opts:['আহসান মঞ্জিলে','ময়মনসিংহের মুক্তাগাছায়','কুষ্টিয়ার শিলাইদহে','রংপুরের তাজহাটে'], ans:2, board:"২ বার (সি. বো. '১৯; ব. বো. '১৯)" },
+      { id:57, imp:'green', q:'জাদুঘরে কোন শ্রেণির মানুষের জীবনযাত্রার পরিচয় পাওয়া যায়?', opts:['মধ্যবিত্ত','দরিদ্র','অভিজাত','শিক্ষিত'], ans:2, board:"১ বার (য. বো. '১৯)" },
+      { id:58, imp:'green', q:'জাতীয় জাদুঘরের প্রাপ্ত দ্রব্যাদি কোথা থেকে সংগ্রহ করা হয়?', opts:['মুক্তাগাছার জমিদার বাড়ি','তাজহাট জমিদার বাড়ি','দিঘাপতির জমিদার বাড়ি','সোনারগাঁওয়ের পানাম নগর'], ans:2, board:"১ বার (বোর্ডের নাম অস্পষ্ট, '১৯)" },
+      { id:59, imp:'green', q:'সরস্বতী ও বিষ্ণুমূর্তি, বাঘ ও ড্রাগনের মাথা ইত্যাদি স্থান পেয়েছে কোন জাদুঘরে?', opts:['ময়মনসিংহ জাদুঘরে','ময়নামতি জাদুঘরে','আহসান মঞ্জিল জাদুঘরে','তাজহাট জাদুঘরে'], ans:0, board:"১ বার (চ. বো. '১৮)" },
+      { id:60, imp:'green', q:'রবীন্দ্রনাথের কুঠিবাড়ি কোথায়?', opts:['ঢাকায়','যশোর','কুষ্টিয়ায়','ময়মনসিংহে'], ans:2, board:"১ বার (ঢা. বো. '১৭)" },
+      { id:61, imp:'green', q:'বলধার জমিদার কে ছিলেন?', opts:['কুমার গৌরব চৌধুরী','আশীষ ভদ্র চৌধুরী','নরেন্দ্র নারায়ণ রায় চৌধুরী','অজিত রায় চৌধুরী'], ans:2, board:"১ বার (রা. বো. '১৭)" },
+      { id:62, imp:'green', q:'কোন প্রত্ননিদর্শনটি বাংলাদেশের উত্তরাঞ্চলে অবস্থিত?', opts:['সরদার বাড়ি','তাজহাট জমিদার বাড়ি','বালিয়াটির জমিদার বাড়ি','হাসিময় সেনের বাড়ি'], ans:1, board:"১ বার (ব. বো. '১৭)" },
+      { id:63, imp:'green', q:'শিলাইদহ কোন জেলায় অবস্থিত?', opts:['পাবনা','দিনাজপুর','কুষ্টিয়া','নাটোর'], ans:2, board:"১ বার (ঢা. বো. '১৮)" },
+      { id:64, imp:'green', q:'ময়মনসিংহ জাদুঘরে বেশি প্রত্নসম্পদ রয়েছে—', opts:['তাজহাটের জমিদারদের','মুক্তাগাছার জমিদারদের','ঢাকার জমিদারদের','বালিয়াটি জমিদারদের'], ans:1, board:"১ বার (ব. বো. '১৬)" },
+      { id:65, imp:'green', q:'সিফাত প্রত্নসম্পদ সংরক্ষিত আছে এমন একটি স্থানে গিয়ে হরিণের মাথা দেখে বেশ অবাক হয়। তার দেখা স্থানটি হলো—', opts:['ময়মনসিংহ জাদুঘর','জাতীয় জাদুঘর','রবীন্দ্রনাথের কুঠিবাড়ি','রংপুরের তাজহাট প্রাসাদ'], ans:0, board:"১ বার (ঢা. বো. '১৮)" },
+      { id:66, imp:'green', q:'রীমা একটি সংগ্রহশালায় যায়, সেখানে সে সংস্কৃত ও আরবি ভাষায় লেখা পাণ্ডুলিপি দেখতে পায়। রীমার দেখা সংগ্রহশালাটি কোথায় অবস্থিত?', opts:['রংপুরে','দিনাজপুরে','শিলাইদহে','ময়মনসিংহ'], ans:0, board:"১ বার (কু. বো. '১২)" },
+      { id:67, imp:'green', stem:STEMS.riya, q:'রিয়া তার বাবার সাথে কোথায় গিয়েছিল?', opts:['কার্জন হলে','আহসান মঞ্জিলে','পানাম নগরে','সরদার বাড়িতে'], ans:1, board:"১ বার (য. বো. '১৯)" },
+      { id:68, imp:'green', stem:STEMS.riya, q:'দিয়াকে তার মা কোন ভবন পরিদর্শনে নিয়ে যান?', opts:['ললিতকলা একাডেমি','বাংলা একাডেমি','জাতীয় জাদুঘর','জাতীয় গ্রন্থাগার'], ans:2, board:"১ বার (য. বো. '১৯)" },
+      { id:69, imp:'green', stem:STEMS.riya, q:'রিয়া ও দিয়াকে এ ধরনের ভবন পরিদর্শনে নিয়ে যাওয়ার কারণ হলো—', stmts:['i. বিখ্যাত ব্যক্তিদের ব্যবহার্য দ্রব্যাদি প্রদর্শন','ii. ইতিহাস ও ঐতিহ্যের সাথে পরিচয় করানো','iii. পূর্ববর্তী আমলের ঐতিহ্যকে পরবর্তী প্রজন্মে পৌঁছে দেওয়া','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:3, board:"১ বার (য. বো. '১৯)" },
+      { id:70, imp:'green', stem:STEMS.rita, q:'রিতার বাবা রিতাকে কোন ভবনে নিয়ে যান?', opts:['শিল্পকলা একাডেমি','বাংলাদেশ জাতীয় জাদুঘর','বাংলা একাডেমি','জাতীয় গ্রন্থাগার'], ans:1, board:"১ বার (রা. বো. '১৮)" },
+      { id:71, imp:'green', stem:STEMS.rita, q:'রিতাকে এ ভবনে নেওয়ার কারণ—', stmts:['i. জমিদারদের ব্যবহার্য দ্রব্যাদি দেখানো','ii. ইতিহাসের চরিত্রের সাথে পরিচিতি করানো','iii. বিভিন্ন আমলের ইতিহাসকে পরবর্তী প্রজন্মের কাছে পৌঁছে দেওয়া','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:3, board:"১ বার (রা. বো. '১৮)" },
+      { id:72, imp:'green', stem:STEMS.adnan, q:'আদনান বাবার সাথে কোথায় গিয়েছিল?', opts:['লোকশিল্প যাদুঘরে','তাজহাট যাদুঘরে','ময়মনসিংহ যাদুঘরে','জাতীয় যাদুঘরে'], ans:3, board:"১ বার (চ. বো. '১৭)" },
+      { id:73, imp:'green', stem:STEMS.adnan, q:'উক্ত প্রতিষ্ঠানের সাথে প্রযোজ্য তথ্য হলো—', stmts:['i. এখানে প্রত্নসম্পদ রাখা আছে','ii. আমরা ঐতিহ্য সম্পর্কে জানতে পারি','iii. আধুনিক আবিষ্কার রাখা আছে','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:0, board:"১ বার (চ. বো. '১৭)" },
+      { id:74, imp:'green', stem:STEMS.bithi, q:'বীথির দেখা শিল্পকর্ম, মুদ্রা ও আসবাবপত্র হলো—', opts:['বনজ সম্পদ','প্রত্নসম্পদ','প্রাণী সম্পদ','প্রাকৃতিক সম্পদ'], ans:1, board:"১ বার (য. বো. '১৬)" },
+      { id:75, imp:'green', stem:STEMS.bithi, q:'অনুচ্ছেদে বর্ণিত উপকরণের মাধ্যমে—', stmts:['i. ইতিহাস সম্পর্কে জানা সম্ভব','ii. বিদেশিদের রাজ্যবিস্তারের নীতি জানা যায়','iii. প্রাচীন ঐতিহ্য সম্পর্কে বিশেষ জ্ঞান লাভ হয়','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:2, board:"১ বার (য. বো. '১৬)" },
+      { id:76, imp:'green', stem:STEMS.othoi, q:'অথৈ তার মায়ের সাথে কোন জাদুঘরে গিয়েছিল?', opts:['জাতীয়','তাজহাট','ময়মনসিংহ','লোকশিল্প'], ans:2, board:'১ বার (যশোর বোর্ড)' },
+      { id:77, imp:'green', stem:STEMS.othoi, q:'উক্ত জাদুঘর সম্পর্কে যা যথার্থ—', stmts:['i. প্রত্ননিদর্শন দেখা যায়','ii. প্রত্নতত্ত্ব বিভাগ এটি পরিচালনা করে','iii. ঐতিহ্য সম্পর্কে ধারণা লাভ','নিচের কোনটি সঠিক?'], opts:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'], ans:3, board:'১ বার (যশোর বোর্ড)' },
+      { id:78, imp:'gray', q:'বাংলাদেশের জাতীয় জাদুঘরটি কোথায় অবস্থিত?', opts:['ঢাকার শাহবাগে','ঢাকার মিরপুরে','ঢাকার লালবাগে','ঢাকার মতিঝিলে'], ans:0, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:79, imp:'gray', q:'আঞ্চলিক জাদুঘর কোনটি?', opts:['জাতীয় জাদুঘর','চারু ও কারুশিল্প জাদুঘর','মুক্তিযুদ্ধ জাদুঘর','ময়মনসিংহ জাদুঘর'], ans:3, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:80, imp:'gray', q:'কত সালে ময়মনসিংহ জাদুঘর প্রতিষ্ঠিত হয়?', opts:['১৯৬৭ সালে','১৯৬৮ সালে','১৯৬৯ সালে','১৯৭০ সালে'], ans:2, board:'বোর্ড ট্যাগ নেই (অনুশীলন)' },
+      { id:81, imp:'gray', q:'ময়মনসিংহ জাদুঘরে সংগৃহীত দ্রব্যসামগ্রীর মধ্যে কোথাকার জমিদারদের প্রত্ননিদর্শনই সংখ্যায় বেশি?', opts:['গৌরীপুরের','মুক্তাগাছার','শেরপুরের','কিশোরগঞ্জের'], ans:1, board:'বোর্ড ট্যাগ নেই (অনুশীলন)', warn:'ছাপা চিহ্ন ঝাপসা। ৬৪ নং প্রশ্নের সাথে মিলিয়ে (খ) দিয়েছি। বইয়ে দেখে নিও।' },
+      { id:82, imp:'gray', q:'তাজহাট জমিদারদের প্রাসাদে নিচের কোনটি রয়েছে?', opts:['খেলার মাঠ','পুকুর','পাণ্ডুলিপি','মঠ'], ans:2, board:'বোর্ড ট্যাগ নেই (অনুশীলন)', warn:'ছাপা চিহ্ন ঝাপসা। ৬৬ নং প্রশ্নের (পাণ্ডুলিপি) সাথে মিল রেখে (গ) দিয়েছি। বইয়ে দেখে নিও।' }
+    ];
+
+    /* ================= 22 SLIDE DEFINITIONS ================= */
+    const SLIDE_DEFS = [
+      { type:'cover', lesson:'সূচনা', title:'ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য', badge:'৮২ MCQ', sim:'hero_dome', simTitle:'3D প্রত্নতাত্ত্বিক গম্বুজ ও স্তম্ভ', fact:'ঔপনিবেশিক স্থাপত্য শৈলী' },
+
+      // পাঠ-১ (২৫টি)
+      { lesson:'পাঠ-১', title:'ঢাকা শহরের প্রত্ননিদর্শন (০১–০৪)', badge:'লাল ও নীল', q:[1,2,3,4], sim:'ahsan', simTitle:'3D আহসান মঞ্জিল ও বুড়িগঙ্গা', fact:'বুড়িগঙ্গার তীরে ঐতিহাসিক প্রাসাদ' },
+      { lesson:'পাঠ-১', title:'ঢাকা শহরের প্রত্ননিদর্শন (০৫–০৮)', badge:'নীল ও সবুজ', q:[5,6,7,8], sim:'monument', simTitle:'3D আন্টাঘর ময়দান স্মৃতিস্তম্ভ', fact:'ভিক্টোরিয়া পার্ক · ১৮৫৭ স্মৃতি' },
+      { lesson:'পাঠ-১', title:'ডরিক রীতি ও রোজ গার্ডেন (০৯–১২)', badge:'১ বার', q:[9,10,11,12], sim:'doric', simTitle:'3D গ্রিক ডরিক স্তম্ভ ও সমাধিসৌধ', fact:'প্রাচীন গ্রিসের ডরিক রীতি' },
+      { lesson:'পাঠ-১', title:'সমাধিসৌধ, মসজিদ ও গির্জা (১৩–১৬)', badge:'১ বার', q:[13,14,15,16], sim:'church', simTitle:'3D আর্মেনিয়ান গির্জা (১৭৮১)', fact:'ঢাকার পুরানো গির্জা · ১৭৮১' },
+      { lesson:'পাঠ-১', title:'মন্দির ও অনুশীলন প্রশ্ন (১৭–২১)', badge:'মিশ্র', q:[17,18,19,20,21], sim:'imambara', simTitle:'3D ধর্মীয় ইমারত ও গম্বুজ', fact:'ঢাকেশ্বরী · ইমামবাড়া · হলিক্রস' },
+      { lesson:'পাঠ-১', title:'কার্জন হল ও পাঠ-১ সমাপ্তি (২২–২৫)', badge:'অনুশীলন', q:[22,23,24,25], sim:'curzon', simTitle:'3D কার্জন হল ফ্যাসাড', fact:'ঢাকার চমৎকার ঔপনিবেশিক ইমারত' },
+
+      // পাঠ-২ (৩০টি)
+      { lesson:'পাঠ-২', title:'ঢাকার বাইরের প্রত্ননিদর্শন (২৬–২৯)', badge:'সর্বোচ্চ · ৩+', q:[26,27,28,29], sim:'panam', simTitle:'3D পানাম নগর ও পরিখা', fact:'মোট ৫২টি ঐতিহাসিক ইমারত' },
+      { lesson:'পাঠ-২', title:'সোনারগাঁও ও সরদার বাড়ি (৩০–৩৩)', badge:'২ ও ১ বার', q:[30,31,32,33], sim:'sardar', simTitle:'3D বড় সরদার বাড়ি (৭০ কক্ষ)', fact:'বাংলাদেশ লোকশিল্প জাদুঘর' },
+      { lesson:'পাঠ-২', title:'শশীলজ, বালিয়াটি ও গণভবন (৩৪–৩৭)', badge:'১ বার', q:[34,35,36,37], sim:'shashi', simTitle:'3D শশীলজ প্রাসাদ ও পুকুরঘাট', fact:'ময়মনসিংহের অনুপম প্রাসাদ' },
+      { lesson:'পাঠ-২', title:'পানাম নগর ইতিহাস ও সাজসজ্জা (৩৮–৪১)', badge:'১ বার', q:[38,39,40,41], sim:'map', simTitle:'3D বাংলাদেশের প্রত্ন মানচিত্র', fact:'ঢাকা · সোনারগাঁও · নাটোর · রংপুর' },
+      { lesson:'পাঠ-২', title:'পরিখা, দিঘাপাতিয়া ও বহুপদী (৪২–৪৫)', badge:'১ বার', q:[42,43,44,45], sim:'moat', simTitle:'3D পরিখা ও সেতুযুক্ত প্রাসাদ', fact:'নিরাপত্তার জন্য চারপাশে পরিখা' },
+      { lesson:'পাঠ-২', title:'সরদার বাড়ি ও মিজানের উদ্দীপক (৪৬–৪৮)', badge:'উদ্দীপক', q:[46,47,48], sim:'arch', simTitle:'3D ইউরোপীয়–মুঘল খিলান', fact:'লম্বা বারান্দা ও রঙিন মোজাইক' },
+      { lesson:'পাঠ-২', title:'পানাম উত্তর–দক্ষিণ ও অনুশীলন (৪৯–৫২)', badge:'অনুশীলন', q:[49,50,51,52], sim:'panam_count', simTitle:'3D পানাম ইমারত গণনা (৩১+২১)', fact:'উত্তরে ৩১টি · দক্ষিণে ২১টি = ৫২টি' },
+      { lesson:'পাঠ-২', title:'শমসের গাজী ও ১৯০১ প্রাসাদ (৫৩–৫৫)', badge:'অনুশীলন', q:[53,54,55], sim:'twin', simTitle:'3D দুটি প্রাসাদ ও সংযোগ করিডোর', fact:'নির্মিত: ১৯০১ সাল' },
+
+      // পাঠ-৩ (২৭টি)
+      { lesson:'পাঠ-৩', title:'জাদুঘরে সংরক্ষিত প্রত্নসম্পদ (৫৬–৫৯)', badge:'২ ও ১ বার', q:[56,57,58,59], sim:'kuthibari', simTitle:'3D শিলাইদহ রবীন্দ্র কুঠিবাড়ি', fact:'কুষ্টিয়ার ঐতিহাসিক স্মৃতিস্থান' },
+      { lesson:'পাঠ-৩', title:'কুঠিবাড়ি, বলধার ও তাজহাট (৬০–৬৩)', badge:'১ বার', q:[60,61,62,63], sim:'tajhat', simTitle:'3D তাজহাট জমিদার প্রাসাদ', fact:'উত্তরাঞ্চলের অন্যতম প্রত্ননিদর্শন' },
+      { lesson:'পাঠ-৩', title:'ময়মনসিংহ ও পাণ্ডুলিপি (৬৪–৬৭)', badge:'১ বার', q:[64,65,66,67], sim:'artifacts', simTitle:'3D পাণ্ডুলিপি ও প্রাচীন মুদ্রা', fact:'সংস্কৃত ও আরবি পাণ্ডুলিপি' },
+      { lesson:'পাঠ-৩', title:'রিয়া–দিয়া ও রিতার উদ্দীপক (৬৮–৭১)', badge:'উদ্দীপক', q:[68,69,70,71], sim:'museum', simTitle:'3D বাংলাদেশ জাতীয় জাদুঘর', fact:'অবস্থান: ঢাকার শাহবাগ' },
+      { lesson:'পাঠ-৩', title:'আদনান ও বীথির উদ্দীপক (৭২–৭৫)', badge:'উদ্দীপক', q:[72,73,74,75], sim:'gallery', simTitle:'3D প্রত্নসম্পদ গ্যালারি', fact:'মুদ্রা · ভাস্কর্য · আসবাবপত্র' },
+      { lesson:'পাঠ-৩', title:'অথৈর উদ্দীপক ও জাতীয় জাদুঘর (৭৬–৭৯)', badge:'মিশ্র', q:[76,77,78,79], sim:'mymensingh', simTitle:'3D ময়মনসিংহ আঞ্চলিক জাদুঘর', fact:'প্রতিষ্ঠা: ১৯৬৯ সাল' },
+      { lesson:'পাঠ-৩', title:'অনুশীলন সমাপ্তি ও পরিসংখ্যান (৮০–৮২)', badge:'সমাপনী', q:[80,81,82], sim:'chart', simTitle:'3D ৮২ MCQ পরিসংখ্যান চার্ট', fact:'পাঠ-১: ২৫ · পাঠ-২: ৩০ · পাঠ-৩: ২৭' }
+    ];
+
+    const totalSlides = SLIDE_DEFS.length;
+    let currentSlide = 1;
+    let drawerFilter = 'ALL';
+
+    /* ================= BUILD DOM ================= */
+    function renderMCQCard(qObj) {
+      const imp = IMP_META[qObj.imp] || IMP_META.gray;
+      const stemHtml = qObj.stem ? `<div class="mcq-stem"><strong>উদ্দীপক:</strong> ${qObj.stem}</div>` : '';
+      const stmtsHtml = qObj.stmts ? `<div class="mcq-stmts">${qObj.stmts.map(s => `<div>${s}</div>`).join('')}</div>` : '';
+      const optsHtml = qObj.opts.map((opt, idx) => `
+        <button type="button" class="opt-btn ${idx === qObj.ans ? 'is-correct' : ''}" onclick="pickOption(this, ${idx === qObj.ans}, ${qObj.id})">
+          <span class="opt-lbl">(${OPT_LABELS[idx]})</span>
+          <span>${opt}</span>
+          <span class="opt-check">✓</span>
+        </button>`).join('');
+      const warnHtml = qObj.warn ? `<div class="mcq-warn">⚠ ${qObj.warn}</div>` : '';
+
+      return `
+        <article class="mcq-card ${imp.cls}" data-qid="${qObj.id}">
+          <div class="mcq-top">
+            <span class="imp-pill ${imp.pill}">● ${imp.label}</span>
+            <button type="button" class="mcq-reveal-btn" onclick="toggleCardAnswer(this)">👁 উত্তর</button>
+          </div>
+          ${stemHtml}
+          <div class="hisab-q"><span class="q-num">${toBn(qObj.id)}.</span>${qObj.q}${stmtsHtml}</div>
+          <div class="opts-grid">${optsHtml}</div>
+          <div class="mcq-meta-row">
+            <div class="mcq-board">${qObj.board}</div>
+            ${warnHtml}
+          </div>
+        </article>`;
+    }
+
+    function buildSlidesDOM() {
+      const vp = document.getElementById('slides-viewport');
+      const dots = document.getElementById('progress-dots');
+      vp.innerHTML = '';
+      dots.innerHTML = '';
+
+      SLIDE_DEFS.forEach((def, idx) => {
+        const sNum = idx + 1;
+        const sec = document.createElement('section');
+        sec.className = 'slide' + (sNum === 1 ? ' active' : '');
+        sec.dataset.slide = sNum;
+        sec.dataset.lecture = def.lesson;
+        sec.dataset.title = def.title;
+
+        let leftHtml = '';
+        if (def.type === 'cover') {
+          leftHtml = `
+            <div class="cover-hero">
+              <div class="cover-kicker">বাংলাদেশ ও বিশ্বপরিচয় · অষ্টম শ্রেণি · দ্বিতীয় অধ্যায়</div>
+              <h1 class="cover-big-title">ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য</h1>
+              <div class="cover-sub">পাঠভিত্তিক সম্পূর্ণ MCQ সংকলন (পাঠ-১, পাঠ-২ ও পাঠ-৩ · মোট ৮২টি প্রশ্ন, রঙিন গুরুত্ব ও ইন্টারেক্টিভ উত্তরসহ)</div>
+              <div class="cover-author">সংকলন: ফাহিম ভাই · স্মার্টবোর্ড 3D সংস্করণ</div>
+            </div>
+            <div class="legend-grid">
+              <div class="legend-card r"><div class="lg-num">৬টি</div><div class="lg-lbl">লাল · ৩+ বার</div></div>
+              <div class="legend-card b"><div class="lg-num">৭টি</div><div class="lg-lbl">নীল · ২ বার</div></div>
+              <div class="legend-card g"><div class="lg-num">৪৯টি</div><div class="lg-lbl">সবুজ · ১ বার</div></div>
+              <div class="legend-card s"><div class="lg-num">২০টি</div><div class="lg-lbl">ধূসর · বোর্ড ট্যাগ নেই</div></div>
+            </div>
+            <div class="lesson-cards">
+              <button class="lesson-jump-card" type="button" onclick="goToSlide(2)">
+                <div class="lj-tag">পাঠ-১ · মোট ২৫টি</div>
+                <div class="lj-name">ঢাকা শহরের প্রত্ননিদর্শন (অধ্যায় সূচনাসহ)</div>
+                <div class="lj-meta">৩+ বার: ২টি · ২ বার: ৪টি<br>১ বার: ১১টি · অনুশীলন: ৮টি</div>
+                <div class="lj-go">শুরু করুন →</div>
+              </button>
+              <button class="lesson-jump-card" type="button" onclick="goToSlide(8)">
+                <div class="lj-tag">পাঠ-২ · মোট ৩০টি</div>
+                <div class="lj-name">ঢাকার বাইরের প্রত্ননিদর্শন</div>
+                <div class="lj-meta">৩+ বার: ৪টি · ২ বার: ২টি<br>১ বার: ১৭টি · অনুশীলন: ৭টি</div>
+                <div class="lj-go">শুরু করুন →</div>
+              </button>
+              <button class="lesson-jump-card" type="button" onclick="goToSlide(16)">
+                <div class="lj-tag">পাঠ-৩ · মোট ২৭টি</div>
+                <div class="lj-name">জাদুঘরে সংরক্ষিত প্রত্নসম্পদ</div>
+                <div class="lj-meta">২ বার: ১টি · ১ বার: ২১টি<br>অনুশীলন: ৫টি</div>
+                <div class="lj-go">শুরু করুন →</div>
+              </button>
+            </div>`;
+        } else {
+          const cards = def.q.map(id => renderMCQCard(MCQS[id - 1])).join('');
+          const gridCls = def.q.length === 3 ? 'mcq-grid three-items' : (def.q.length === 5 ? 'mcq-grid' : 'mcq-grid');
+          leftHtml = `
+            <div class="slide-header-row">
+              <h1 class="slide-title"><span class="num-badge">${def.lesson}</span> ${def.title}</h1>
+              <span class="rule-pill">${def.badge}</span>
+            </div>
+            <div class="${gridCls}">${cards}</div>`;
+        }
+
+        sec.innerHTML = `
+          <div class="content-col">${leftHtml}</div>
+          <div class="sim-col">
+            <div class="sim-well">
+              <div class="sim-header">
+                <span class="sim-title">🧊 ${def.simTitle}</span>
+                <span class="sim-hint">ড্র্যাগ · জুম</span>
+              </div>
+              <div class="sim-canvas-host" id="sim-host-${sNum}">
+                <div class="sim-badge-overlay"><span class="gold">${def.lesson}</span> · <span class="cyan">${def.fact}</span></div>
+              </div>
+              <div class="sim-controls-bar">
+                <button class="sim-btn active" type="button" onclick="toggleSpin(${sNum}, this)">⟳ ঘূর্ণন</button>
+                <button class="sim-btn" type="button" onclick="resetCam(${sNum})">↺ রিসেট</button>
+                <span class="sim-fact-strip">স্লাইড ${toBn(sNum)} / ${toBn(totalSlides)}</span>
+              </div>
+            </div>
+          </div>`;
+
+        vp.appendChild(sec);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot-btn' + (sNum === 1 ? ' active' : '');
+        dot.title = `${toBn(sNum)}: ${def.title}`;
+        dot.onclick = () => goToSlide(sNum);
+        dots.appendChild(dot);
+      });
+
+      renderDrawerList();
+    }
+
+    function renderDrawerList() {
+      const list = document.getElementById('drawer-list');
+      list.innerHTML = '';
+      SLIDE_DEFS.forEach((def, idx) => {
+        const sNum = idx + 1;
+        if (drawerFilter !== 'ALL' && def.lesson !== drawerFilter) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'drawer-item' + (sNum === currentSlide ? ' active' : '');
+        btn.innerHTML = `<span class="d-num">${toBn(sNum)}</span><span>${def.title}</span><span class="d-tag">${def.lesson}</span>`;
+        btn.onclick = () => {
+          goToSlide(sNum);
+          toggleDrawer(false);
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function filterDrawer(lesson, btn) {
+      drawerFilter = lesson;
+      btn.parentElement.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDrawerList();
+    }
+
+    /* ================= INTERACTIVE MCQ QUIZ LOGIC ================= */
+    function pickOption(btn, isCorrect) {
+      const card = btn.closest('.mcq-card');
+      card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('picked-correct', 'picked-wrong'));
+      if (isCorrect) {
+        btn.classList.add('picked-correct');
+        card.classList.add('revealed');
+        const rbtn = card.querySelector('.mcq-reveal-btn');
+        if (rbtn) rbtn.textContent = '🙈 লুকান';
+      } else {
+        btn.classList.add('picked-wrong');
+      }
+      syncRevealButtonLabel();
+    }
+
+    function toggleCardAnswer(btn) {
+      const card = btn.closest('.mcq-card');
+      const rev = card.classList.toggle('revealed');
+      btn.textContent = rev ? '🙈 লুকান' : '👁 উত্তর';
+      if (!rev) {
+        card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('picked-correct', 'picked-wrong'));
+      }
+      syncRevealButtonLabel();
+    }
+
+    function toggleSlideAnswers() {
+      const sl = document.querySelector(`.slide[data-slide="${currentSlide}"]`);
+      if (!sl) return;
+      const cards = sl.querySelectorAll('.mcq-card');
+      if (!cards.length) return;
+      const allRevealed = Array.from(cards).every(c => c.classList.contains('revealed'));
+      cards.forEach(c => {
+        c.classList.toggle('revealed', !allRevealed);
+        const rbtn = c.querySelector('.mcq-reveal-btn');
+        if (rbtn) rbtn.textContent = !allRevealed ? '🙈 লুকান' : '👁 উত্তর';
+        if (allRevealed) {
+          c.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('picked-correct', 'picked-wrong'));
+        }
+      });
+      syncRevealButtonLabel();
+    }
+
+    function syncRevealButtonLabel() {
+      const sl = document.querySelector(`.slide[data-slide="${currentSlide}"]`);
+      const btn = document.getElementById('btn-reveal-slide');
+      const lbl = document.getElementById('reveal-slide-label');
+      if (!sl || !btn || !lbl) return;
+      const cards = sl.querySelectorAll('.mcq-card');
+      if (!cards.length) {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = 'inline-flex';
+      const allRevealed = Array.from(cards).every(c => c.classList.contains('revealed'));
+      lbl.textContent = allRevealed ? 'উত্তর লুকান' : 'উত্তর দেখান';
+    }
+
+    /* ================= NAVIGATION ================= */
+    function goToSlide(n) {
+      currentSlide = Math.max(1, Math.min(totalSlides, n));
+      document.querySelectorAll('.slide').forEach(sl => {
+        sl.classList.toggle('active', Number(sl.dataset.slide) === currentSlide);
+      });
+      const def = SLIDE_DEFS[currentSlide - 1];
+      document.getElementById('lecture-tag').textContent = def.lesson;
+      document.getElementById('slide-counter').textContent = `${toBn(currentSlide)} / ${toBn(totalSlides)}`;
+      document.querySelectorAll('.dot-btn').forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentSlide));
+      renderDrawerList();
+      syncRevealButtonLabel();
+      ensureScene(currentSlide);
+      setTimeout(() => resizeThree(), 40);
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    function toggle3D() {
+      const stage = document.getElementById('slide-stage');
+      const lbl = document.getElementById('toggle-3d-label');
+      const isHidden = stage.classList.toggle('hide-3d');
+      if (lbl) lbl.textContent = isHidden ? '3D দেখান' : '3D হাইড';
+      if (!isHidden) {
+        setTimeout(() => resizeThree(), 80);
+      }
+    }
+
+    function toggleDrawer(force) {
+      const bd = document.getElementById('drawer-backdrop');
+      if (typeof force === 'boolean') bd.classList.toggle('open', force);
+      else bd.classList.toggle('open');
+    }
+    function closeDrawerOnBackdrop(e) { if (e.target.id === 'drawer-backdrop') toggleDrawer(false); }
+
+    function toggleFullscreen() {
+      const stage = document.getElementById('slide-stage');
+      if (!document.fullscreenElement) {
+        if (stage.requestFullscreen) stage.requestFullscreen().catch(() => stage.classList.toggle('theater-mode'));
+        else stage.classList.toggle('theater-mode');
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+      setTimeout(() => resizeThree(), 120);
+    }
+
+    document.addEventListener('fullscreenchange', () => setTimeout(() => resizeThree(), 120));
+    window.addEventListener('resize', () => resizeThree());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
+      else if (e.key === 'Escape') toggleDrawer(false);
+    });
+
+    /* Touch Swipe */
+    let swX = 0, swY = 0, swOn = false;
+    const vpEl = document.getElementById('slides-viewport');
+    vpEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.sim-canvas-host') || e.target.closest('.sim-controls-bar')) { swOn = false; return; }
+      if (e.touches.length === 1) { swOn = true; swX = e.touches[0].clientX; swY = e.touches[0].clientY; }
+    }, { passive: true });
+    vpEl.addEventListener('touchend', (e) => {
+      if (!swOn || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - swX;
+      const dy = e.changedTouches[0].clientY - swY;
+      swOn = false;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) { dx < 0 ? nextSlide() : prevSlide(); }
+    }, { passive: true });
+
+    /* ================= THREE.JS HERITAGE ARCHITECTURAL ENGINE ================= */
+    const HAS_THREE = typeof window.THREE !== 'undefined';
+    const sceneRegistry = {};
+
+    function mat(color, opts = {}) {
+      return new THREE.MeshStandardMaterial({
+        color,
+        roughness: opts.r !== undefined ? opts.r : 0.45,
+        metalness: opts.m !== undefined ? opts.m : 0.2,
+        emissive: opts.em !== undefined ? opts.em : 0x000000,
+        emissiveIntensity: opts.ei || 0,
+        transparent: Boolean(opts.op),
+        opacity: opts.op || 1
+      });
+    }
+
+    function addBox(parent, w, h, d, color, x = 0, y = 0, z = 0, opts = {}) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
+      m.position.set(x, y, z);
+      parent.add(m);
+      return m;
+    }
+
+    function addCyl(parent, rt, rb, h, seg, color, x = 0, y = 0, z = 0, opts = {}) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, opts));
+      m.position.set(x, y, z);
+      parent.add(m);
+      return m;
+    }
+
+    function addDome(parent, rad, color, x = 0, y = 0, z = 0, opts = {}) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(color, opts));
+      m.position.set(x, y, z);
+      parent.add(m);
+      return m;
+    }
+
+    function makeLabel(text, color = '#f4efe6', scale = 1.0) {
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 140;
+      const cx = cv.getContext('2d');
+      cx.font = '700 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
+      const w = Math.min(480, Math.max(120, cx.measureText(text).width + 52));
+      const x = (512 - w) / 2;
+      cx.fillStyle = 'rgba(10,16,29,0.82)';
+      cx.strokeStyle = color;
+      cx.lineWidth = 4;
+      cx.beginPath();
+      cx.roundRect ? cx.roundRect(x, 26, w, 88, 18) : cx.rect(x, 26, w, 88);
+      cx.fill(); cx.stroke();
+      cx.fillStyle = color;
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(text, 256, 72);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false }));
+      sp.scale.set(2.8 * scale, 0.76 * scale, 1);
+      return sp;
+    }
+
+    function buildHeritageModel(kind, grp) {
+      switch (kind) {
+        case 'hero_dome':
+        case 'ahsan': {
+          // Ahsan Manzil iconic pink palace + Buriganga river
+          addBox(grp, 9.5, 0.14, 2.8, 0x1e5c82, 0, 0.04, 2.9, { r: 0.15, m: 0.4, em: 0x14415e, ei: 0.35 });
+          addBox(grp, 8.8, 0.35, 3.6, 0x3b4861, 0, 0.18, -0.3);
+          addBox(grp, 6.2, 1.85, 2.2, 0xc76d85, 0, 1.25, -0.3);
+          addBox(grp, 6.45, 0.18, 2.45, 0xf4efe6, 0, 2.22, -0.3);
+          for (let i = -2.4; i <= 2.4; i += 0.96) addCyl(grp, 0.11, 0.12, 1.75, 12, 0xf4efe6, i, 1.22, 0.85);
+          // Grand central drum & dome
+          addCyl(grp, 0.95, 1.05, 0.85, 24, 0xd8839a, 0, 2.72, -0.3);
+          addDome(grp, 0.96, 0xf4efe6, 0, 3.12, -0.3, { r: 0.3 });
+          addCyl(grp, 0.03, 0.06, 0.75, 10, 0xdfaa5b, 0, 4.35, -0.3, { m: 0.8 });
+          // Grand front stairs
+          for (let s = 0; s < 5; s++) addBox(grp, 1.6, 0.14, 0.28, 0xe8dfd1, 0, 0.38 + s * 0.16, 1.9 - s * 0.22);
+          const lbl = makeLabel(kind === 'ahsan' ? 'আহসান মঞ্জিল · বুড়িগঙ্গা' : 'ঔপনিবেশিক স্থাপত্য', '#dfaa5b', 0.95);
+          lbl.position.set(0, 5.2, 0); grp.add(lbl);
+          break;
+        }
+        case 'monument': {
+          // Bahadur Shah / Antaghor Maydan Memorial Obelisk
+          addCyl(grp, 3.0, 3.3, 0.3, 32, 0x263650, 0, 0.15, 0);
+          addCyl(grp, 2.1, 2.3, 0.36, 8, 0xd9d2c5, 0, 0.48, 0);
+          addBox(grp, 1.15, 0.9, 1.15, 0xf4efe6, 0, 1.08, 0);
+          addCyl(grp, 0.2, 0.56, 3.8, 4, 0xe8dfd1, 0, 3.4, 0);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.55, 4), mat(0xdfaa5b, { m: 0.7 }));
+          cap.position.set(0, 5.55, 0); cap.rotation.y = Math.PI / 4; grp.add(cap);
+          const lbl = makeLabel('আন্টাঘর ময়দান (ভিক্টোরিয়া পার্ক)', '#7cc4e8', 0.9);
+          lbl.position.set(0, 6.3, 0); grp.add(lbl);
+          break;
+        }
+        case 'doric': {
+          // Greek Doric Memorial Temple (TSC Dhaka)
+          addBox(grp, 4.6, 0.35, 3.8, 0xd2cabd, 0, 0.18, 0);
+          addBox(grp, 4.0, 0.28, 3.2, 0xe6dfd3, 0, 0.48, 0);
+          const xs = [-1.45, -0.48, 0.48, 1.45];
+          const zs = [-1.1, 1.1];
+          xs.forEach(x => zs.forEach(z => {
+            addCyl(grp, 0.17, 0.22, 2.4, 16, 0xf4efe6, x, 1.82, z);
+            addBox(grp, 0.46, 0.14, 0.46, 0xdfaa5b, x, 3.06, z);
+          }));
+          addBox(grp, 4.1, 0.4, 3.2, 0xf4efe6, 0, 3.34, 0);
+          const roofShape = new THREE.Shape();
+          roofShape.moveTo(-2.15, 0); roofShape.lineTo(2.15, 0); roofShape.lineTo(0, 0.95); roofShape.closePath();
+          const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape, { depth: 3.3, bevelEnabled: false }), mat(0xd8c6a6));
+          ped.position.set(0, 3.54, -1.65); grp.add(ped);
+          const lbl = makeLabel('ডরিক রীতি · গ্রিক সমাধিসৌধ', '#dfaa5b', 0.92);
+          lbl.position.set(0, 5.15, 0); grp.add(lbl);
+          break;
+        }
+        case 'church': {
+          // Armenian Church (1781)
+          addBox(grp, 4.6, 0.22, 6.2, 0x2a3852, 0, 0.11, 0);
+          addBox(grp, 2.8, 2.1, 4.2, 0xf0eadc, 0, 1.25, -0.3);
+          const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 2.25, 1.0, 4), mat(0xb86452));
+          roof.rotation.y = Math.PI / 4; roof.scale.set(1.0, 1.0, 1.5); roof.position.set(0, 2.8, -0.3); grp.add(roof);
+          addBox(grp, 1.15, 3.8, 1.15, 0xf4efe6, 0, 2.1, 2.05);
+          addBox(grp, 0.9, 1.0, 0.9, 0xdfaa5b, 0, 4.45, 2.05);
+          const spire = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.2, 4), mat(0x3a4a63));
+          spire.position.set(0, 5.55, 2.05); spire.rotation.y = Math.PI / 4; grp.add(spire);
+          const lbl = makeLabel('আর্মেনিয়ান গির্জা (১৭৮১)', '#dfaa5b', 0.9);
+          lbl.position.set(0, 6.55, 0.8); grp.add(lbl);
+          break;
+        }
+        case 'imambara': {
+          addBox(grp, 5.8, 0.25, 3.4, 0x2b3952, 0, 0.12, 0);
+          addBox(grp, 4.8, 2.1, 2.4, 0xe8f1f5, 0, 1.3, 0);
+          [-1.55, 0, 1.55].forEach((x, i) => {
+            const rad = i === 1 ? 0.88 : 0.62;
+            addDome(grp, rad, 0x7cc4e8, x, 2.36, 0);
+            addCyl(grp, 0.03, 0.05, 0.5, 8, 0xdfaa5b, x, 2.36 + rad + 0.22, 0);
+          });
+          [-2.35, 2.35].forEach(x => {
+            addCyl(grp, 0.18, 0.2, 2.9, 12, 0xf4efe6, x, 1.7, 1.15);
+            addDome(grp, 0.22, 0xdfaa5b, x, 3.15, 1.15);
+          });
+          const lbl = makeLabel('ধর্মীয় ইমারত ও স্থাপত্য', '#7cc4e8', 0.9);
+          lbl.position.set(0, 4.5, 0); grp.add(lbl);
+          break;
+        }
+        case 'curzon': {
+          // Curzon Hall red-terracotta façade
+          addBox(grp, 7.2, 0.25, 3.0, 0x2a3750, 0, 0.12, 0);
+          addBox(grp, 6.2, 2.35, 2.0, 0xa84339, 0, 1.4, 0);
+          addBox(grp, 2.2, 3.1, 2.25, 0xba4b3f, 0, 1.75, 0.08);
+          addBox(grp, 6.4, 0.18, 2.2, 0xf4efe6, 0, 2.6, 0);
+          [-2.8, -1.1, 1.1, 2.8].forEach(x => {
+            addCyl(grp, 0.24, 0.24, 3.6, 12, 0xa84339, x, 2.0, 1.0);
+            addDome(grp, 0.28, 0xdfaa5b, x, 3.82, 1.0);
+          });
+          addDome(grp, 0.8, 0xf4efe6, 0, 3.3, 0.08);
+          const lbl = makeLabel('কার্জন হল · ঢাকা', '#dfaa5b', 0.92);
+          lbl.position.set(0, 4.85, 0); grp.add(lbl);
+          break;
+        }
+        case 'panam':
+        case 'panam_count': {
+          // Panam Nagar street: North (31) vs South (21) scaled row visual
+          addBox(grp, 9.2, 0.12, 6.0, 0x164463, 0, 0.02, 0, { op: 0.8 });
+          addBox(grp, 8.2, 0.2, 4.4, 0x2b364a, 0, 0.1, 0);
+          addBox(grp, 8.2, 0.22, 1.1, 0x505a6e, 0, 0.12, 0);
+          const nCols = kind === 'panam_count' ? 10 : 6;
+          const sCols = kind === 'panam_count' ? 7 : 6;
+          for (let i = 0; i < nCols; i++) {
+            const x = -3.4 + i * (6.8 / Math.max(1, nCols - 1));
+            const h = 1.0 + (i % 3) * 0.28;
+            addBox(grp, 0.56, h, 0.95, 0x7cc4e8, x, 0.2 + h / 2, -1.35);
+          }
+          for (let i = 0; i < sCols; i++) {
+            const x = -3.0 + i * (6.0 / Math.max(1, sCols - 1));
+            const h = 0.95 + ((i + 1) % 3) * 0.25;
+            addBox(grp, 0.56, h, 0.95, 0xdfaa5b, x, 0.2 + h / 2, 1.35);
+          }
+          if (kind === 'panam_count') {
+            const lN = makeLabel('উত্তর দিকে: ৩১টি', '#7cc4e8', 0.82);
+            lN.position.set(0, 2.5, -1.6); grp.add(lN);
+            const lS = makeLabel('দক্ষিণ পাশে: ২১টি', '#dfaa5b', 0.82);
+            lS.position.set(0, 2.2, 1.6); grp.add(lS);
+          } else {
+            const lbl = makeLabel('পানাম নগর · মোট ৫২টি ইমারত', '#dfaa5b', 0.9);
+            lbl.position.set(0, 2.9, 0); grp.add(lbl);
+          }
+          break;
+        }
+        case 'sardar': {
+          // Boro Sardar Bari courtyard palace
+          addBox(grp, 6.2, 0.25, 4.8, 0x2f3c55, 0, 0.12, 0);
+          addBox(grp, 5.2, 1.8, 1.1, 0xe8dfd0, 0, 1.15, -1.5);
+          addBox(grp, 1.1, 1.5, 2.8, 0xd8cdb9, -2.05, 1.0, 0.2);
+          addBox(grp, 1.1, 1.5, 2.8, 0xd8cdb9, 2.05, 1.0, 0.2);
+          addBox(grp, 1.8, 2.1, 0.85, 0xdfaa5b, 0, 1.3, 1.6);
+          addBox(grp, 5.4, 0.18, 1.25, 0xb85848, 0, 2.14, -1.5);
+          const lbl = makeLabel('বড় সরদার বাড়ি (৭০ কক্ষ)', '#dfaa5b', 0.9);
+          lbl.position.set(0, 3.2, 0); grp.add(lbl);
+          break;
+        }
+        case 'shashi': {
+          // Shashi Lodge + reflecting pool
+          addBox(grp, 5.8, 0.14, 2.2, 0x1e6087, 0, 0.05, 2.0, { r: 0.1, em: 0x104060, ei: 0.3 });
+          addBox(grp, 6.0, 1.85, 2.0, 0xf2e7d8, 0, 1.12, -0.7);
+          addCyl(grp, 0.9, 1.0, 0.65, 20, 0x7cc4e8, 0, 2.38, -0.7);
+          addDome(grp, 0.86, 0xdfaa5b, 0, 2.7, -0.7);
+          for (let x = -2.2; x <= 2.2; x += 1.1) addCyl(grp, 0.1, 0.11, 1.75, 10, 0xffffff, x, 1.1, 0.35);
+          const lbl = makeLabel('শশীলজ · ময়মনসিংহ', '#7cc4e8', 0.9);
+          lbl.position.set(0, 4.3, 0); grp.add(lbl);
+          break;
+        }
+        case 'map': {
+          // Stylized raised Bangladesh heritage map slab + pins
+          const pts = [[0,2.8],[1.2,2.2],[1.8,0.8],[2.4,-0.8],[1.6,-2.4],[0.3,-1.8],[-0.6,-2.6],[-1.9,-1.2],[-2.1,0.8],[-1.2,2.2]];
+          const sh = new THREE.Shape();
+          sh.moveTo(pts[0][0], pts[0][1]);
+          pts.slice(1).forEach(p => sh.lineTo(p[0], p[1]));
+          sh.closePath();
+          const mapMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.38, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06 }), mat(0x1f3c63));
+          mapMesh.rotation.x = Math.PI / 2; mapMesh.position.y = 0.42; grp.add(mapMesh);
+          const pins = [
+            { n:'রংপুর', x:-0.9, z:-1.7, c:'#dfaa5b' },
+            { n:'ময়মনসিংহ', x:0.3, z:-0.9, c:'#7cc4e8' },
+            { n:'নাটোর', x:-1.1, z:-0.4, c:'#52d19c' },
+            { n:'ঢাকা', x:0.2, z:0.4, c:'#f27474' },
+            { n:'কুষ্টিয়া', x:-1.3, z:0.6, c:'#dfaa5b' },
+            { n:'ফেনী', x:1.3, z:1.4, c:'#7cc4e8' }
+          ];
+          pins.forEach(p => {
+            addCyl(grp, 0.05, 0.05, 0.9, 8, 0xf4efe6, p.x, 0.85, p.z);
+            const sp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), mat(p.c, { em: p.c, ei: 0.4 }));
+            sp.position.set(p.x, 1.35, p.z); grp.add(sp);
+            const lb = makeLabel(p.n, p.c, 0.48);
+            lb.position.set(p.x, 1.85, p.z); grp.add(lb);
+          });
+          break;
+        }
+        case 'moat': {
+          addBox(grp, 7.6, 0.14, 5.8, 0x1a5b82, 0, 0.05, 0, { r: 0.12, em: 0x123e5c, ei: 0.35 });
+          addBox(grp, 4.4, 0.36, 3.0, 0x3a4a63, 0, 0.25, 0);
+          addBox(grp, 3.5, 1.75, 2.0, 0xe8dfd0, 0, 1.25, 0);
+          addBox(grp, 0.95, 0.14, 1.9, 0xdfaa5b, 0, 0.32, 2.1);
+          const lbl = makeLabel('নিরাপত্তার জন্য পরিখা', '#7cc4e8', 0.9);
+          lbl.position.set(0, 3.1, 0); grp.add(lbl);
+          break;
+        }
+        case 'arch': {
+          addBox(grp, 5.6, 0.22, 2.6, 0x3a4a63, 0, 0.11, 0);
+          addBox(grp, 4.8, 0.22, 2.0, 0x7cc4e8, 0, 0.28, 0);
+          [-1.8, -0.6, 0.6, 1.8].forEach(x => addCyl(grp, 0.14, 0.16, 2.3, 14, 0xf4efe6, x, 1.5, 0.65));
+          addBox(grp, 4.9, 0.32, 2.1, 0xdfaa5b, 0, 2.75, 0);
+          const lbl = makeLabel('লম্বা বারান্দা ও মোজাইক', '#dfaa5b', 0.88);
+          lbl.position.set(0, 3.7, 0); grp.add(lbl);
+          break;
+        }
+        case 'twin': {
+          // Two palaces connected by a corridor (1901)
+          addBox(grp, 2.2, 2.1, 2.4, 0x7cc4e8, -2.2, 1.08, 0);
+          addBox(grp, 2.2, 2.1, 2.4, 0x7cc4e8, 2.2, 1.08, 0);
+          addBox(grp, 2.6, 0.85, 1.05, 0xdfaa5b, 0, 1.5, 0);
+          addDome(grp, 0.72, 0xf4efe6, -2.2, 2.15, 0);
+          addDome(grp, 0.72, 0xf4efe6, 2.2, 2.15, 0);
+          const lbl = makeLabel('যমজ প্রাসাদ ও করিডোর (১৯০১)', '#dfaa5b', 0.9);
+          lbl.position.set(0, 3.65, 0); grp.add(lbl);
+          break;
+        }
+        case 'kuthibari': {
+          // Shilaidaha Rabindra Kuthibari 3-tier mansion
+          addBox(grp, 5.2, 1.1, 3.4, 0xc8644d, 0, 0.55, 0);
+          addBox(grp, 3.6, 0.95, 2.4, 0xd9745c, 0, 1.58, 0);
+          addBox(grp, 1.9, 0.8, 1.4, 0xdfaa5b, 0, 2.45, 0);
+          addBox(grp, 5.5, 0.14, 3.7, 0xf4efe6, 0, 1.12, 0);
+          addBox(grp, 3.9, 0.14, 2.7, 0xf4efe6, 0, 2.06, 0);
+          const lbl = makeLabel('শিলাইদহ কুঠিবাড়ি · কুষ্টিয়া', '#dfaa5b', 0.9);
+          lbl.position.set(0, 3.75, 0); grp.add(lbl);
+          break;
+        }
+        case 'tajhat': {
+          // Tajhat Palace grand white stairs + dome
+          addBox(grp, 6.4, 1.9, 2.2, 0xe8dfd0, 0, 0.95, -0.4);
+          addCyl(grp, 0.85, 0.95, 0.7, 20, 0xd8c3a5, 0, 2.25, -0.4);
+          addDome(grp, 0.88, 0xdfaa5b, 0, 2.6, -0.4);
+          for (let s = 0; s < 6; s++) addBox(grp, 1.9, 0.14, 0.34, 0xf4efe6, 0, 0.08 + s * 0.15, 2.1 - s * 0.28);
+          const lbl = makeLabel('তাজহাট জমিদার প্রাসাদ · রংপুর', '#dfaa5b', 0.9);
+          lbl.position.set(0, 4.35, 0); grp.add(lbl);
+          break;
+        }
+        case 'artifacts':
+        case 'gallery': {
+          // Pedestals with coin, vase, manuscript scroll
+          addBox(grp, 1.2, 1.25, 1.2, 0x263650, -2.0, 0.62, 0);
+          addBox(grp, 1.2, 1.5, 1.2, 0x263650, 0, 0.75, 0);
+          addBox(grp, 1.2, 1.25, 1.2, 0x263650, 2.0, 0.62, 0);
+          const coin = addCyl(grp, 0.5, 0.5, 0.12, 28, 0xdfaa5b, -2.0, 1.9, 0, { m: 0.85, r: 0.25 });
+          coin.rotation.x = Math.PI / 2;
+          const vase = addCyl(grp, 0.26, 0.42, 0.95, 20, 0xc86d52, 0, 2.0, 0);
+          const scroll = addCyl(grp, 0.16, 0.16, 1.25, 16, 0xf4efe6, 2.0, 1.85, 0);
+          scroll.rotation.z = Math.PI / 2;
+          const lbl = makeLabel(kind === 'artifacts' ? 'পাণ্ডুলিপি ও প্রাচীন মুদ্রা' : 'প্রত্নসম্পদ ডিসপ্লে গ্যালারি', '#7cc4e8', 0.9);
+          lbl.position.set(0, 3.25, 0); grp.add(lbl);
+          break;
+        }
+        case 'museum':
+        case 'mymensingh': {
+          addBox(grp, 6.4, 0.28, 3.6, 0x263650, 0, 0.14, 0);
+          addBox(grp, 5.4, 1.95, 2.5, 0x1e2e4a, 0, 1.25, 0);
+          addBox(grp, 5.65, 0.24, 2.75, 0xdfaa5b, 0, 2.28, 0);
+          for (let x = -2.0; x <= 2.0; x += 1.0) addCyl(grp, 0.14, 0.16, 1.8, 12, 0x7cc4e8, x, 1.22, 1.35);
+          const lbl = makeLabel(kind === 'museum' ? 'জাতীয় জাদুঘর · শাহবাগ' : 'ময়মনসিংহ জাদুঘর (১৯৬৯)', '#dfaa5b', 0.9);
+          lbl.position.set(0, 3.3, 0); grp.add(lbl);
+          break;
+        }
+        case 'chart': {
+          // 3D MCQ Statistics Bar Chart (লাল ৬, নীল ৭, সবুজ ৪৯, ধূসর ২০)
+          const bars = [
+            { n:'লাল ৩+ (৬)', h:0.8, c:0xf27474, x:-2.25 },
+            { n:'নীল ২ (৭)', h:0.95, c:0x7cc4e8, x:-0.75 },
+            { n:'সবুজ ১ (৪৯)', h:4.2, c:0x52d19c, x:0.75 },
+            { n:'ধূসর (২০)', h:1.85, c:0x8fa3c0, x:2.25 }
+          ];
+          bars.forEach(b => {
+            addBox(grp, 1.05, b.h, 1.05, b.c, b.x, b.h / 2 + 0.08, 0, { em: b.c, ei: 0.15 });
+            const lb = makeLabel(b.n, '#' + b.c.toString(16).padStart(6, '0'), 0.56);
+            lb.position.set(b.x, b.h + 0.65, 0); grp.add(lb);
+          });
+          break;
+        }
+      }
+    }
+
+    function ensureScene(slideNum) {
+      if (sceneRegistry[slideNum]) return;
+      const host = document.getElementById(`sim-host-${slideNum}`);
+      if (!host) return;
+      if (!HAS_THREE) {
+        if (!host.querySelector('.webgl-fallback')) {
+          const fb = document.createElement('div');
+          fb.className = 'webgl-fallback';
+          fb.innerHTML = '<strong>3D ভিউ লোড হয়নি</strong><span>ইন্টারনেট সংযোগ চালু করে রিফ্রেশ (F5) করুন।</span>';
+          host.appendChild(fb);
+        }
+        return;
+      }
+
+      const w = Math.max(host.clientWidth, 300);
+      const h = Math.max(host.clientHeight, 220);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      host.insertBefore(renderer.domElement, host.firstChild);
+
+      scene.add(new THREE.AmbientLight(0xdbe8ff, 0.68));
+      const d1 = new THREE.DirectionalLight(0xfff1d6, 0.98);
+      d1.position.set(7, 11, 7); scene.add(d1);
+      const d2 = new THREE.DirectionalLight(0x7cc4e8, 0.5);
+      d2.position.set(-7, 5, -6); scene.add(d2);
+
+      const grid = new THREE.GridHelper(14, 14, 0x384d73, 0x1b2944);
+      scene.add(grid);
+
+      const modelGrp = new THREE.Group();
+      buildHeritageModel(SLIDE_DEFS[slideNum - 1].sim, modelGrp);
+      scene.add(modelGrp);
+
+      const orbit = { theta: 0.55, phi: 0.42, radius: 9.8, autoSpin: true };
+      const initOrbit = { theta: 0.55, phi: 0.42, radius: 9.8 };
+
+      function updateCam() {
+        orbit.phi = Math.max(0.14, Math.min(Math.PI / 2 - 0.05, orbit.phi));
+        orbit.radius = Math.max(4.5, Math.min(20, orbit.radius));
+        camera.position.set(
+          orbit.radius * Math.cos(orbit.phi) * Math.sin(orbit.theta),
+          1.4 + orbit.radius * Math.sin(orbit.phi),
+          orbit.radius * Math.cos(orbit.phi) * Math.cos(orbit.theta)
+        );
+        camera.lookAt(0, 1.4, 0);
+      }
+      updateCam();
+
+      let dragging = false, lx = 0, ly = 0, pinchD = 0;
+      const el = renderer.domElement;
+      el.addEventListener('pointerdown', e => { if (e.isPrimary) { dragging = true; lx = e.clientX; ly = e.clientY; } });
+      window.addEventListener('pointermove', e => {
+        if (!dragging || !e.isPrimary) return;
+        orbit.theta -= (e.clientX - lx) * 0.008;
+        orbit.phi += (e.clientY - ly) * 0.006;
+        lx = e.clientX; ly = e.clientY;
+        updateCam();
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      el.addEventListener('wheel', e => { e.preventDefault(); orbit.radius += e.deltaY * 0.008; updateCam(); }, { passive: false });
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          dragging = false;
+          pinchD = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      el.addEventListener('touchmove', e => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          orbit.radius += (pinchD - d) * 0.025; pinchD = d; updateCam();
+        }
+      }, { passive: false });
+
+      sceneRegistry[slideNum] = { host, scene, camera, renderer, orbit, initOrbit, updateCam };
+    }
+
+    function toggleSpin(sNum, btn) {
+      const ctx = sceneRegistry[sNum];
+      if (!ctx) return;
+      ctx.orbit.autoSpin = !ctx.orbit.autoSpin;
+      btn.classList.toggle('active', ctx.orbit.autoSpin);
+    }
+
+    function resetCam(sNum) {
+      const ctx = sceneRegistry[sNum];
+      if (!ctx) return;
+      ctx.orbit.theta = ctx.initOrbit.theta;
+      ctx.orbit.phi = ctx.initOrbit.phi;
+      ctx.orbit.radius = ctx.initOrbit.radius;
+      ctx.updateCam();
+    }
+
+    function resizeThree() {
+      const ctx = sceneRegistry[currentSlide];
+      if (!ctx || !ctx.host || !ctx.renderer) return;
+      const w = ctx.host.clientWidth;
+      const h = ctx.host.clientHeight;
+      if (w < 10 || h < 10) return;
+      ctx.camera.aspect = w / h;
+      ctx.camera.updateProjectionMatrix();
+      ctx.renderer.setSize(w, h);
+    }
+
+    let lastNow = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      const stage = document.getElementById('slide-stage');
+      if (stage && stage.classList.contains('hide-3d')) return;
+      const ctx = sceneRegistry[currentSlide];
+      if (!ctx) return;
+      if (ctx.orbit.autoSpin) {
+        ctx.orbit.theta += dt * 0.24;
+        ctx.updateCam();
+      }
+      ctx.renderer.render(ctx.scene, ctx.camera);
+    }
+
+    /* ================= BOOT ================= */
+    buildSlidesDOM();
+    goToSlide(1);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
