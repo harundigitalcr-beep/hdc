@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no" />
+<title>3D তারামাছ (Echinodermata)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 42%,#3a1f10 0%,#090e1a 82%);color:#f4efe6;font-family:'Noto Sans Bengali','Segoe UI',sans-serif}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+  .badge{background:rgba(10,16,29,.84);border:1px solid rgba(251,146,60,.55);border-radius:10px;padding:6px 11px;font-size:12px}
+  .badge b{color:#fb923c;font-size:13px}
+  .bar{position:fixed;bottom:10px;left:10px;right:10px;background:rgba(14,22,38,.9);border:1px solid #384d73;border-radius:12px;padding:7px 11px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .btn{background:#17243c;border:1px solid #384d73;color:#f4efe6;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.active{background:rgba(251,146,60,.22);border-color:#fb923c;color:#fb923c}
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="badge"><b>পর্ব: একাইনোডারমাটা (তারামাছ)</b><div style="font-size:11px;color:#b4c0d4;margin-top:2px">৫টি সমান বাহু · কাঁটাযুক্ত দেহত্বক · নালীপদ</div></div>
+  <div class="badge" style="color:#7cc4e8;font-size:11px">ড্র্যাগ · উল্টে দেখুন</div>
+</div>
+<div class="bar">
+  <button class="btn" id="bFlip" onclick="flip=!flip;this.classList.toggle('active',flip)">🔄 নিচের নালীপদ দেখান</button>
+  <button class="btn active" id="bLbl" onclick="lblGrp.visible=!lblGrp.visible;this.classList.toggle('active')">🏷 লেবেল</button>
+  <button class="btn active" id="bRot" onclick="autoRot=!autoRot;this.classList.toggle('active')">⟳ ঘূর্ণন</button>
+  <button class="btn" onclick="resetCam()">↺ রিসেট</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffedd5,.65));
+const l1=new THREE.DirectionalLight(0xffffff,1.0);l1.position.set(6,10,7);scene.add(l1);
+const l2=new THREE.DirectionalLight(0x38bdf8,.5);l2.position.set(-7,-5,-6);scene.add(l2);
+scene.add(new THREE.GridHelper(12,12,0x4d3020,0x1d1410));
+
+function mkLbl(t,c='#fb923c',s=1){const cv=document.createElement('canvas');cv.width=420;cv.height=100;const x=cv.getContext('2d');x.font='700 34px "Noto Sans Bengali",sans-serif';const w=Math.min(396,Math.max(110,x.measureText(t).width+42));x.fillStyle='rgba(10,16,29,.86)';x.strokeStyle=c;x.lineWidth=4;x.beginPath();x.roundRect?x.roundRect((420-w)/2,18,w,64,16):x.rect((420-w)/2,18,w,64);x.fill();x.stroke();x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,210,51);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));sp.scale.set(2.2*s,.52*s,1);return sp;}
+
+const star=new THREE.Group();star.position.y=1.6;scene.add(star);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.92,24,18),new THREE.MeshStandardMaterial({color:0xea580c,roughness:.55}));core.scale.y=.5;star.add(core);
+
+const tubeFeet=[];
+for(let b=0;b<5;b++){
+  const a=b/5*Math.PI*2;
+  const arm=new THREE.Group();arm.rotation.y=-a;
+  for(let s=1;s<=9;s++){
+    const u=s/9,r=.62*(1-u*.72),x=.55+u*2.85;
+    const seg=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshStandardMaterial({color:s%2?0xf97316:0xfb923c,roughness:.58}));
+    seg.scale.y=.58;seg.position.set(x,0,0);arm.add(seg);
+    // Spines on top
+    const sp=new THREE.Mesh(new THREE.ConeGeometry(.06,.26,6),new THREE.MeshBasicMaterial({color:0xfef3c7}));
+    sp.position.set(x,r*.6,0);arm.add(sp);
+    // Tube feet underneath
+    [-.16,.16].forEach(z=>{
+      const tf=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.32,8),new THREE.MeshBasicMaterial({color:0x7cc4e8}));
+      tf.position.set(x,-.32,z);arm.add(tf);tubeFeet.push({m:tf,ph:b+s*.5});
+    });
+  }
+  star.add(arm);
+}
+
+const lblGrp=new THREE.Group();
+const lA=mkLbl('কাঁটাযুক্ত দেহত্বক','#fef3c7',.9);lA.position.set(0,3.2,0);
+const lB=mkLbl('৫টি সমান বাহু','#fb923c',.85);lB.position.set(2.8,2.2,1.2);
+const lC=mkLbl('নালীপদ (নিচে)','#7cc4e8',.85);lC.position.set(-2.2,.6,1.2);
+lblGrp.add(lA,lB,lC);scene.add(lblGrp);
+
+let flip=false,autoRot=true,orb={th:.4,ph:.55,rad:9.2};
+function upCam(){orb.ph=Math.max(.02,Math.min(1.42,orb.ph));orb.rad=Math.max(4.5,Math.min(16,orb.rad));cam.position.set(orb.rad*Math.cos(orb.ph)*Math.sin(orb.th),1.6+orb.rad*Math.sin(orb.ph),orb.rad*Math.cos(orb.ph)*Math.cos(orb.th));cam.lookAt(0,1.6,0);}
+upCam();
+let dr=false,lx=0,ly=0,pd=0;
+ren.domElement.addEventListener('pointerdown',e=>{if(e.isPrimary){dr=true;lx=e.clientX;ly=e.clientY;}});
+addEventListener('pointermove',e=>{if(!dr||!e.isPrimary)return;orb.th-=(e.clientX-lx)*.008;orb.ph+=(e.clientY-ly)*.006;lx=e.clientX;ly=e.clientY;upCam();});
+addEventListener('pointerup',()=>dr=false);
+ren.domElement.addEventListener('wheel',e=>{e.preventDefault();orb.rad+=e.deltaY*.008;upCam();},{passive:false});
+ren.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){dr=false;pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
+ren.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);orb.rad+=(pd-d)*.025;pd=d;upCam();}},{passive:false});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+function resetCam(){orb={th:.4,ph:.55,rad:9.2};upCam();}
+
+let lt=performance.now();
+function anim(now){
+  requestAnimationFrame(anim);const dt=Math.min(.05,(now-lt)/1000);lt=now;const t=now*.001;
+  if(autoRot&&!dr){orb.th+=dt*.24;upCam();}
+  const targetRx=flip?Math.PI:0;
+  star.rotation.x+=(targetRx-star.rotation.x)*.1;
+  tubeFeet.forEach(tf=>{tf.m.scale.y=1+Math.sin(t*5+tf.ph)*.35;});
+  ren.render(scene,cam);
+}
+requestAnimationFrame(anim);
+</script>
+</body>
+</html>

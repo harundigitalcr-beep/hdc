@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>পরিফেরা পর্ব (Phylum Porifera) — 3D ইন্টারেক্টিভ সিমুলেশন</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #212121;
+      --bg-panel: rgba(26, 29, 34, 0.88);
+      --bg-card: rgba(34, 38, 45, 0.92);
+      --bg-chip: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #0a8ed9;
+      --accent-orange: #f38a16;
+      --accent-navy: #072b54;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font-bn: 'Hind Siliguri', sans-serif;
+      --font-en: 'Montserrat', sans-serif;
+    }
+
+    body.light-theme {
+      --bg: #edf4f8;
+      --bg-panel: rgba(255, 255, 255, 0.90);
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --bg-chip: rgba(7, 43, 84, 0.07);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(7, 43, 84, 0.16);
+      --shadow: 0 10px 28px rgba(7, 43, 84, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-bn);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Title Badge */
+    .title-badge {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      max-width: 340px;
+      pointer-events: auto;
+    }
+
+    .title-badge h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .title-badge .subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+
+    .species-tag {
+      background: rgba(10, 142, 217, 0.2);
+      color: #38bdf8;
+      border: 1px solid rgba(10, 142, 217, 0.45);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    body.light-theme .species-tag {
+      color: var(--accent-navy);
+      background: rgba(10, 142, 217, 0.14);
+    }
+
+    /* Quick Top-Right Action Bar */
+    .top-actions {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 25;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-family: var(--font-bn);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+    .icon-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Collapsible Control Panel */
+    .control-panel {
+      position: fixed;
+      top: 62px;
+      right: 14px;
+      z-index: 22;
+      width: 280px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform-origin: top right;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+    }
+
+    .control-panel.collapsed {
+      opacity: 0;
+      transform: scale(0.92) translateY(-8px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ctrl-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-chip);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-bn);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(10, 142, 217, 0.35);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    input[type="checkbox"]:checked + .switch {
+      background: var(--accent);
+    }
+    input[type="checkbox"]:checked + .switch::after {
+      transform: translateX(18px);
+    }
+    .sr-only {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text);
+      font-family: var(--font-bn);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .action-btn:hover {
+      border-color: var(--accent);
+      background: rgba(10, 142, 217, 0.15);
+    }
+    .action-btn.orange {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: var(--accent-orange);
+    }
+
+    /* Bottom Legend + Quick Part Pills + Info Card */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .part-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: auto;
+      justify-content: center;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-family: var(--font-bn);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .pill-btn:hover {
+      border-color: var(--accent);
+    }
+    .pill-btn.active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #fff;
+    }
+
+    .info-card {
+      pointer-events: auto;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-orange);
+      border-radius: 16px;
+      padding: 11px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .info-main {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .info-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 2px;
+    }
+
+    .info-bn {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .info-en {
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    body.light-theme .info-en {
+      color: var(--accent);
+    }
+
+    .info-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .flow-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+    }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 3D Floating Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(7, 43, 84, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.2s;
+    }
+    .label-3d:hover, .label-3d.active {
+      background: var(--accent-orange);
+      border-color: #fff;
+    }
+    .label-3d.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 680px) {
+      .title-badge {
+        max-width: 220px;
+        padding: 8px 12px;
+      }
+      .title-badge h1 { font-size: 15px; }
+      .flow-legend {
+        border-left: none;
+        padding-left: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .control-panel { width: 256px; }
+    }
+  </style>
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Title Badge -->
+  <div class="title-badge">
+    <h1>পরিফেরা পর্ব (Phylum Porifera)</h1>
+    <div class="subtitle">
+      <span>3D ইন্টারেক্টিভ সিমুলেশন</span>
+      <span class="species-tag" id="species-badge">সাইফা (সামুদ্রিক)</span>
+    </div>
+  </div>
+
+  <!-- Top Right Quick Actions -->
+  <div class="top-actions">
+    <button class="icon-btn" id="theme-toggle" title="থিম পরিবর্তন">☀️ লাইট</button>
+    <button class="icon-btn active" id="panel-toggle">⚙️ কন্ট্রোল</button>
+  </div>
+
+  <!-- Collapsible Control Panel -->
+  <aside class="control-panel" id="control-panel">
+    <div>
+      <div class="ctrl-label"><span>প্রজাতি নির্বাচন</span></div>
+      <div class="seg-group">
+        <button class="seg-btn active" id="btn-scypha">সাইফা (Scypha)</button>
+        <button class="seg-btn" id="btn-spongilla">স্পঞ্জিলা (Spongilla)</button>
+      </div>
+    </div>
+
+    <label class="toggle-row">
+      <span>প্রস্থচ্ছেদ (Cutaway)</span>
+      <input type="checkbox" id="chk-cutaway" class="sr-only" checked />
+      <span class="switch"></span>
+    </label>
+
+    <label class="toggle-row">
+      <span>3D লেবেল প্রদর্শন</span>
+      <input type="checkbox" id="chk-labels" class="sr-only" checked />
+      <span class="switch"></span>
+    </label>
+
+    <div>
+      <div class="ctrl-label">
+        <span>পানি প্রবাহের গতি</span>
+        <span id="speed-val" style="color: var(--accent-orange); font-family: var(--font-en);">1.2x</span>
+      </div>
+      <input type="range" id="flow-speed" min="0.2" max="2.5" step="0.1" value="1.2" />
+    </div>
+
+    <div class="btn-row">
+      <button class="action-btn orange" id="btn-play">⏸ পজ</button>
+      <button class="action-btn" id="btn-reset">↺ রিসেট</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Dock: Quick Select Pills + Info Card -->
+  <div class="bottom-dock">
+    <div class="part-pills" id="part-pills"></div>
+    <div class="info-card">
+      <div class="info-main">
+        <div class="info-head">
+          <span class="info-bn" id="info-bn">অসটিয়া (Ostia)</span>
+          <span class="info-en" id="info-en">Incurrent Pores</span>
+        </div>
+        <div class="info-desc" id="info-desc">
+          দেহপ্রাচীরে থাকা অসংখ্য ক্ষুদ্র ছিদ্রপথ। এই ছিদ্রপথেই বাইরের পানি, অক্সিজেন ও ক্ষুদ্র খাদ্যকণা স্পঞ্জের দেহগহ্বরে (স্পঞ্জোসিলে) প্রবেশ করে।
+        </div>
+      </div>
+      <div class="flow-legend">
+        <div class="leg-item"><span class="dot" style="background:#38bdf8;"></span> পানি ও অক্সিজেন (O₂)</div>
+        <div class="leg-item"><span class="dot" style="background:#f38a16;"></span> খাদ্যকণা (Nutrients)</div>
+        <div class="leg-item"><span class="dot" style="background:#facc15;"></span> কোয়ানোসাইট ও ফ্লাজেলা</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Anatomical Data (NCTB Class 8 Aligned) ---
+    const PARTS = {
+      ostia: {
+        bn: 'অসটিয়া',
+        en: 'Ostia (Incurrent Pores)',
+        desc: 'দেহপ্রাচীরে থাকা অসংখ্য ক্ষুদ্র ছিদ্রপথ। এই ছিদ্রপথেই বাইরের পানি, দ্রবীভূত অক্সিজেন ও খাদ্যকণা স্পঞ্জের দেহগহ্বরে প্রবেশ করে।',
+        labelPos: [1.02, 1.35, 0.35]
+      },
+      osculum: {
+        bn: 'অস্কুলাম',
+        en: 'Osculum (Excurrent Opening)',
+        desc: 'স্পঞ্জের শীর্ষে অবস্থিত প্রধান ও বড় নির্গমন ছিদ্র। ভেতরের গহ্বর থেকে বর্জ্য ও কার্বন ডাই-অক্সাইডযুক্ত পানি এই পথে তীব্র বেগে বাইরে বেরিয়ে যায়।',
+        labelPos: [0, 3.65, 0]
+      },
+      spongocoel: {
+        bn: 'স্পঞ্জোসিল',
+        en: 'Spongocoel (Central Cavity)',
+        desc: 'স্পঞ্জের দেহের ভেতরের প্রশস্ত ফাঁপা গহ্বর। এর প্রাচীর ফ্লাজেলাযুক্ত কোয়ানোসাইট কোষ দিয়ে আবৃত থাকে।',
+        labelPos: [0.05, 1.85, 0.1]
+      },
+      pinacoderm: {
+        bn: 'পিনাকোডার্ম',
+        en: 'Pinacoderm (Outer Wall)',
+        desc: 'স্পঞ্জের বাইরের প্রতিরক্ষামূলক দেহপ্রাচীর। পরিফেরা পর্বের প্রাণীদের কোনো সুগঠিত কলা, অঙ্গ বা তন্ত্র থাকে না।',
+        labelPos: [-1.05, 2.05, 0.3]
+      },
+      choanocyte: {
+        bn: 'কোয়ানোসাইট (কলার কোষ)',
+        en: 'Choanocytes & Flagella',
+        desc: 'স্পঞ্জোসিলের ভেতরের প্রাচীরে সারিবদ্ধ ফ্লাজেলাযুক্ত বিশেষ কোষ। ফ্লাজেলার ছন্দময় নড়াচড়ায় পানির স্রোত তৈরি হয় এবং খাদ্যকণা আটকে ধরে।',
+        labelPos: [-0.48, 1.25, -0.35]
+      },
+      spicule: {
+        bn: 'স্পিকিউল',
+        en: 'Spicules (Skeletal Needles)',
+        desc: 'চুন বা সিলিকা নির্মিত কাঁটার মতো সূক্ষ্ম কঙ্কাল উপাদান। এগুলো নরম দেহকে অবলম্বন দেয় ও আত্মরক্ষায় সাহায্য করে।',
+        labelPos: [0.68, 3.55, 0.15]
+      },
+      holdfast: {
+        bn: 'ভিত্তি / হোল্ডফাস্ট',
+        en: 'Holdfast & Substrate',
+        desc: 'স্পঞ্জের নিচের অংশ যা পাথর বা শক্ত বস্তুর সাথে দৃঢ়ভাবে আটকে থাকতে সাহায্য করে। এরা সাধারণত নিশ্চল (sessile) প্রাণী।',
+        labelPos: [0.75, 0.18, 0.6]
+      }
+    };
+
+    // --- State ---
+    const state = {
+      species: 'scypha',
+      cutaway: true,
+      showLabels: true,
+      flowSpeed: 1.2,
+      playing: true,
+      dark: true,
+      selectedPart: 'ostia'
+    };
+
+    // --- Procedural Canvas Bump & Roughness Texture ---
+    function createPorousTexture(baseHex, spotHex) {
+      const cv = document.createElement('canvas');
+      cv.width = 256;
+      cv.height = 256;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let i = 0; i < 180; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const r = 1.5 + Math.random() * 4.5;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(0,0,0,0.22)' : spotHex;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      return tex;
+    }
+
+    // --- Three.js Core Setup ---
+    let scene, camera, renderer, controls, clock;
+    let spongeRoot, mainSpongeGroup, branchGroup;
+    let choanocyteFlagella = [];
+    let partMeshes = {};
+    let labelEls = {};
+    let waterParticles = [];
+    let particlePoints;
+    const PARTICLE_COUNT = 260;
+
+    function init() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x212121);
+      scene.fog = new THREE.FogExp2(0x212121, 0.04);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0.8, 3.2, 7.6);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(0, 1.75, 0);
+      controls.minDistance = 3.2;
+      controls.maxDistance = 13;
+      controls.maxPolarAngle = Math.PI * 0.56;
+
+      // Lights
+      const amb = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(amb);
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.95);
+      dir1.position.set(6, 10, 7);
+      scene.add(dir1);
+      const dir2 = new THREE.DirectionalLight(0x0a8ed9, 0.55);
+      dir2.position.set(-6, 3, -5);
+      scene.add(dir2);
+
+      // Subtle seabed grid disc
+      const baseGrid = new THREE.Mesh(
+        new THREE.CircleGeometry(4.5, 48),
+        new THREE.MeshStandardMaterial({ color: 0x16222c, roughness: 0.95, metalness: 0.05 })
+      );
+      baseGrid.rotation.x = -Math.PI / 2;
+      baseGrid.position.y = -0.22;
+      baseGrid.name = 'seabed';
+      scene.add(baseGrid);
+
+      spongeRoot = new THREE.Group();
+      scene.add(spongeRoot);
+
+      clock = new THREE.Clock();
+
+      buildSponge();
+      initParticles();
+      buildUI();
+      setupEvents();
+
+      window.addEventListener('resize', onResize);
+      animate();
+    }
+
+    function getRadiusProfile(t, isScypha) {
+      if (isScypha) {
+        return 0.42 + Math.sin(t * Math.PI) * 0.68 - (t > 0.78 ? (t - 0.78) * 0.95 : 0);
+      } else {
+        return 0.58 + Math.sin(t * Math.PI * 1.45) * 0.24 - (t > 0.85 ? (t - 0.85) * 0.6 : 0);
+      }
+    }
+
+    function clearGroup(grp) {
+      while (grp.children.length > 0) {
+        const obj = grp.children[0];
+        if (obj.children && obj.children.length) clearGroup(obj);
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+        grp.remove(obj);
+      }
+    }
+
+    function buildSponge() {
+      clearGroup(spongeRoot);
+      choanocyteFlagella = [];
+      partMeshes = { ostia: [], osculum: [], spongocoel: [], pinacoderm: [], choanocyte: [], spicule: [], holdfast: [] };
+
+      const isScypha = state.species === 'scypha';
+      const height = isScypha ? 3.35 : 2.85;
+      const phiLength = state.cutaway ? Math.PI * 1.32 : Math.PI * 2;
+      const phiStart = state.cutaway ? Math.PI * 0.34 : 0;
+
+      mainSpongeGroup = new THREE.Group();
+      spongeRoot.add(mainSpongeGroup);
+
+      // Rocky Substrate & Holdfast
+      const rockGeo = new THREE.DodecahedronGeometry(1.15, 1);
+      rockGeo.scale(1.35, 0.36, 1.15);
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.95, metalness: 0.08 });
+      const rock = new THREE.Mesh(rockGeo, rockMat);
+      rock.position.y = -0.1;
+      rock.userData.part = 'holdfast';
+      mainSpongeGroup.add(rock);
+      partMeshes.holdfast.push(rock);
+
+      const holdGeo = new THREE.CylinderGeometry(0.46, 0.68, 0.32, 20);
+      const holdMat = new THREE.MeshStandardMaterial({
+        color: isScypha ? 0x9b7653 : 0x3b6040,
+        roughness: 0.9
+      });
+      const holdfast = new THREE.Mesh(holdGeo, holdMat);
+      holdfast.position.y = 0.16;
+      holdfast.userData.part = 'holdfast';
+      mainSpongeGroup.add(holdfast);
+      partMeshes.holdfast.push(holdfast);
+
+      // Outer Wall (Pinacoderm) & Inner Cavity (Spongocoel)
+      const outerPts = [];
+      const innerPts = [];
+      const segs = 36;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const y = 0.18 + t * height;
+        const rOut = getRadiusProfile(t, isScypha);
+        const rIn = Math.max(0.22, rOut - (isScypha ? 0.24 : 0.20));
+        outerPts.push(new THREE.Vector2(rOut, y));
+        innerPts.push(new THREE.Vector2(rIn, y));
+      }
+
+      const outerTex = createPorousTexture(
+        isScypha ? '#d4b48a' : '#658b60',
+        isScypha ? 'rgba(245,232,210,0.35)' : 'rgba(134,178,125,0.3)'
+      );
+      const innerTex = createPorousTexture(
+        isScypha ? '#2a6f7b' : '#3d6346',
+        'rgba(255,255,255,0.12)'
+      );
+
+      const outerMat = new THREE.MeshStandardMaterial({
+        map: outerTex,
+        bumpMap: outerTex,
+        bumpScale: 0.04,
+        roughness: 0.85,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      });
+      const outerMesh = new THREE.Mesh(new THREE.LatheGeometry(outerPts, 40, phiStart, phiLength), outerMat);
+      outerMesh.userData.part = 'pinacoderm';
+      mainSpongeGroup.add(outerMesh);
+      partMeshes.pinacoderm.push(outerMesh);
+
+      const innerMat = new THREE.MeshStandardMaterial({
+        map: innerTex,
+        bumpMap: innerTex,
+        bumpScale: 0.03,
+        roughness: 0.72,
+        side: THREE.DoubleSide
+      });
+      const innerMesh = new THREE.Mesh(new THREE.LatheGeometry(innerPts, 40, phiStart, phiLength), innerMat);
+      innerMesh.userData.part = 'spongocoel';
+      mainSpongeGroup.add(innerMesh);
+      partMeshes.spongocoel.push(innerMesh);
+
+      // Cutaway edge caps for solid feel
+      if (state.cutaway) {
+        const capMat = new THREE.MeshStandardMaterial({
+          color: isScypha ? 0xb58d63 : 0x4c7048,
+          roughness: 0.9,
+          side: THREE.DoubleSide
+        });
+        [phiStart, phiStart + phiLength].forEach(ang => {
+          const shape = new THREE.Shape();
+          outerPts.forEach((p, idx) => idx === 0 ? shape.moveTo(p.x, p.y) : shape.lineTo(p.x, p.y));
+          for (let i = innerPts.length - 1; i >= 0; i--) shape.lineTo(innerPts[i].x, innerPts[i].y);
+          shape.closePath();
+          const cap = new THREE.Mesh(new THREE.ShapeGeometry(shape), capMat);
+          cap.rotation.y = ang - Math.PI / 2;
+          cap.userData.part = 'pinacoderm';
+          mainSpongeGroup.add(cap);
+        });
+      }
+
+      // Osculum Rim at Top
+      const topOut = outerPts[outerPts.length - 1].x;
+      const topIn = innerPts[innerPts.length - 1].x;
+      const topY = 0.18 + height;
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry((topOut + topIn) / 2, (topOut - topIn) / 2, 12, 36, phiLength),
+        new THREE.MeshStandardMaterial({ color: isScypha ? 0xe5cca8 : 0x7ba374, roughness: 0.75 })
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.rotation.z = -phiStart + Math.PI / 2;
+      rim.position.y = topY;
+      rim.userData.part = 'osculum';
+      mainSpongeGroup.add(rim);
+      partMeshes.osculum.push(rim);
+
+      // Ostia Pore Rings
+      const poreGeo = new THREE.TorusGeometry(0.055, 0.018, 8, 16);
+      const poreMat = new THREE.MeshStandardMaterial({ color: 0x072b54, roughness: 0.4 });
+      const holeGeo = new THREE.CircleGeometry(0.048, 12);
+      const holeMat = new THREE.MeshBasicMaterial({ color: 0x020d1a, side: THREE.DoubleSide });
+
+      const poreCount = isScypha ? 54 : 38;
+      for (let i = 0; i < poreCount; i++) {
+        const t = 0.12 + (i % 9) * 0.088 + (Math.random() - 0.5) * 0.03;
+        const ang = phiStart + (0.08 + Math.random() * 0.84) * phiLength;
+        const r = getRadiusProfile(t, isScypha) + 0.012;
+        const y = 0.18 + t * height;
+
+        const pGrp = new THREE.Group();
+        pGrp.position.set(Math.sin(ang) * r, y, Math.cos(ang) * r);
+        pGrp.lookAt(Math.sin(ang) * (r + 1), y, Math.cos(ang) * (r + 1));
+
+        const ring = new THREE.Mesh(poreGeo, poreMat);
+        ring.userData.part = 'ostia';
+        const hole = new THREE.Mesh(holeGeo, holeMat);
+        hole.position.z = -0.005;
+        hole.userData.part = 'ostia';
+
+        pGrp.add(ring, hole);
+        mainSpongeGroup.add(pGrp);
+        partMeshes.ostia.push(ring);
+      }
+
+      // Spicules (Crown around Osculum + Wall Needles)
+      const spiculeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.2 });
+      const crownGeo = new THREE.ConeGeometry(0.016, isScypha ? 0.46 : 0.22, 6);
+      const crownCount = isScypha ? 32 : 18;
+      for (let i = 0; i < crownCount; i++) {
+        const ang = phiStart + (i / crownCount) * phiLength;
+        const r = (topOut + topIn) / 2;
+        const sp = new THREE.Mesh(crownGeo, spiculeMat);
+        sp.position.set(Math.sin(ang) * r, topY + (isScypha ? 0.2 : 0.08), Math.cos(ang) * r);
+        sp.rotation.z = -Math.sin(ang) * 0.22;
+        sp.rotation.x = Math.cos(ang) * 0.22;
+        sp.userData.part = 'spicule';
+        mainSpongeGroup.add(sp);
+        partMeshes.spicule.push(sp);
+      }
+
+      const wallSpGeo = new THREE.ConeGeometry(0.012, 0.22, 5);
+      for (let i = 0; i < 42; i++) {
+        const t = 0.14 + Math.random() * 0.76;
+        const ang = phiStart + Math.random() * phiLength;
+        const r = getRadiusProfile(t, isScypha);
+        const sp = new THREE.Mesh(wallSpGeo, spiculeMat);
+        sp.position.set(Math.sin(ang) * (r + 0.06), 0.18 + t * height, Math.cos(ang) * (r + 0.06));
+        sp.lookAt(Math.sin(ang) * (r + 1), 0.18 + t * height, Math.cos(ang) * (r + 1));
+        sp.rotateX(Math.PI / 2);
+        sp.userData.part = 'spicule';
+        mainSpongeGroup.add(sp);
+      }
+
+      // Choanocytes (Collar cells with waving flagella inside Spongocoel)
+      const cellMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+      const collarMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75, wireframe: true });
+      const flagMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+      const rows = 7;
+      const perRow = 8;
+      for (let row = 0; row < rows; row++) {
+        const t = 0.16 + (row / (rows - 1)) * 0.68;
+        const y = 0.18 + t * height;
+        const r = getRadiusProfile(t, isScypha) - (isScypha ? 0.28 : 0.24);
+        for (let j = 0; j < perRow; j++) {
+          const ang = phiStart + (0.08 + (j / (perRow - 1)) * 0.84) * phiLength;
+          const cellGrp = new THREE.Group();
+          cellGrp.position.set(Math.sin(ang) * r, y, Math.cos(ang) * r);
+          cellGrp.lookAt(0, y, 0);
+
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), cellMat);
+          body.userData.part = 'choanocyte';
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.025, 0.065, 8, 1, true), collarMat);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.z = 0.045;
+          collar.userData.part = 'choanocyte';
+
+          const flagGeo = new THREE.CylinderGeometry(0.005, 0.011, 0.22, 5);
+          flagGeo.translate(0, 0.11, 0);
+          flagGeo.rotateX(Math.PI / 2);
+          const flag = new THREE.Mesh(flagGeo, flagMat);
+          flag.position.z = 0.03;
+          flag.userData.phase = row * 0.9 + j * 0.7;
+
+          cellGrp.add(body, collar, flag);
+          mainSpongeGroup.add(cellGrp);
+          choanocyteFlagella.push(flag);
+          partMeshes.choanocyte.push(body);
+        }
+      }
+
+      // Small colonial side branch for Spongilla
+      if (!isScypha) {
+        branchGroup = new THREE.Group();
+        const bGeo = new THREE.CylinderGeometry(0.28, 0.42, 1.55, 18);
+        const bMesh = new THREE.Mesh(bGeo, outerMat);
+        bMesh.position.set(-0.95, 1.15, -0.2);
+        bMesh.rotation.z = 0.38;
+        bMesh.userData.part = 'pinacoderm';
+        branchGroup.add(bMesh);
+
+        const bRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 8, 18), new THREE.MeshStandardMaterial({ color: 0x7ba374 }));
+        bRim.position.set(-1.24, 1.88, -0.2);
+        bRim.rotation.x = Math.PI / 2;
+        bRim.rotation.y = 0.38;
+        branchGroup.add(bRim);
+        mainSpongeGroup.add(branchGroup);
+      }
+
+      // Update floating label coordinates slightly per species
+      PARTS.osculum.labelPos = [0, topY + 0.35, 0];
+      PARTS.spicule.labelPos = [topOut + 0.22, topY + 0.22, 0.1];
+    }
+
+    // --- 3-Step Water & Food Particle Flow ---
+    function initParticles() {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(PARTICLE_COUNT * 3);
+      const col = new Float32Array(PARTICLE_COUNT * 3);
+      const waterCol = new THREE.Color(0x38bdf8);
+      const foodCol = new THREE.Color(0xf38a16);
+
+      waterParticles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const isFood = i % 4 === 0;
+        const c = isFood ? foodCol : waterCol;
+        col[i * 3] = c.r;
+        col[i * 3 + 1] = c.g;
+        col[i * 3 + 2] = c.b;
+        const p = spawnParticle(isFood);
+        waterParticles.push(p);
+        pos[i * 3] = p.x;
+        pos[i * 3 + 1] = p.y;
+        pos[i * 3 + 2] = p.z;
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.11,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      particlePoints = new THREE.Points(geo, mat);
+      scene.add(particlePoints);
+    }
+
+    function spawnParticle(isFood) {
+      const ang = Math.random() * Math.PI * 2;
+      const t = 0.12 + Math.random() * 0.72;
+      const r = 1.65 + Math.random() * 0.95;
+      return {
+        isFood,
+        phase: 0, // 0: entering Ostia, 1: rising in Spongocoel, 2: exiting Osculum
+        ang,
+        t,
+        r,
+        x: Math.sin(ang) * r,
+        y: 0.18 + t * 3.1,
+        z: Math.cos(ang) * r,
+        speed: 0.55 + Math.random() * 0.55
+      };
+    }
+
+    function updateParticles(dt) {
+      const isScypha = state.species === 'scypha';
+      const height = isScypha ? 3.35 : 2.85;
+      const topY = 0.18 + height;
+      const pos = particlePoints.geometry.attributes.position.array;
+      const spd = dt * state.flowSpeed;
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = waterParticles[i];
+        if (p.phase === 0) {
+          p.r -= spd * 1.15 * p.speed;
+          p.x = Math.sin(p.ang) * p.r;
+          p.z = Math.cos(p.ang) * p.r;
+          p.y = 0.18 + p.t * height;
+          if (p.r <= 0.28) p.phase = 1;
+        } else if (p.phase === 1) {
+          p.y += spd * 1.45 * p.speed;
+          p.ang += spd * 2.2;
+          p.r = Math.max(0.06, p.r * 0.985);
+          p.x = Math.sin(p.ang) * p.r;
+          p.z = Math.cos(p.ang) * p.r;
+          // Food particles occasionally get absorbed at the wall
+          if (p.isFood && Math.random() < 0.004) {
+            Object.assign(p, spawnParticle(true));
+          } else if (p.y >= topY) {
+            p.phase = 2;
+          }
+        } else {
+          p.y += spd * 2.0 * p.speed;
+          p.r += spd * 0.42 * p.speed;
+          p.x = Math.sin(p.ang) * p.r;
+          p.z = Math.cos(p.ang) * p.r;
+          if (p.y > topY + 1.65) {
+            Object.assign(p, spawnParticle(p.isFood));
+          }
+        }
+        pos[i * 3] = p.x;
+        pos[i * 3 + 1] = p.y;
+        pos[i * 3 + 2] = p.z;
+      }
+      particlePoints.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // --- UI: Pills & 3D Floating Labels ---
+    function buildUI() {
+      const pills = document.getElementById('part-pills');
+      const layer = document.getElementById('labels-layer');
+      pills.innerHTML = '';
+      layer.innerHTML = '';
+
+      Object.keys(PARTS).forEach(key => {
+        const info = PARTS[key];
+        const b = document.createElement('button');
+        b.className = 'pill-btn' + (key === state.selectedPart ? ' active' : '');
+        b.textContent = info.bn;
+        b.dataset.part = key;
+        b.onclick = () => selectPart(key);
+        pills.appendChild(b);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'label-3d' + (key === state.selectedPart ? ' active' : '');
+        lbl.textContent = info.bn;
+        lbl.onclick = () => selectPart(key);
+        layer.appendChild(lbl);
+        labelEls[key] = lbl;
+      });
+    }
+
+    function selectPart(key) {
+      if (!PARTS[key]) return;
+      state.selectedPart = key;
+      const p = PARTS[key];
+      document.getElementById('info-bn').textContent = p.bn;
+      document.getElementById('info-en').textContent = p.en;
+      document.getElementById('info-desc').textContent = p.desc;
+
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.part === key));
+      Object.keys(labelEls).forEach(k => labelEls[k].classList.toggle('active', k === key));
+
+      // Subtle emissive highlight on selected 3D meshes
+      Object.keys(partMeshes).forEach(k => {
+        partMeshes[k].forEach(mesh => {
+          if (mesh.material && mesh.material.emissive) {
+            mesh.material.emissive.setHex(k === key ? 0xf38a16 : 0x000000);
+            mesh.material.emissiveIntensity = k === key ? 0.35 : 0;
+          }
+        });
+      });
+    }
+
+    function updateLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const vec = new THREE.Vector3();
+      Object.keys(PARTS).forEach(key => {
+        const el = labelEls[key];
+        if (!state.showLabels) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        const p = PARTS[key].labelPos;
+        vec.set(p[0], p[1], p[2]);
+        vec.applyMatrix4(spongeRoot.matrixWorld);
+        vec.project(camera);
+        if (vec.z > 1) {
+          el.style.opacity = '0';
+        } else {
+          el.style.opacity = '1';
+          el.style.left = `${(vec.x * 0.5 + 0.5) * w}px`;
+          el.style.top = `${(-vec.y * 0.5 + 0.5) * h}px`;
+        }
+      });
+    }
+
+    // --- Event Listeners ---
+    function setupEvents() {
+      const panel = document.getElementById('control-panel');
+      const panelBtn = document.getElementById('panel-toggle');
+      panelBtn.onclick = () => {
+        panel.classList.toggle('collapsed');
+        panelBtn.classList.toggle('active', !panel.classList.contains('collapsed'));
+      };
+
+      const themeBtn = document.getElementById('theme-toggle');
+      themeBtn.onclick = () => {
+        state.dark = !state.dark;
+        document.body.classList.toggle('light-theme', !state.dark);
+        themeBtn.textContent = state.dark ? '☀️ লাইট' : '🌙 ডার্ক';
+        const col = state.dark ? 0x212121 : 0xedf4f8;
+        scene.background.setHex(col);
+        scene.fog.color.setHex(col);
+        const seabed = scene.getObjectByName('seabed');
+        if (seabed) seabed.material.color.setHex(state.dark ? 0x16222c : 0xcbd5e1);
+      };
+
+      const btnScypha = document.getElementById('btn-scypha');
+      const btnSpongilla = document.getElementById('btn-spongilla');
+      const badge = document.getElementById('species-badge');
+
+      btnScypha.onclick = () => {
+        state.species = 'scypha';
+        btnScypha.classList.add('active');
+        btnSpongilla.classList.remove('active');
+        badge.textContent = 'সাইফা (সামুদ্রিক)';
+        buildSponge();
+      };
+      btnSpongilla.onclick = () => {
+        state.species = 'spongilla';
+        btnSpongilla.classList.add('active');
+        btnScypha.classList.remove('active');
+        badge.textContent = 'স্পঞ্জিলা (স্বাদু পানি)';
+        buildSponge();
+      };
+
+      document.getElementById('chk-cutaway').onchange = e => {
+        state.cutaway = e.target.checked;
+        buildSponge();
+      };
+      document.getElementById('chk-labels').onchange = e => {
+        state.showLabels = e.target.checked;
+      };
+
+      const slider = document.getElementById('flow-speed');
+      const speedVal = document.getElementById('speed-val');
+      slider.oninput = e => {
+        state.flowSpeed = parseFloat(e.target.value);
+        speedVal.textContent = state.flowSpeed.toFixed(1) + 'x';
+      };
+
+      const playBtn = document.getElementById('btn-play');
+      playBtn.onclick = () => {
+        state.playing = !state.playing;
+        playBtn.textContent = state.playing ? '⏸ পজ' : '▶ প্লে';
+      };
+
+      document.getElementById('btn-reset').onclick = () => {
+        camera.position.set(0.8, 3.2, 7.6);
+        controls.target.set(0, 1.75, 0);
+        controls.update();
+      };
+
+      // Raycasting (Click to Learn)
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      renderer.domElement.addEventListener('pointerdown', e => {
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(spongeRoot.children, true);
+        if (hits.length > 0) {
+          const hit = hits.find(h => h.object.userData && h.object.userData.part);
+          if (hit) selectPart(hit.object.userData.part);
+        }
+      });
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // --- Animation Loop ---
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      if (state.playing) {
+        // Gentle breathing sway motion
+        spongeRoot.rotation.y += dt * 0.14;
+        spongeRoot.rotation.z = Math.sin(t * 0.9) * 0.02;
+
+        // Wave choanocyte flagella
+        for (let i = 0; i < choanocyteFlagella.length; i++) {
+          const f = choanocyteFlagella[i];
+          const ph = f.userData.phase;
+          f.rotation.x = Math.sin(t * 6.5 * state.flowSpeed + ph) * 0.35;
+          f.rotation.y = Math.cos(t * 5.2 * state.flowSpeed + ph) * 0.35;
+        }
+
+        updateParticles(dt);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateLabels();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

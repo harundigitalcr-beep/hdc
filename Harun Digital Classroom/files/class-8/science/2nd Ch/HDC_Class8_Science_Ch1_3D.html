@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="মোঃ হারুন অর রশীদ - Harun Digital Classroom (HDC)" />
+  <meta name="copyright" content="© 2026 Harun Digital Classroom (HDC) - বগুড়া. All Rights Reserved." />
+  <title>HDC | অধ্যায়-১: প্রাণিজগতের শ্রেণিবিন্যাস (3D স্মার্টবোর্ড প্রেজেন্টেশন)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #0a101d;
+      --bg-stage: #111b2e;
+      --bg-card: #17243c;
+      --bg-navy: #072b54;
+      --bg-teal: #163d47;
+      --blue: #0a8ed9;
+      --cyan: #7cc4e8;
+      --orange: #dfaa5b;
+      --accent-orange: #f38a16;
+      --green: #52d19c;
+      --red: #f27474;
+      --text-main: #f4efe6;
+      --text-sub: #b4c0d4;
+      --border: #253657;
+      --border-strong: #384d73;
+      --font-bn: 'Noto Sans Bengali', 'Hind Siliguri', 'Nirmala UI', sans-serif;
+      --font-en: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-bn);
+      touch-action: manipulation;
+    }
+
+    /* Centered strict 16:9 viewport */
+    #viewport {
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 20% 20%, rgba(124,196,232,0.06), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(223,170,91,0.06), transparent 45%),
+                  var(--bg-outer);
+      overflow: hidden;
+    }
+
+    #stage {
+      width: 1280px; height: 720px;
+      background: var(--bg-stage);
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+      border-radius: 10px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--border);
+      user-select: none; -webkit-user-select: none;
+    }
+
+    /* Top Header */
+    #hdc-header {
+      position: absolute; top: 0; left: 0; right: 0; height: 48px;
+      background: linear-gradient(90deg, #072b54 0%, #102442 55%, #163d47 100%);
+      border-bottom: 1px solid rgba(124, 196, 232, 0.35);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; z-index: 30; gap: 10px;
+    }
+    .hdc-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .hdc-pill {
+      background: linear-gradient(135deg, var(--blue), var(--accent-orange));
+      color: #fff; font-family: var(--font-en); font-weight: 800; font-size: 12px;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: 0.4px;
+    }
+    .hdc-badge {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      padding: 3px 10px; border-radius: 999px; font-family: var(--font-en);
+      font-size: 11px; font-weight: 700; color: #e2e8f0; white-space: nowrap;
+    }
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    #btn-toggle-3d {
+      height: 32px; border-radius: 999px;
+      background: rgba(124,196,232,0.14); border: 1px solid rgba(124,196,232,0.55);
+      color: #bae6fd; font-family: var(--font-bn); font-size: 13px; font-weight: 700;
+      padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+    #btn-toggle-3d:hover { background: rgba(124,196,232,0.26); color: #fff; border-color: var(--cyan); }
+    #stage.hide-3d #btn-toggle-3d {
+      background: rgba(223,170,91,0.18); border-color: rgba(223,170,91,0.65); color: #fde68a;
+    }
+
+    /* Slides Area */
+    #slides-wrap {
+      position: absolute; top: 48px; left: 0; right: 0; bottom: 56px;
+      overflow: hidden; background: #0e1626;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 18px 24px 14px 24px;
+      opacity: 0; visibility: hidden;
+      transform: translateX(34px) scale(0.985);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22,1,0.36,1), visibility 0.28s;
+      display: flex; flex-direction: column;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: translateX(0) scale(1); z-index: 2; }
+    .slide.prev-out { transform: translateX(-34px) scale(0.985); }
+
+    /* Hide 3D Box Expansion Rules */
+    #stage.hide-3d .grid-2 { grid-template-columns: 1fr !important; }
+    #stage.hide-3d .sim-box { display: none !important; }
+    #stage.hide-3d .slide-s17 .sim-box { display: none !important; }
+    #stage.hide-3d .slide-s17 table.tbl td { padding: 14px 16px; font-size: 18px; }
+    #stage.hide-3d .bullets { font-size: 19px; gap: 11px; }
+    #stage.hide-3d .chip-btn { font-size: 17px; padding: 7px 16px; }
+
+    /* Subtle Watermark */
+    #watermark {
+      position: absolute; inset: 0; pointer-events: none; z-index: 35; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='180'%3E%3Ctext x='20' y='110' transform='rotate(-22 170 90)' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='700'%3EHarun Digital Classroom | HDC%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Annotation & Laser Layers */
+    #ink-canvas, #laser-canvas {
+      position: absolute; top: 48px; left: 0; width: 1280px; height: 616px;
+      z-index: 40; pointer-events: none; touch-action: none;
+    }
+    #ink-canvas.active { pointer-events: auto; cursor: crosshair; }
+    #laser-canvas.active { pointer-events: auto; cursor: none; }
+
+    /* Footer Controls */
+    #controls {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 56px;
+      background: #0a101d; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; z-index: 50; gap: 10px;
+    }
+    #progress-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.08); }
+    #progress-fill { height: 100%; width: 5.26%; background: linear-gradient(90deg, var(--blue), var(--accent-orange)); transition: width 0.25s; }
+
+    .ctrl-grp { display: flex; align-items: center; gap: 7px; }
+    .btn {
+      min-width: 42px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: #17243c;
+      color: var(--text-main); font-family: var(--font-bn); font-size: 14px; font-weight: 600;
+      padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn:hover { background: #213457; border-color: var(--cyan); }
+    .btn:active { transform: scale(0.95); }
+    .btn.active { background: var(--blue); border-color: var(--blue); }
+    .btn.orange { background: var(--accent-orange); border-color: var(--accent-orange); color: #fff; }
+    .btn.primary { background: linear-gradient(135deg, var(--blue), #0369a1); border-color: var(--blue); }
+
+    #slide-counter { min-width: 82px; font-family: var(--font-en); font-weight: 700; background: var(--bg-navy); border-color: rgba(124,196,232,0.5); }
+    .copyright { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
+
+    /* Content Styles */
+    .slide-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid rgba(124,196,232,0.28); flex-shrink: 0;
+    }
+    .slide-title { font-size: 27px; font-weight: 700; display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+    .tag { font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: var(--blue); color: #fff; }
+    .tag.orange { background: var(--accent-orange); }
+
+    .grid-2 { display: grid; grid-template-columns: 54% 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .card.navy { background: var(--bg-navy); border-color: rgba(124,196,232,0.38); }
+    .card.teal { background: var(--bg-teal); border-color: rgba(82,209,156,0.3); }
+    .card-h { font-size: 17px; font-weight: 700; color: var(--cyan); margin-bottom: 6px; }
+    .card-h.orange { color: var(--orange); }
+    .card-h.green { color: var(--green); }
+
+    .bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 16.5px; line-height: 1.5; }
+    .bullets li { position: relative; padding-left: 20px; }
+    .bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--accent-orange); font-weight: 700; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip {
+      background: rgba(10,142,217,0.18); border: 1px solid rgba(10,142,217,0.52);
+      color: #bae6fd; padding: 5px 13px; border-radius: 999px; font-size: 15.5px; font-weight: 600;
+    }
+    .chip.orange { background: rgba(243,138,22,0.18); border-color: rgba(243,138,22,0.58); color: #fed7aa; }
+    .chip.green { background: rgba(82,209,156,0.16); border-color: rgba(82,209,156,0.52); color: #bbf7d0; }
+
+    /* Interactive 3D Iframe Box (Slide 5 Standard Across ALL 3D Slides) */
+    .sim-box {
+      background: #0a101d; border: 1.5px solid rgba(124,196,232,0.42);
+      border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; height: 100%; min-height: 0;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    }
+    .sim-hdr {
+      padding: 6px 10px; background: linear-gradient(90deg, #072b54 0%, #15354a 100%);
+      border-bottom: 1px solid rgba(124,196,232,0.22);
+      font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .sim-hdr-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sim-wrap { position: relative; flex: 1; min-height: 0; width: 100%; background: #08101c; }
+    .sim-iframe { width: 100%; height: 100%; border: none; display: block; }
+    .sbtn {
+      background: #17243c; color: #f4efe6; border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 3px 9px; font-size: 12px; font-family: var(--font-bn); font-weight: 700;
+      cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    }
+    .sbtn:hover { background: #223557; border-color: var(--cyan); color: #fff; }
+    .sbtn.hide-mini { border-color: rgba(242,116,116,0.45); color: #fca5a5; }
+    .sbtn.hide-mini:hover { background: rgba(242,116,116,0.2); border-color: var(--red); color: #fff; }
+
+    /* Tables */
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 16px; }
+    table.tbl th { background: var(--bg-navy); color: #fff; padding: 8px 12px; text-align: left; border: 1px solid var(--border-strong); }
+    table.tbl td { background: var(--bg-card); color: var(--text-main); padding: 7px 12px; border: 1px solid var(--border); line-height: 1.42; vertical-align: top; }
+
+    /* Tree Chart */
+    .tnode {
+      background: var(--bg-navy); border: 1px solid rgba(124,196,232,0.5); border-radius: 10px;
+      padding: 6px 10px; text-align: center; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .tnode:hover { background: var(--blue); transform: scale(1.04); }
+    .tnode.orange { background: #5c340b; border-color: var(--accent-orange); }
+    .tnode.teal { background: var(--bg-teal); border-color: var(--green); }
+
+    /* Pen Toolbar */
+    #pen-bar {
+      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(14,22,38,0.96); border: 1px solid rgba(124,196,232,0.55);
+      border-radius: 14px; padding: 8px 14px; display: none; align-items: center; gap: 8px; z-index: 60;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+    #pen-bar.open { display: flex; }
+    .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; }
+    .swatch.active { border-color: #fff; transform: scale(1.18); }
+
+    /* Drawer Modal */
+    #drawer {
+      position: absolute; inset: 0; background: rgba(5,8,17,0.78); z-index: 70;
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    #drawer.open { display: flex; }
+    .drawer-box {
+      background: #111b2e; border: 1px solid rgba(124,196,232,0.5); border-radius: 16px;
+      padding: 20px; width: 100%; max-width: 960px; max-height: 580px; overflow-y: auto;
+    }
+    .jump-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+    .jtile {
+      background: #17243c; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; text-align: left; color: #fff; font-family: var(--font-bn); cursor: pointer;
+    }
+    .jtile:hover { background: var(--bg-navy); border-color: var(--cyan); }
+    .jtile.cur { background: #4b2d0d; border-color: var(--accent-orange); }
+
+    /* Quiz */
+    .qopt {
+      width: 100%; text-align: left; background: #17243c; border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 12px 16px; color: #fff; font-family: var(--font-bn);
+      font-size: 17px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .qopt:hover { border-color: var(--cyan); background: #213457; }
+    .qopt.ok { background: rgba(82,209,156,0.22); border-color: var(--green); }
+    .qopt.no { background: rgba(242,116,116,0.22); border-color: var(--red); }
+
+    /* Toast */
+    #toast {
+      position: absolute; top: 58px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--bg-navy); border: 1px solid var(--orange); color: #fff;
+      padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 0.25s; z-index: 90;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Example Image Buttons (Slide 5 style across Slides 5-12) */
+    .chip-btn {
+      font-family: var(--font-bn); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .chip-btn:hover {
+      background: rgba(10,142,217,0.42);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(10,142,217,0.35);
+    }
+    .chip-btn.orange:hover {
+      background: rgba(243,138,22,0.42);
+      box-shadow: 0 4px 12px rgba(243,138,22,0.35);
+    }
+    .chip-btn.green:hover {
+      background: rgba(82,209,156,0.32);
+      box-shadow: 0 4px 12px rgba(82,209,156,0.3);
+    }
+
+    /* Real Image Lightbox Modal */
+    #img-modal {
+      position: absolute; inset: 0;
+      background: rgba(5,8,17,0.84); backdrop-filter: blur(5px);
+      z-index: 80; display: none;
+      align-items: center; justify-content: center; padding: 26px;
+    }
+    #img-modal.open { display: flex; }
+    .img-modal-box {
+      background: #111b2e;
+      border: 1.5px solid rgba(124,196,232,0.6);
+      border-radius: 18px; width: 100%; max-width: 980px; max-height: 620px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.78);
+    }
+    .img-modal-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px;
+      background: linear-gradient(90deg, #072b54 0%, #163d47 100%);
+      border-bottom: 1px solid rgba(124,196,232,0.22);
+    }
+    .img-modal-title { font-size: 22px; font-weight: 700; color: #fff; }
+    .img-modal-body {
+      display: grid; grid-template-columns: 60% 1fr; gap: 18px;
+      padding: 18px; align-items: center; min-height: 0;
+    }
+    .img-modal-pic {
+      background: #080d17; border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      height: 410px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    .img-modal-pic img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+    }
+    .img-modal-desc {
+      display: flex; flex-direction: column; gap: 10px;
+      font-size: 16.5px; line-height: 1.6; color: #e2e8f0;
+    }
+    .img-modal-desc .tag { width: fit-content; }
+    .img-modal-nav {
+      display: flex; gap: 8px; margin-top: 8px;
+    }
+
+    /* 3D Fullscreen Overlay Modal */
+    #sim-modal {
+      position: absolute; inset: 0;
+      background: #0a101d;
+      z-index: 85; display: none;
+      flex-direction: column;
+    }
+    #sim-modal.open { display: flex; }
+    .sim-modal-hdr {
+      height: 50px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      background: linear-gradient(90deg, #072b54 0%, #163d47 100%);
+      border-bottom: 1.5px solid rgba(124,196,232,0.5);
+    }
+    .sim-modal-body { flex: 1; min-height: 0; width: 100%; }
+    .sim-modal-body iframe { width: 100%; height: 100%; border: none; display: block; }
+  </style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <!-- Persistent Top Header -->
+    <header id="hdc-header">
+      <div class="hdc-brand">
+        <span class="hdc-pill">HDC</span>
+        <span>Harun Digital Classroom | ৮ম শ্রেণি বিজ্ঞান</span>
+      </div>
+      <div class="hdr-right">
+        <span style="font-size:13.5px; color:var(--text-sub); white-space:nowrap;">অধ্যায়-১: প্রাণিজগতের শ্রেণিবিন্যাস</span>
+        <button id="btn-toggle-3d" type="button" onclick="toggle3D()" title="3D বক্স হাইড / দেখান">
+          <span>🧊</span>
+          <span id="toggle-3d-label">3D হাইড</span>
+        </button>
+        <span class="hdc-badge">HDC Smartboard</span>
+      </div>
+    </header>
+
+    <main id="slides-wrap">
+      <!-- SLIDE 1 -->
+      <section class="slide active" data-title="১. শিরোনাম ও পরিচিতি">
+        <div class="grid-2" style="grid-template-columns: 54% 1fr; align-items:center;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="tag orange" style="width:fit-content; font-size:14px;">৮ম শ্রেণি বিজ্ঞান | NCTB</div>
+            <h1 style="font-size:46px; line-height:1.18;">অধ্যায়-১:<br><span style="color:#7cc4e8;">প্রাণিজগতের শ্রেণিবিন্যাস</span></h1>
+            <p style="font-size:19.5px; color:var(--text-sub);">ইন্টারেক্টিভ ১৬:৯ স্মার্টবোর্ড প্রেজেন্টেশন, উদাহরণ ইমেজ ও ৩ডি সিমুলেশন ল্যাব</p>
+            <div class="card navy">
+              <div style="font-size:19px; font-weight:700;">Harun Digital Classroom (HDC)</div>
+              <div style="font-size:16px; color:#cbd5e1; margin-top:4px;">পরিচালক: <b>মোঃ হারুন অর রশীদ</b></div>
+              <div style="font-size:14.5px; color:#94a3b8;">জলেশ্বরীতলা, বগুড়া</div>
+            </div>
+            <div style="display:flex; gap:12px;">
+              <button class="btn primary" style="height:46px; padding:0 24px; font-size:17px;" onclick="goToSlide(1)">ক্লাস শুরু করুন →</button>
+              <button class="btn orange" style="height:46px; padding:0 20px; font-size:17px;" onclick="goToSlide(18)">কুইজ গেম</button>
+            </div>
+          </div>
+          <div class="sim-box" style="height:520px;">
+            <div class="sim-hdr">
+              <span><b>3D প্রিভিউ:</b> ৭টি ধাপের পিরামিড</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()" title="3D বক্স হাইড">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D/taxonomy_pyramid_3d.html', '3D শ্রেণিবিন্যাসের ৭টি ধাপ')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D/taxonomy_pyramid_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide" data-title="২. মূল বিষয় ও পরিচিতি">
+        <div class="slide-hdr">
+          <div class="slide-title">১. শ্রেণিবিন্যাসের মূল বিষয় ও পরিচিতি <span class="tag">মূল ধারণা</span></div>
+        </div>
+        <p style="font-size:17px; color:var(--text-sub); margin-bottom:14px;">পৃথিবীতে বিদ্যমান বিশাল প্রাণিকূলকে সুশৃঙ্খলভাবে জানা ও চেনার জন্য শ্রেণিবিন্যাসের সূচনা হয়। এর মূল বিষয়সমূহ নিচে উল্লেখ করা হলো:</p>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; flex:1; align-content:center;">
+          <div class="card navy"><div class="card-h orange">আবিষ্কৃত প্রজাতি</div><p style="font-size:18px;">আজ পর্যন্ত প্রায় <b>১৫ লক্ষ</b> প্রজাতির প্রাণী আবিষ্কৃত হয়েছে।</p></div>
+          <div class="card"><div class="card-h">শ্রেণিবিন্যাসের সংজ্ঞা</div><p style="font-size:18px;">বিশাল জীবজগতকে চেনা বা জানার জন্য এদের বৈশিষ্ট্য অনুযায়ী বিভিন্ন স্তর বা ধাপে সাজানো বা বিন্যস্ত করার পদ্ধতিকে শ্রেণিবিন্যাস বলে।</p></div>
+          <div class="card"><div class="card-h green">শ্রেণিবিন্যাসের একক</div><p style="font-size:18px;">শ্রেণিবিন্যাসের সবচেয়ে নিচের ধাপ বা একক হলো <b>প্রজাতি</b>। যেমন- মানুষ, কোনাব্যাঙ, কবুতর ইত্যাদি এক একটি প্রজাতি।</p></div>
+          <div class="card teal"><div class="card-h orange">শ্রেণিবিন্যাসের জনক</div><p style="font-size:18px;"><b>ক্যারোলাস লিনিয়াস</b>। তিনি একজন প্রকৃতিবিজ্ঞানী ছিলেন।</p></div>
+          <div class="card"><div class="card-h">প্রজাতির বৈশিষ্ট্য চিহ্নিতকরণ</div><p style="font-size:18px;">সর্বপ্রথম প্রজাতির বৈশিষ্ট্য চিহ্নিত করেন <b>ক্যারোলাস লিনিয়াস</b>।</p></div>
+          <div class="card navy"><div class="card-h orange">দ্বিপদ নামকরণ প্রথা</div><p style="font-size:18px;">দ্বিপদ নামকরণ প্রথা প্রবর্তন করেন <b>ক্যারোলাস লিনিয়াস</b>।</p></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide" data-title="৩. দ্বিপদ নামকরণ ও আধুনিক শ্রেণিবিন্যাস">
+        <div class="slide-hdr">
+          <div class="slide-title">২. দ্বিপদ নামকরণ ও আধুনিক শ্রেণিবিন্যাস <span class="tag orange">Animalia</span></div>
+        </div>
+        <p style="font-size:18px; color:var(--text-sub); margin-bottom:14px;">একটি জীবের বৈজ্ঞানিক নাম দুই অংশ বা পদবিশিষ্ট হয়। এই নামকরণ পদ্ধতিকে দ্বিপদ নামকরণ বা বৈজ্ঞানিক নামকরণ বলে।</p>
+        <div class="grid-2" style="grid-template-columns: 58% 1fr; align-items:center;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card navy"><div class="card-h orange">বৈজ্ঞানিক নামের উদাহরণ</div><p style="font-size:20px;">মানুষের বৈজ্ঞানিক নাম: <i style="font-family:var(--font-en); color:#7cc4e8; font-weight:700;">Homo sapiens</i></p></div>
+            <div class="card"><div class="card-h">নামকরণের ভাষা</div><p style="font-size:18px;">বৈজ্ঞানিক নাম <b>ল্যাটিন</b> বা <b>ইংরেজি</b> ভাষায় লিখতে হয়।</p></div>
+            <div class="card teal"><div class="card-h green">অ্যানিমালিয়া জগত</div><p style="font-size:18px;">আধুনিক শ্রেণিবিন্যাসে সকল প্রাণী অ্যানিমালিয়া (Animalia) জগতের অন্তর্ভুক্ত।</p></div>
+            <div class="card"><div class="card-h orange">প্রোটোজোয়া উপজগৎ</div><p style="font-size:18px;">প্রোটোজোয়া পর্বটি প্রোটিস্টা জগতে একটি আলাদা উপজগৎ হিসেবে স্থান পেয়েছে।</p></div>
+          </div>
+          <div class="card" style="height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; text-align:center;">
+            <div style="font-size:20px; font-weight:700; color:#7cc4e8;">অ্যানিমালিয়া জগতের পর্ব সংখ্যা</div>
+            <div style="font-family:var(--font-en); font-size:74px; font-weight:800; color:var(--orange); line-height:1;">9</div>
+            <div style="font-size:17px; color:#cbd5e1;">মোট প্রধান পর্ব</div>
+            <div style="width:100%; display:flex; flex-direction:column; gap:8px; font-size:17px;">
+              <div style="padding:10px; border-radius:10px; background:rgba(10,142,217,0.2); border:1px solid var(--blue);">অমেরুদণ্ডী প্রাণীদের পর্ব: <b>৮টি</b></div>
+              <div style="padding:10px; border-radius:10px; background:rgba(243,138,22,0.2); border:1px solid var(--accent-orange);">মেরুদণ্ডী প্রাণীদের পর্ব: <b>১টি</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: FLOW CHART -->
+      <section class="slide" data-title="৪. অ্যানিমালিয়া শ্রেণিবিন্যাস ছক">
+        <div class="slide-hdr">
+          <div class="slide-title">একনজরে অ্যানিম্যালিয়া জগতের শ্রেণিবিন্যাস <span class="tag">ইন্টারেক্টিভ ছক</span></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 16% 24% 24% 36%; gap:14px; flex:1; align-items:center;">
+          <div>
+            <div style="text-align:center; font-size:13px; color:var(--orange); font-weight:700; margin-bottom:6px;">জগৎ</div>
+            <div class="tnode orange" style="padding:20px 8px; font-size:18px;" onclick="goToSlide(2)">অ্যানিমালিয়া<br><small>(Animalia)</small></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div style="text-align:center; font-size:13px; color:#7cc4e8; font-weight:700;">৯টি প্রধান পর্ব →</div>
+            <div class="tnode" onclick="goToSlide(4)">১. পরিফেরা</div>
+            <div class="tnode" onclick="goToSlide(5)">২. নিডারিয়া</div>
+            <div class="tnode" onclick="goToSlide(6)">৩. প্লাটিহেলমিনথেস</div>
+            <div class="tnode" onclick="goToSlide(7)">৪. নেমাটোডা</div>
+            <div class="tnode" onclick="goToSlide(8)">৫. অ্যানেলিডা</div>
+            <div class="tnode" onclick="goToSlide(9)">৬. আর্থ্রোপোডা</div>
+            <div class="tnode" onclick="goToSlide(10)">৭. মলাস্কা</div>
+            <div class="tnode" onclick="goToSlide(11)">৮. একাইনোডারমাটা</div>
+            <div class="tnode orange" onclick="goToSlide(12)">৯. কর্ডাটা →</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div style="text-align:center; font-size:13px; color:#52d19c; font-weight:700;">৩টি উপপর্ব →</div>
+            <div class="tnode teal" onclick="goToSlide(12)">ইউরোকর্ডাটা (Urochordata)</div>
+            <div class="tnode teal" onclick="goToSlide(12)">সেফালোকর্ডাটা (Cephalochordata)</div>
+            <div class="tnode orange" onclick="goToSlide(13)">ভার্টিব্রাটা (Vertebrata) →</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="text-align:center; font-size:13px; color:#fbbf24; font-weight:700;">ভার্টিব্রাটার ৭টি শ্রেণি</div>
+            <div class="tnode" onclick="goToSlide(13)">১. সাইক্লোস্টোমাটা (Cyclostomata)</div>
+            <div class="tnode" onclick="goToSlide(13)">২. কনড্রিকথিস (Chondrichthyes)</div>
+            <div class="tnode" onclick="goToSlide(13)">৩. অস্টিকথিস (Osteichthyes)</div>
+            <div class="tnode" onclick="goToSlide(13)">৪. উভচর (Amphibia)</div>
+            <div class="tnode" onclick="goToSlide(14)">৫. সরীসৃপ (Reptilia)</div>
+            <div class="tnode" onclick="goToSlide(14)">৬. পক্ষীকূল (Aves)</div>
+            <div class="tnode" onclick="goToSlide(14)">৭. স্তন্যপায়ী (Mammalia)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: PORIFERA -->
+      <section class="slide" data-title="৫. পরিফেরা (Porifera)">
+        <div class="slide-hdr"><div class="slide-title">১। পর্ব: পরিফেরা (Porifera) <span class="tag">অমেরুদণ্ডী</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">অধিকাংশ সামুদ্রিক, কিছু স্বাদু পানিতে বাস করে। এরা সাধারণত দলবদ্ধ হয়ে বসবাস করে। এরা সাধারণভাবে 'স্পঞ্জ' নামে পরিচিত।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>সরলতম বহুকোষী প্রাণী।</li>
+              <li>দেহপ্রাচীর অসংখ্য ছিদ্রযুক্ত। এই ছিদ্রপথে পানির সাথে অক্সিজেন ও খাদ্যবস্তু প্রবেশ করে।</li>
+              <li>কোনো পৃথক সুগঠিত কলা, অঙ্গ ও তন্ত্র থাকে না।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('spongilla')">🖼️ Spongilla (স্পঞ্জিলা)</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('scypha')">🖼️ Scypha (সাইফা)</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D স্পঞ্জ (Porifera):</b> ছিদ্রযুক্ত দেহ ও পানির প্রবাহ</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_porifera_3d.html', '3D স্পঞ্জ (Porifera)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_porifera_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: CNIDARIA -->
+      <section class="slide" data-title="৬. নিডারিয়া (Cnidaria)">
+        <div class="slide-hdr"><div class="slide-title">২। পর্ব: নিডারিয়া (Cnidaria) <span class="tag">অমেরুদণ্ডী</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">পৃথিবীর প্রায় সকল অঞ্চলে দেখা যায়। অধিকাংশ প্রজাতি সামুদ্রিক; তবে খাল, বিল, নদী, হ্রদ ইত্যাদিতেও পাওয়া যায়। এরা পূর্বে 'সিলেন্টারেটা' নামে পরিচিত ছিল।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহ দুটি ভ্রূণীয় কোষস্তর (এক্টোডার্ম ও এন্ডোডার্ম) দ্বারা গঠিত।</li>
+              <li>দেহ গহ্বরকে সিলেন্টরন বলে; এটি একাধারে পরিপাক ও সংবহনে অংশ নেয়।</li>
+              <li>এক্টোডার্মে নিডোব্লাস্ট নামক বৈশিষ্ট্যপূর্ণ কোষ থাকে, যা শিকার ধরা, আত্মরক্ষা ও চলনে অংশ নেয়।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('hydra')">🖼️ Hydra (হাইড্রা)</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('obelia')">🖼️ Obelia (ওবেলিয়া)</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D হাইড্রা (Cnidaria):</b> এক্টোডার্ম, এন্ডোডার্ম, সিলেন্টরন</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_cnidaria_3d.html', '3D হাইড্রা (Cnidaria)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_cnidaria_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: PLATYHELMINTHES -->
+      <section class="slide" data-title="৭. প্লাটিহেলমিনথেস">
+        <div class="slide-hdr"><div class="slide-title">৩। পর্ব: প্লাটিহেলমিনথেস (Platyhelminthes) <span class="tag">অমেরুদণ্ডী</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">বহু প্রজাতি বহিঃপরজীবী বা অন্তঃপরজীবী হিসেবে অন্য জীবদেহে বাস করে। কিছু প্রজাতি স্বাদু/লবণাক্ত পানিতে বা ভেজা মাটিতে বাস করে।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহ চ্যাপ্টা ও উভলিঙ্গ।</li>
+              <li>দেহ পুরু কিউটিকল দ্বারা আবৃত; দেহে চোষক ও আংটা থাকে।</li>
+              <li>দেহে শিখা অঙ্গ (Flame organ) থাকে, যা রেচন অঙ্গ হিসেবে কাজ করে।</li>
+              <li>পৌষ্টিকতন্ত্র অসম্পূর্ণ বা অনুপস্থিত।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('liver_fluke')">🖼️ যকৃৎ কৃমি</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('tapeworm')">🖼️ ফিতা কৃমি</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D ফিতা কৃমি (Platyhelminthes):</b> চ্যাপ্টা দেহ ও স্কোলেক্স</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_platyhelminthes_3d.html', '3D ফিতা কৃমি (Platyhelminthes)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_platyhelminthes_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: NEMATODA -->
+      <section class="slide" data-title="৮. নেমাটোডা (Nematoda)">
+        <div class="slide-hdr"><div class="slide-title">৪। পর্ব: নেমাটোডা (Nematoda) <span class="tag">অমেরুদণ্ডী</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">অনেকে অন্তঃপরজীবী হিসেবে প্রাণী ও মানবদেহে বাস করে ক্ষতিসাধন করে। অনেকে মুক্তজীবী হয়ে পানি ও মাটিতে বাস করে। (নেমাথেলমিনথেস)</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহ নলাকার ও পুরু ত্বক দ্বারা আবৃত।</li>
+              <li>পৌষ্টিকনালী সম্পূর্ণ; মুখ ও পায়ু ছিদ্র উপস্থিত।</li>
+              <li>শসনতন্ত্র ও সংবহনতন্ত্র অনুপস্থিত; সাধারণত একলিঙ্গ।</li>
+              <li>দেহ গহ্বর অনাবৃত ও প্রকৃত সিলোম নাই।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('roundworm')">🖼️ গোলকৃমি</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('filaria')">🖼️ ফাইলেরিয়া কৃমি</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D গোলকৃমি (Nematoda):</b> স্বচ্ছ ত্বক ও পৌষ্টিকনালী</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_nematoda_3d.html', '3D গোলকৃমি (Nematoda)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_nematoda_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: ANNELIDA -->
+      <section class="slide" data-title="৯. অ্যানেলিডা (Annelida)">
+        <div class="slide-hdr"><div class="slide-title">৫। পর্ব: অ্যানেলিডা (Annelida) <span class="tag">অমেরুদণ্ডী</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">নাতিশীতোষ্ণ ও উষ্ণমণ্ডলীয় অঞ্চলে স্বাদু পানি, অগভীর সমুদ্র ও স্যাঁতসেঁতে মাটিতে বা গর্তে বাস করে।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহ নলাকার ও খণ্ডায়িত।</li>
+              <li>নেফ্রিডিয়া নামক রেচন অঙ্গ থাকে।</li>
+              <li>প্রতিটি খণ্ডে সিটা থাকে (জোঁকে থাকে না), যা চলাচলে সহায়তা করে।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('earthworm')">🖼️ কেঁচো</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('leech')">🖼️ জোঁক</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D কেঁচো (Annelida):</b> খণ্ডায়িত দেহ, ক্লাইটেলাম ও সিটা</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_annelida_3d.html', '3D কেঁচো (Annelida)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_annelida_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: ARTHROPODA -->
+      <section class="slide" data-title="১০. আর্থ্রোপোডা (Arthropoda)">
+        <div class="slide-hdr"><div class="slide-title">৬। পর্ব: আর্থ্রোপোডা (Arthropoda) <span class="tag orange">বৃহত্তম পর্ব</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">প্রাণিজগতের সবচেয়ে বৃহত্তম পর্ব। স্থল, স্বাদু পানি, সমুদ্র বা বায়ুতে সর্বত্র এরা বাস করে।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহ বিভিন্ন অঞ্চলে বিভক্ত ও সন্ধিযুক্ত উপাঙ্গ বিদ্যমান।</li>
+              <li>মাথায় একজোড়া পুঞ্জাক্ষি ও অ্যান্টেনা থাকে।</li>
+              <li>নরম দেহ কাইটিন সমৃদ্ধ শক্ত আবরণী দ্বারা আবৃত।</li>
+              <li>দেহের রক্তপূর্ণ গহ্বর হেমোসিল নামে পরিচিত।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('butterfly')">🖼️ প্রজাপতি</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('shrimp')">🖼️ চিংড়ি</button>
+                <button type="button" class="chip green chip-btn" onclick="openImgModal('cockroach')">🖼️ আরশোলা</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('crab')">🖼️ কাঁকড়া</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D প্রজাপতি (Arthropoda):</b> ডানা, পুঞ্জাক্ষি ও অ্যান্টেনা</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_arthropoda_3d.html', '3D প্রজাপতি (Arthropoda)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_arthropoda_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: MOLLUSCA -->
+      <section class="slide" data-title="১১. মলাস্কা (Mollusca)">
+        <div class="slide-hdr"><div class="slide-title">৭। পর্ব: মলাস্কা (Mollusca) <span class="tag">অমেরুদণ্ডী</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">অধিকাংশ সামুদ্রিক; কিছু প্রজাতি পাহাড়ি অঞ্চলে, বনেজঙ্গলে ও স্বাদু পানিতে বাস করে।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহ নরম এবং শক্ত খোলস দ্বারা আবৃত।</li>
+              <li>পেশিবহুল পা দিয়ে চলাচল করে।</li>
+              <li>ফুসফুস বা ফুলকার সাহায্যে শসনকার্য চালায়।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('snail')">🖼️ শামুক</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('clam')">🖼️ ঝিনুক</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D শামুক (Mollusca):</b> সর্পিল খোলস ও পেশিবহুল পা</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_mollusca_3d.html', '3D শামুক (Mollusca)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_mollusca_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: ECHINODERMATA -->
+      <section class="slide" data-title="১২. একাইনোডারমাটা">
+        <div class="slide-hdr"><div class="slide-title">৮। পর্ব: একাইনোডারমাটা (Echinodermata) <span class="tag">সামুদ্রিক</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:17px;">সকল প্রাণী সামুদ্রিক। পৃথিবীর সকল মহাসাগরে পাওয়া যায়, স্বাদু পানিতে পাওয়া যায় না। অধিকাংশ মুক্তজীবী।</p></div>
+            <div class="card" style="flex:1;"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets">
+              <li>দেহত্বক কাঁটাযুক্ত এবং দেহ পাঁচটি সমান ভাগে বিভক্ত।</li>
+              <li>পানি সংবহনতন্ত্র থাকে এবং নালীপদের সাহায্যে চলাচল করে।</li>
+              <li>পূর্ণাঙ্গ প্রাণীতে অংকীয় ও পৃষ্ঠদেশ নির্ণয় করা যায় কিন্তু মাথা চিহ্নিত করা যায় না।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('starfish')">🖼️ তারামাছ</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('sea_cucumber')">🖼️ সমুদ্র শশা</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D তারামাছ (Echinodermata):</b> ৫টি বাহু ও নালীপদ</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D1/phylum_echinodermata_3d.html', '3D তারামাছ (Echinodermata)')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D1/phylum_echinodermata_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+<!-- SLIDE 13: CHORDATA & SUBPHYLA -->
+      <section class="slide" data-title="১৩. কর্ডাটা ও ৩টি উপপর্ব">
+        <div class="slide-hdr"><div class="slide-title">৯। পর্ব: কর্ডাটা (Chordata) ও উপপর্বসমূহ <span class="tag orange">মেরুদণ্ডী পর্ব</span></div></div>
+        <div style="display:grid; grid-template-columns: 58% 1fr; gap:14px; flex:1;">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card teal"><div class="card-h orange">স্বভাব ও বাসস্থান</div><p style="font-size:16px;">স্থলচর, জলচর, বৃক্ষবাসী, মরুবাসী, মেরুবাসী, গুহাবাসী, খেচর ও পরজীবী হিসেবে সর্বত্র বাস করে।</p></div>
+            <div class="card"><div class="card-h">সাধারণ বৈশিষ্ট্য</div><ul class="bullets" style="font-size:15.5px;">
+              <li>সারা জীবন বা ভ্রূণ অবস্থায় পৃষ্ঠীয়দেশ বরাবর নটোকর্ড অবস্থান করে। (নটোকর্ড হলো নরম, নমনীয়, দণ্ডাকার, দৃঢ় ও অখণ্ডায়িত অঙ্গ)।</li>
+              <li>পৃষ্ঠদেশে একক, ফাঁপা স্নায়ুরজ্জু থাকে।</li>
+              <li>সারা জীবন বা জীবনচক্রের যেকোনো পর্যায়ে পার্শ্বীয় গলবিলীয় ফুলকা ছিদ্র থাকে।</li>
+            </ul></div>
+            <div class="card navy">
+              <div class="card-h green">উদাহরণ <span style="font-size:12px; color:#94a3b8; font-weight:500;">(ছবি দেখতে ক্লিক করুন)</span></div>
+              <div class="chips">
+                <button type="button" class="chip chip-btn" onclick="openImgModal('human')">🖼️ মানুষ</button>
+                <button type="button" class="chip orange chip-btn" onclick="openImgModal('toad')">🖼️ কোনোব্যাঙ</button>
+                <button type="button" class="chip chip-btn" onclick="openImgModal('rohu')">🖼️ রুই মাছ</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; justify-content:center;">
+            <div class="card navy">
+              <div class="card-h">ক. ইউরোকর্ডাটা (Urochordata)</div>
+              <p style="font-size:15.5px;">লার্ভা দশায় লেজে নটোকর্ড থাকে।</p>
+              <div class="chips"><button type="button" class="chip chip-btn" onclick="openImgModal('ascidia')">🖼️ Ascidia</button></div>
+            </div>
+            <div class="card navy">
+              <div class="card-h">খ. সেফালোকর্ডাটা (Cephalochordata)</div>
+              <p style="font-size:15.5px;">সারাজীবন দেহে নটোকর্ড থাকে।</p>
+              <div class="chips"><button type="button" class="chip orange chip-btn" onclick="openImgModal('branchiostoma')">🖼️ Branchiostoma</button></div>
+            </div>
+            <div class="card teal" style="border-color:var(--accent-orange);"><div class="card-h orange">গ. ভার্টিব্রাটা (Vertebrata)</div><p style="font-size:15.5px;">নটোকর্ড মেরুদণ্ড দিয়ে প্রতিস্থাপিত হয়। প্রধান <b>৭টি শ্রেণি</b> রয়েছে।</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: VERTEBRATA 1-4 -->
+      <section class="slide" data-title="১৪. ভার্টিব্রাটা শ্রেণি ১–৪">
+        <div class="slide-hdr"><div class="slide-title">ভার্টিব্রাটা উপপর্বের শ্রেণি ১–৪ <span class="tag">জলজ ও উভচর</span></div></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; flex:1; align-content:center;">
+          <div class="card">
+            <div class="card-h orange">১. শ্রেণি - সাইক্লোস্টোমাটা (Cyclostomata)</div>
+            <p style="font-size:16px; line-height:1.48;">লম্বাটে দেহ। মুখছিদ্র গোলাকার এবং চোয়ালহীন। দেহে আঁইশ বা যুগ্ম পাখনা অনুপস্থিত। ফুলকাছিদ্রের সাহায্যে শ্বাস নেয়।</p>
+            <div class="chips">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('petromyzon')">🖼️ Petromyzon</button>
+            </div>
+          </div>
+          <div class="card navy">
+            <div class="card-h">২. শ্রেণি - কনড্রিকথিস (Chondrichthyes)</div>
+            <p style="font-size:16px; line-height:1.48;">সকল প্রাণী সমুদ্রে বাস করে। কঙ্কাল তরুণাস্থিময়। দেহ প্লাকয়েড আঁইশ দ্বারা আবৃত, মাথার দুই পাশে ৫-৭ জোড়া ফুলকাছিদ্র থাকে। কানকো থাকে না।</p>
+            <div class="chips">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('shark')">🖼️ হাঙ্গর</button>
+              <button type="button" class="chip orange chip-btn" onclick="openImgModal('sawfish')">🖼️ করাত মাছ</button>
+              <button type="button" class="chip chip-btn" onclick="openImgModal('hammerhead')">🖼️ হাতুড়ি মাছ</button>
+            </div>
+          </div>
+          <div class="card teal">
+            <div class="card-h green">৩. শ্রেণি - অস্টিকথিস (Osteichthyes)</div>
+            <p style="font-size:16px; line-height:1.48;">অধিকাংশই স্বাদু পানির মাছ। দেহ সাইক্লয়েড, গ্যানয়েড বা টিনয়েড ধরনের আঁইশ দ্বারা আবৃত। মাথার দুই পাশে চার জোড়া ফুলকা থাকে যা কানকো দিয়ে ঢাকা থাকে। ফুলকার সাহায্যে শ্বাসকার্য চালায়।</p>
+            <div class="chips">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('hilsa')">🖼️ ইলিশ মাছ</button>
+              <button type="button" class="chip orange chip-btn" onclick="openImgModal('seahorse')">🖼️ সি-হর্স</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h orange">৪. শ্রেণি - উভচর (Amphibia)</div>
+            <p style="font-size:16px; line-height:1.48;">জীবনের প্রথম অবস্থায় পানিতে ফুলকার সাহায্যে এবং পরিণত বয়সে ডাঙ্গায় শসন চালায়। দেহত্বক আঁইশবিহীন; ত্বক নরম, পাতলা, ভেজা ও গ্রন্থিযুক্ত। শীতল রক্তের প্রাণী। পানিতে ডিম পাড়ে (ব্যাঙাচি দশা দেখা যায়)।</p>
+            <div class="chips">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('bullfrog')">🖼️ সোনাব্যাঙ</button>
+              <button type="button" class="chip orange chip-btn" onclick="openImgModal('toad')">🖼️ কোনোব্যাঙ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: VERTEBRATA 5-7 -->
+      <section class="slide" data-title="১৫. ভার্টিব্রাটা শ্রেণি ৫–৭">
+        <div class="slide-hdr"><div class="slide-title">ভার্টিব্রাটা উপপর্বের শ্রেণি ৫–৭ <span class="tag orange">স্থলজ ও উষ্ণ রক্ত</span></div></div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; flex:1; align-items:stretch;">
+          <div class="card teal" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-h orange" style="font-size:20px;">৫. শ্রেণি - সরীসৃপ<br>(Reptilia)</div>
+            <ul class="bullets" style="font-size:17px;">
+              <li>বুকে ভর করে চলে।</li>
+              <li>ত্বক শুষ্ক ও আঁইশযুক্ত।</li>
+              <li>চার পায়ে পাঁচটি করে নখরযুক্ত আঙ্গুল আছে।</li>
+            </ul>
+            <div class="chips" style="margin-top:auto;">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('gecko')">🖼️ টিকটিকি</button>
+              <button type="button" class="chip orange chip-btn" onclick="openImgModal('crocodile')">🖼️ কুমির</button>
+              <button type="button" class="chip chip-btn" onclick="openImgModal('snake')">🖼️ সাপ</button>
+            </div>
+          </div>
+          <div class="card navy" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-h" style="font-size:20px;">৬. শ্রেণি - পক্ষীকূল<br>(Aves)</div>
+            <ul class="bullets" style="font-size:17px;">
+              <li>দেহ পালকে আবৃত; দুটি ডানা, দুটি পা ও একটি চঞ্চু আছে।</li>
+              <li>ফুসফুসের সাথে বায়ুখলি থাকায় সহজে উড়তে পারে।</li>
+              <li>উষ্ণ রক্তের প্রাণী; হাড় শক্ত, হালকা ও ফাঁপা।</li>
+            </ul>
+            <div class="chips" style="margin-top:auto;">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('crow')">🖼️ কাক</button>
+              <button type="button" class="chip orange chip-btn" onclick="openImgModal('doel')">🖼️ দোয়েল</button>
+              <button type="button" class="chip chip-btn" onclick="openImgModal('duck')">🖼️ হাঁস</button>
+            </div>
+          </div>
+          <div class="card" style="display:flex; flex-direction:column; gap:10px; border-color:var(--accent-orange);">
+            <div class="card-h green" style="font-size:20px;">৭. শ্রেণি - স্তন্যপায়ী<br>(Mammalia)</div>
+            <ul class="bullets" style="font-size:17px;">
+              <li>দেহ লোমে আবৃত; স্তন্যপায়ী প্রাণীরা সন্তান প্রসব করে (ব্যতিক্রম: প্লাটিপাস)।</li>
+              <li>শিশুরা মাতৃদুগ্ধ পান করে বড় হয়।</li>
+              <li>উষ্ণ রক্তের প্রাণী; চোয়ালে বিভিন্ন ধরনের দাঁত থাকে; হৃৎপিণ্ড চার প্রকোষ্ঠ বিশিষ্ট।</li>
+            </ul>
+            <div class="chips" style="margin-top:auto;">
+              <button type="button" class="chip chip-btn" onclick="openImgModal('human')">🖼️ মানুষ</button>
+              <button type="button" class="chip orange chip-btn" onclick="openImgModal('camel')">🖼️ উট</button>
+              <button type="button" class="chip chip-btn" onclick="openImgModal('tiger')">🖼️ বাঘ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: 7 STEPS & NECESSITY + 3D PYRAMID -->
+      <section class="slide" data-title="১৬. ৭টি ধাপ ও প্রয়োজনীয়তা">
+        <div class="slide-hdr"><div class="slide-title">৫. শ্রেণিবিন্যাসের ধাপসমূহ ও প্রয়োজনীয়তা <span class="tag">৭টি ধাপ</span></div></div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <table class="tbl" style="font-size:14.8px;">
+              <thead><tr><th>ক্রম</th><th>বাংলা</th><th>ইংরেজি</th></tr></thead>
+              <tbody>
+                <tr><td>১</td><td>জগৎ</td><td>Kingdom</td></tr>
+                <tr><td>২</td><td>পর্ব</td><td>Phylum</td></tr>
+                <tr><td>৩</td><td>শ্রেণি</td><td>Class</td></tr>
+                <tr><td>৪</td><td>বর্গ</td><td>Order</td></tr>
+                <tr><td>৫</td><td>গোত্র</td><td>Family</td></tr>
+                <tr><td>৬</td><td>গণ</td><td>Genus</td></tr>
+                <tr><td>৭</td><td>প্রজাতি</td><td>Species</td></tr>
+              </tbody>
+            </table>
+            <div class="card" style="padding:10px 14px; font-size:14px; line-height:1.48;">
+              <b style="color:var(--orange);">প্রয়োজনীয়তা:</b> বিজ্ঞানসম্মত উপায়ে সহজে জানা যায়; নতুন প্রজাতি শনাক্ত করা যায়; পারস্পরিক সম্পর্ক ও বিবর্তন বোঝা যায়; নির্দিষ্ট রীতিতে গোষ্ঠীভুক্ত করা যায়; মিল-অমিলের ভিত্তিতে সম্বন্ধ অর্জন করা যায়; সামগ্রিক ও পরিকল্পিত জ্ঞান অর্জন করা যায়।
+            </div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-hdr">
+              <span><b>3D পিরামিড:</b> জগৎ → প্রজাতি</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D/taxonomy_pyramid_3d.html', '3D শ্রেণিবিন্যাসের ৭টি ধাপ')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D/taxonomy_pyramid_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: NOTOCHORD VS VERTEBRAL COLUMN -->
+      <section class="slide slide-s17" data-title="১৭. নটোকর্ড ও মেরুদণ্ড">
+        <div class="slide-hdr"><div class="slide-title">৬. নটোকর্ড ও মেরুদণ্ডের তুলনামূলক পার্থক্য <span class="tag orange">3D তুলনা</span></div></div>
+        <div style="display:flex; flex-direction:column; gap:12px; flex:1; min-height:0;">
+          <table class="tbl">
+            <thead><tr><th style="width:20%;">বিষয়</th><th style="width:40%;">নটোকর্ড (Notochord)</th><th style="width:40%;">মেরুদণ্ড (Vertebral Column)</th></tr></thead>
+            <tbody>
+              <tr><td><b>গঠন ও প্রকৃতি</b></td><td>নটোকর্ড হলো একটা নরম, নমনীয়, দণ্ডাকার, দৃঢ় ও অখণ্ডায়িত অঙ্গ।</td><td>মেরুদণ্ড হলো দেহের অক্ষকে অবলম্বন দানকারী অস্থিময় ও নমনীয় খণ্ডায়িত গঠন।</td></tr>
+              <tr><td><b>উপস্থিতি ও স্থায়িত্ব</b></td><td>কর্ডাটা পর্বের প্রাণীরা সারা জীবন বা ভ্রূণ অবস্থায় পৃষ্ঠীয় দেশ বরাবর নটোকর্ড বহন করে।</td><td>কর্ডাটা পর্বের উন্নত প্রাণীদের পূর্ণাঙ্গ অবস্থায় নটোকর্ড মেরুদণ্ড দিয়ে প্রতিস্থাপিত হয়।</td></tr>
+            </tbody>
+          </table>
+          <div class="sim-box" style="flex:1;">
+            <div class="sim-hdr">
+              <span><b>3D তুলনা:</b> বামে অখণ্ডায়িত নটোকর্ড · ডানে খণ্ডায়িত মেরুদণ্ড</span>
+              <div class="sim-hdr-btns">
+                <button type="button" class="sbtn hide-mini" onclick="toggle3D()">হাইড</button>
+                <button type="button" class="sbtn" onclick="openSimFullscreen('3D/notochord_vs_spine_3d.html', '3D নটোকর্ড বনাম মেরুদণ্ড')">⛶ ফুলস্ক্রিন</button>
+              </div>
+            </div>
+            <div class="sim-wrap"><iframe class="sim-iframe" data-src="3D/notochord_vs_spine_3d.html" allowfullscreen></iframe></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18: EXERCISES & KEY FACTS -->
+      <section class="slide" data-title="১৮. অনুশীলনী ও গুরুত্বপূর্ণ তথ্য">
+        <div class="slide-hdr"><div class="slide-title">৭. অনুশীলনী ও গুরুত্বপূর্ণ তথ্য সমাহার <span class="tag">সৃজনশীল হাইলাইট</span></div></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-bottom:14px;">
+          <div class="card navy"><div class="card-h orange">উচ্চতর প্রয়োগভিত্তিক তথ্য</div><p style="font-size:16.5px; line-height:1.5;">উট, কুমির ও ব্যাঙ সকলেই মেরুদণ্ডী হওয়ায় একই পর্বের (কর্ডাটা) অন্তর্ভুক্ত, তবে এদের শারীরিক গঠন ও বৈশিষ্ট্যের ভিন্নতার কারণে এরা যথাক্রমে স্তন্যপায়ী (Mammalia), সরীসৃপ (Reptilia) ও উভচর (Amphibia) ভিন্ন ভিন্ন শ্রেণির অন্তর্ভুক্ত।</p></div>
+          <div class="card teal"><div class="card-h green">কাঁকড়ার অর্থনৈতিক গুরুত্ব</div><p style="font-size:16.5px; line-height:1.5;">কাঁকড়া আর্থ্রোপোডা পর্বের অন্তর্ভুক্ত। এরা ক্ষতিকর মৃত জীবজন্তু খেয়ে জলজ বাস্তুতন্ত্রের ভারসাম্য রক্ষা করে এবং বাণিজ্যে ও রপ্তানিতে গুরুত্বপূর্ণ ভূমিকা রাখে।</p></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="card"><b style="color:var(--orange);">গুরুত্বপূর্ণ উত্তর ১:</b> নিডারিয়া পর্বের প্রাণীদের পূর্ব নাম ছিল <b>'সিলেন্টারেটা'</b>।</div>
+          <div class="card"><b style="color:var(--orange);">গুরুত্বপূর্ণ উত্তর ২:</b> হাইড্রার দেহগহ্বরকে <b>'সিলেন্টরন'</b> বলে।</div>
+          <div class="card"><b style="color:var(--orange);">গুরুত্বপূর্ণ উত্তর ৩:</b> আর্থ্রোপোডা পর্বের প্রাণীদের রক্তপূর্ণ দেহগহ্বরকে <b>'হেমোসিল'</b> বলা হয়।</div>
+          <div class="card"><b style="color:var(--orange);">গুরুত্বপূর্ণ উত্তর ৪:</b> দ্বিপদ নামকরণের সর্বনিম্ন বা সবচেয়ে নিচের ধাপ বা একক হলো <b>'প্রজাতি'</b>।</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: INTERACTIVE QUIZ -->
+      <section class="slide" data-title="১৯. ইন্টারেক্টিভ কুইজ">
+        <div class="slide-hdr">
+          <div class="slide-title">স্মার্টবোর্ড ইন্টারেক্টিভ কুইজ <span class="tag orange">গেম জোন</span></div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:18px; font-weight:700; color:var(--green);">স্কোর: <span id="qscore">0</span></span>
+            <button class="btn" style="height:36px;" onclick="resetQuiz()">আবার শুরু</button>
+          </div>
+        </div>
+        <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:16px; padding:24px;">
+          <div style="font-size:15px; color:#7cc4e8; font-weight:700;" id="qprog">প্রশ্ন ১ / ৬</div>
+          <div style="font-size:25px; font-weight:700;" id="qtext"></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;" id="qopts"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; min-height:36px;">
+            <div id="qfb" style="font-size:17px; font-weight:700;"></div>
+            <button class="btn primary" id="qnext" style="display:none;" onclick="nextQuiz()">পরবর্তী প্রশ্ন →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="watermark"></div>
+    <canvas id="ink-canvas" width="1280" height="616"></canvas>
+    <canvas id="laser-canvas" width="1280" height="616"></canvas>
+
+    <!-- Pen Toolbar -->
+    <div id="pen-bar">
+      <div class="swatch active" style="background:#f38a16" onclick="setColor('#f38a16',this)"></div>
+      <div class="swatch" style="background:#0a8ed9" onclick="setColor('#0a8ed9',this)"></div>
+      <div class="swatch" style="background:#52d19c" onclick="setColor('#52d19c',this)"></div>
+      <div class="swatch" style="background:#f27474" onclick="setColor('#f27474',this)"></div>
+      <div class="swatch" style="background:#ffffff" onclick="setColor('#ffffff',this)"></div>
+      <button class="sbtn" id="er-btn" onclick="toggleEraser()">ইরেজার</button>
+      <button class="sbtn" onclick="clearInk()">মুছুন</button>
+    </div>
+
+    <!-- Bottom Controls -->
+    <footer id="controls">
+      <div id="progress-bar"><div id="progress-fill"></div></div>
+      <div class="ctrl-grp">
+        <button class="btn" onclick="prevSlide()">‹</button>
+        <button class="btn" id="slide-counter" onclick="toggleDrawer()">1 / 19</button>
+        <button class="btn" onclick="nextSlide()">›</button>
+      </div>
+      <div class="copyright">© Harun Digital Classroom (HDC) - বগুড়া</div>
+      <div class="ctrl-grp">
+        <button class="btn" id="pen-btn" onclick="togglePen()">কলম</button>
+        <button class="btn" id="laser-btn" onclick="toggleLaser()">লেজার</button>
+        <button class="btn primary" onclick="toggleFS()">ফুলস্ক্রিন</button>
+      </div>
+    </footer>
+
+    <!-- Jump to Slide Drawer -->
+    <div id="drawer" onclick="if(event.target===this)toggleDrawer()">
+      <div class="drawer-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="font-size:21px;">স্লাইড তালিকা (মোট ১৯টি)</h2>
+          <button class="btn" onclick="toggleDrawer()">বন্ধ ✕</button>
+        </div>
+        <div class="jump-grid" id="jump-grid"></div>
+      </div>
+    </div>
+
+    <!-- Real Example Image Modal -->
+    <div id="img-modal" onclick="if(event.target===this) closeImgModal()">
+      <div class="img-modal-box">
+        <div class="img-modal-hdr">
+          <div class="img-modal-title" id="im-title">প্রাণীর নাম</div>
+          <button type="button" class="btn" style="height:36px;" onclick="closeImgModal()">বন্ধ ✕</button>
+        </div>
+        <div class="img-modal-body">
+          <div class="img-modal-pic">
+            <img id="im-img" src="" alt="" />
+          </div>
+          <div class="img-modal-desc">
+            <span class="tag orange" id="im-tag">পর্ব</span>
+            <p id="im-desc"></p>
+            <div class="img-modal-nav" id="im-nav"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Fullscreen Modal -->
+    <div id="sim-modal">
+      <div class="sim-modal-hdr">
+        <span id="sm-title" style="font-size:18px; font-weight:700; color:#fff;">3D সিমুলেশন</span>
+        <button type="button" class="btn orange" style="height:36px; padding:0 16px;" onclick="closeSimFullscreen()">✕ স্লাইডে ফিরুন</button>
+      </div>
+      <div class="sim-modal-body">
+        <iframe id="sm-iframe" src="" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div id="toast">© Harun Digital Classroom (HDC) — স্বত্ব সংরক্ষিত</div>
+  </div>
+</div>
+
+<script>
+/* HDC Protection & Toast */
+function toast(msg) {
+  const t = document.getElementById("toast");
+  if (msg) t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => t.classList.remove("show"), 2200);
+}
+document.addEventListener("contextmenu", e => { e.preventDefault(); toast(); });
+
+/* 16:9 Auto Scale */
+function scaleStage() {
+  const st = document.getElementById("stage");
+  st.style.transform = `scale(${Math.min(window.innerWidth / 1280, window.innerHeight / 720)})`;
+}
+window.addEventListener("resize", scaleStage);
+scaleStage();
+
+/* Fullscreen */
+function toggleFS() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) { el.requestFullscreen && el.requestFullscreen(); }
+  else { document.exitFullscreen && document.exitFullscreen(); }
+}
+
+/* 3D Box Hide / Show Toggle */
+function toggle3D() {
+  const st = document.getElementById("stage");
+  const lbl = document.getElementById("toggle-3d-label");
+  const isHidden = st.classList.toggle("hide-3d");
+  if (lbl) lbl.textContent = isHidden ? "3D দেখান" : "3D হাইড";
+  if (!isHidden) {
+    syncSlideIframe(cur);
+  }
+}
+
+/* Lazy-load active slide 3D iframe so GPU stays light & fast */
+function syncSlideIframe(slideIdx) {
+  slides.forEach((s, idx) => {
+    const ifr = s.querySelector("iframe.sim-iframe");
+    if (!ifr) return;
+    if (idx === slideIdx && !document.getElementById("stage").classList.contains("hide-3d")) {
+      if (ifr.getAttribute("src") !== ifr.dataset.src) {
+        ifr.setAttribute("src", ifr.dataset.src);
+      }
+    } else if (ifr.getAttribute("src")) {
+      ifr.removeAttribute("src");
+    }
+  });
+}
+
+/* Slide Navigation */
+const slides = Array.from(document.querySelectorAll(".slide"));
+let cur = 0;
+
+function update3DToggleVisibility() {
+  const btn = document.getElementById("btn-toggle-3d");
+  if (!btn) return;
+  const hasSim = Boolean(slides[cur].querySelector(".sim-box"));
+  btn.style.display = hasSim ? "inline-flex" : "none";
+}
+
+function goToSlide(i) {
+  if (i < 0 || i >= slides.length) return;
+  slides[cur].classList.remove("active");
+  slides[cur].classList.toggle("prev-out", i > cur);
+  cur = i;
+  slides.forEach((s, idx) => { if (idx !== cur) s.classList.remove("active"); });
+  slides[cur].classList.remove("prev-out");
+  slides[cur].classList.add("active");
+  document.getElementById("slide-counter").textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById("progress-fill").style.width = `${((cur + 1) / slides.length) * 100}%`;
+  update3DToggleVisibility();
+  syncSlideIframe(cur);
+  renderInk();
+  document.getElementById("drawer").classList.remove("open");
+}
+function nextSlide() { goToSlide(cur + 1); }
+function prevSlide() { goToSlide(cur - 1); }
+
+function toggleDrawer() {
+  const d = document.getElementById("drawer");
+  if (!d.classList.contains("open")) {
+    const g = document.getElementById("jump-grid");
+    g.innerHTML = "";
+    slides.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "jtile" + (i === cur ? " cur" : "");
+      b.innerHTML = `<div style="font-size:12px;color:#dfaa5b;font-weight:700;">স্লাইড ${i+1}</div><div style="font-size:13px;margin-top:2px;">${s.dataset.title}</div>`;
+      b.onclick = () => goToSlide(i);
+      g.appendChild(b);
+    });
+  }
+  d.classList.toggle("open");
+}
+
+function anyModalOpen() {
+  return document.getElementById("img-modal").classList.contains("open") ||
+         document.getElementById("sim-modal").classList.contains("open") ||
+         document.getElementById("drawer").classList.contains("open");
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeImgModal();
+    closeSimFullscreen();
+    document.getElementById("drawer").classList.remove("open");
+    return;
+  }
+  if (anyModalOpen()) return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+  else if (e.key.toLowerCase() === "f") toggleFS();
+});
+
+/* Swipe to change slides */
+let sx = 0, sy = 0, swOk = false;
+document.getElementById("slides-wrap").addEventListener("touchstart", e => {
+  if (penOn || laserOn || e.touches.length !== 1 || e.target.closest(".sim-box") || e.target.tagName === "IFRAME") { swOk = false; return; }
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY; swOk = true;
+}, { passive: true });
+document.getElementById("slides-wrap").addEventListener("touchend", e => {
+  if (!swOk) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) dx < 0 ? nextSlide() : prevSlide();
+  swOk = false;
+}, { passive: true });
+
+/* Annotation Pen & Laser */
+const inkCv = document.getElementById("ink-canvas"), inkCtx = inkCv.getContext("2d");
+const lasCv = document.getElementById("laser-canvas"), lasCtx = lasCv.getContext("2d");
+let penOn = false, laserOn = false, eraserOn = false, penCol = "#f38a16", drawing = false;
+const inkStore = {};
+
+function cvPt(cv, cx, cy) {
+  const r = cv.getBoundingClientRect();
+  return { x: (cx - r.left) * (cv.width / r.width), y: (cy - r.top) * (cv.height / r.height) };
+}
+function togglePen() {
+  penOn = !penOn; if (penOn && laserOn) toggleLaser();
+  inkCv.classList.toggle("active", penOn);
+  document.getElementById("pen-btn").classList.toggle("active", penOn);
+  document.getElementById("pen-bar").classList.toggle("open", penOn);
+}
+function toggleLaser() {
+  laserOn = !laserOn; if (laserOn && penOn) togglePen();
+  lasCv.classList.toggle("active", laserOn);
+  document.getElementById("laser-btn").classList.toggle("active", laserOn);
+  if (!laserOn) lasCtx.clearRect(0, 0, lasCv.width, lasCv.height);
+}
+function setColor(c, el) {
+  penCol = c; eraserOn = false;
+  document.getElementById("er-btn").classList.remove("active");
+  document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+  el.classList.add("active");
+}
+function toggleEraser() {
+  eraserOn = !eraserOn;
+  document.getElementById("er-btn").classList.toggle("active", eraserOn);
+}
+function clearInk() { inkStore[cur] = []; renderInk(); }
+function renderInk() {
+  inkCtx.clearRect(0, 0, inkCv.width, inkCv.height);
+  (inkStore[cur] || []).forEach(st => {
+    if (st.pts.length < 2) return;
+    inkCtx.save(); inkCtx.lineCap = "round"; inkCtx.lineJoin = "round";
+    inkCtx.lineWidth = st.er ? 24 : 4;
+    if (st.er) inkCtx.globalCompositeOperation = "destination-out";
+    else inkCtx.strokeStyle = st.col;
+    inkCtx.beginPath(); inkCtx.moveTo(st.pts[0].x, st.pts[0].y);
+    for (let i = 1; i < st.pts.length; i++) inkCtx.lineTo(st.pts[i].x, st.pts[i].y);
+    inkCtx.stroke(); inkCtx.restore();
+  });
+}
+inkCv.addEventListener("pointerdown", e => {
+  if (!penOn) return; drawing = true;
+  if (!inkStore[cur]) inkStore[cur] = [];
+  inkStore[cur].push({ col: penCol, er: eraserOn, pts: [cvPt(inkCv, e.clientX, e.clientY)] });
+});
+inkCv.addEventListener("pointermove", e => {
+  if (!penOn || !drawing) return;
+  inkStore[cur][inkStore[cur].length - 1].pts.push(cvPt(inkCv, e.clientX, e.clientY));
+  renderInk();
+});
+window.addEventListener("pointerup", () => { drawing = false; });
+
+const lasPts = [];
+lasCv.addEventListener("pointermove", e => {
+  if (!laserOn) return;
+  lasPts.push({ ...cvPt(lasCv, e.clientX, e.clientY), a: 1 });
+  if (lasPts.length > 16) lasPts.shift();
+});
+function laserLoop() {
+  if (laserOn) {
+    lasCtx.clearRect(0, 0, lasCv.width, lasCv.height);
+    for (let i = lasPts.length - 1; i >= 0; i--) {
+      const p = lasPts[i]; p.a -= 0.06;
+      if (p.a <= 0) { lasPts.splice(i, 1); continue; }
+      lasCtx.fillStyle = `rgba(242,116,116,${p.a})`;
+      lasCtx.beginPath(); lasCtx.arc(p.x, p.y, 7 * p.a, 0, Math.PI * 2); lasCtx.fill();
+    }
+  }
+  requestAnimationFrame(laserLoop);
+}
+requestAnimationFrame(laserLoop);
+
+/* Smartboard Quiz */
+const QUIZ = [
+  { q: "১। প্রাণীর শ্রেণিবিন্যাসের সর্বশেষ বা সবচেয়ে নিচের ধাপ কোনটি?", o: ["গোত্র", "গণ", "পর্ব", "প্রজাতি"], a: 3 },
+  { q: "২। শ্রেণিবিন্যাসের জনক কে?", o: ["অ্যারিস্টটল", "ক্যারোলাস লিনিয়াস", "থিওফ্রাসটাস", "জন রে"], a: 1 },
+  { q: "৩। কোন পর্বটি ইতোপূর্বে 'সিলেন্টারেটা' নামে পরিচিত ছিল?", o: ["পরিফেরা", "নিডারিয়া", "নেমাটোডা", "আর্থ্রোপোডা"], a: 1 },
+  { q: "৪। হাইড্রার দেহগহ্বর কী নামে পরিচিত?", o: ["হেমোসিল", "নেফ্রিডিয়া", "নিডোব্লাস্ট", "সিলেন্টরন"], a: 3 },
+  { q: "৫। কোন পর্বের প্রাণীদের রক্তপূর্ণ দেহগহ্বরকে হেমোসিল বলে?", o: ["আর্থ্রোপোডা", "মলাস্কা", "অ্যানেলিডা", "কর্ডাটা"], a: 0 },
+  { q: "৬। অ্যানিমালিয়া জগতে মোট কয়টি প্রধান পর্ব রয়েছে?", o: ["৫টি", "৭টি", "৮টি", "৯টি"], a: 3 }
+];
+let qi = 0, qs = 0, qLock = false;
+function renderQuiz() {
+  const item = QUIZ[qi];
+  document.getElementById("qprog").textContent = `প্রশ্ন ${qi + 1} / ${QUIZ.length}`;
+  document.getElementById("qtext").textContent = item.q;
+  document.getElementById("qfb").textContent = "";
+  document.getElementById("qnext").style.display = "none";
+  qLock = false;
+  const box = document.getElementById("qopts"); box.innerHTML = "";
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement("button");
+    b.className = "qopt"; b.textContent = txt;
+    b.onclick = () => {
+      if (qLock) return; qLock = true;
+      if (idx === item.a) {
+        b.classList.add("ok"); qs += 10;
+        document.getElementById("qscore").textContent = qs;
+        document.getElementById("qfb").textContent = "✅ সঠিক উত্তর! (+১০)";
+        document.getElementById("qfb").style.color = "#52d19c";
+      } else {
+        b.classList.add("no"); box.children[item.a].classList.add("ok");
+        document.getElementById("qfb").textContent = "❌ ভুল উত্তর! সঠিকটি সবুজ রঙে দেখানো হয়েছে।";
+        document.getElementById("qfb").style.color = "#fca5a5";
+      }
+      if (qi < QUIZ.length - 1) document.getElementById("qnext").style.display = "inline-flex";
+    };
+    box.appendChild(b);
+  });
+}
+function nextQuiz() { if (qi < QUIZ.length - 1) { qi++; renderQuiz(); } }
+function resetQuiz() { qi = 0; qs = 0; document.getElementById("qscore").textContent = 0; renderQuiz(); }
+renderQuiz();
+
+/* Real Example Image Modal Data (ALL 18 Examples across Slides 5–12) */
+const IMG_DATA = {
+  // Slide 5: Porifera
+  spongilla: {
+    title: "Spongilla (স্পঞ্জিলা)",
+    tag: "পর্ব: পরিফেরা (স্বাদু পানির স্পঞ্জ)",
+    src: "img/spongilla.jpg",
+    siblings: ["spongilla", "scypha"],
+    desc: "স্পঞ্জিলা একটি স্বাদু পানির (পুকুর, খাল, বিল বা নদীর) স্পঞ্জ। এরা সাধারণত জলজ উদ্ভিদ, পাথর বা ডুবে থাকা কাঠের গায়ে লেগে শাখা-প্রশাখা বিস্তার করে দলবদ্ধভাবে বাস করে। এদের দেহে অসংখ্য ক্ষুদ্র ছিদ্র (অসটিয়া) থাকে, যা দিয়ে পানির সাথে অক্সিজেন ও খাদ্যবস্তু দেহে প্রবেশ করে। এদের দেহের রঙ সাধারণত হালকা সবুজাভ বা বাদামি হয়।"
+  },
+  scypha: {
+    title: "Scypha (সাইফা)",
+    tag: "পর্ব: পরিফেরা (সামুদ্রিক স্পঞ্জ)",
+    src: "img/scypha.jpg",
+    siblings: ["spongilla", "scypha"],
+    desc: "সাইফা একটি সামুদ্রিক স্পঞ্জ, যা অগভীর সমুদ্রের পাথর বা শক্ত তলের সাথে যুক্ত হয়ে বাস করে। এর দেহ নলাকার বা ফুলদানির মতো দেখতে এবং মাথার ওপর একটি বড় ছিদ্র (অস্কুলাম) থাকে। দেহপ্রাচীর অসংখ্য ছিদ্রযুক্ত (অসটিয়া) এবং ভেতরে স্পঞ্জোসিল নামক গহ্বর থাকে। কোনো পৃথক সুগঠিত কলা বা অঙ্গ ছাড়াই এটি পানির প্রবাহের মাধ্যমে শ্বসন ও খাদ্য গ্রহণ সম্পন্ন করে।"
+  },
+  // Slide 6: Cnidaria
+  hydra: {
+    title: "Hydra (হাইড্রা)",
+    tag: "পর্ব: নিডারিয়া (স্বাদু পানির পলিপ)",
+    src: "img/hydra.jpg",
+    siblings: ["hydra", "obelia"],
+    desc: "হাইড্রা একটি ক্ষুদ্র, নলাকার, স্বাদু পানির প্রাণী। এর দেহ এক্টোডার্ম ও এন্ডোডার্ম নামক দুটি ভ্রূণীয় কোষস্তর দ্বারা গঠিত। মুখছিদ্রের চারদিকে সরু কর্ষিকা থাকে, যেখানে শিকার ধরা ও আত্মরক্ষার জন্য নিডোব্লাস্ট কোষ থাকে। দেহগহ্বর সিলেন্টরন একাধারে পরিপাক ও সংবহনে অংশ নেয়।"
+  },
+  obelia: {
+    title: "Obelia (ওবেলিয়া)",
+    tag: "পর্ব: নিডারিয়া (সামুদ্রিক কলোনি)",
+    src: "img/obelia.jpg",
+    siblings: ["hydra", "obelia"],
+    desc: "ওবেলিয়া একটি সামুদ্রিক কলোনিয়াল নিডারিয়ান প্রাণী। এরা সাধারণত সমুদ্রের তলদেশে পাথর বা শৈবালের গায়ে শাখা-প্রশাখাযুক্ত সূক্ষ্ম বৃক্ষের মতো দলবদ্ধভাবে বাস করে। এদের জীবনচক্রে পলিপ ও মেডুসা উভয় দশাই দেখা যায়।"
+  },
+  // Slide 7: Platyhelminthes
+  liver_fluke: {
+    title: "যকৃৎ কৃমি (Fasciola hepatica)",
+    tag: "পর্ব: প্লাটিহেলমিনথেস (অন্তঃপরজীবী)",
+    src: "img/liver_fluke.jpg",
+    siblings: ["liver_fluke", "tapeworm"],
+    desc: "যকৃৎ কৃমি পাতার মতো চ্যাপ্টা আকৃতির অন্তঃপরজীবী কৃমি, যা সাধারণত গরু, ছাগল বা ভেড়ার যকৃতে বাস করে। এদের দেহ পুরু কিউটিকল দ্বারা আবৃত এবং পোষকের সাথে লেগে থাকার জন্য চোষক থাকে। রেচন অঙ্গ হিসেবে শিখা কোষ (Flame cell) কাজ করে।"
+  },
+  tapeworm: {
+    title: "ফিতা কৃমি (Taenia solium)",
+    tag: "পর্ব: প্লাটিহেলমিনথেস (চ্যাপ্টা ও খণ্ডিত)",
+    src: "img/tapeworm.jpg",
+    siblings: ["liver_fluke", "tapeworm"],
+    desc: "ফিতা কৃমি লম্বা, চ্যাপ্টা এবং ফিতার মতো খণ্ডিত দেহবিশিষ্ট অন্তঃপরজীবী প্রাণী। ছবিতে অণুবীক্ষণ যন্ত্রে দেখা যাচ্ছে এর মাথার অংশ বা স্কোলেক্স (Scolex), যেখানে পোষকের অন্ত্রের সাথে আটকে থাকার জন্য চোষক ও আংটা (hooks) থাকে।"
+  },
+  // Slide 8: Nematoda
+  roundworm: {
+    title: "গোলকৃমি (Ascaris lumbricoides)",
+    tag: "পর্ব: নেমাটোডা (নলাকার পরজীবী)",
+    src: "img/roundworm.jpg",
+    siblings: ["roundworm", "filaria"],
+    desc: "গোলকৃমি মানুষ ও বিভিন্ন প্রাণীর অন্ত্রে বসবাসকারী নলাকার পরজীবী। এদের দুই প্রান্ত সরু, দেহ পুরু ত্বক দ্বারা আবৃত এবং পৌষ্টিকনালী সম্পূর্ণ (মুখ ও পায়ু ছিদ্র বিদ্যমান)। শসনতন্ত্র ও সংবহনতন্ত্র অনুপস্থিত এবং এরা সাধারণত একলিঙ্গ।"
+  },
+  filaria: {
+    title: "ফাইলেরিয়া কৃমি (Wuchereria bancrofti)",
+    tag: "পর্ব: নেমাটোডা (রক্তপরজীবী)",
+    src: "img/filaria.jpg",
+    siblings: ["roundworm", "filaria"],
+    desc: "ফাইলেরিয়া কৃমি অত্যন্ত সূক্ষ্ম, সুতার মতো নলাকার কৃমি, যা মশার মাধ্যমে মানুষের দেহে প্রবেশ করে গোদ রোগ (ফাইলেরিয়াসিস) সৃষ্টি করে। ছবিতে রক্তরসে মাইক্রোফাইলেরিয়া লার্ভা অণুবীক্ষণ যন্ত্রে প্রদর্শিত হয়েছে।"
+  },
+  // Slide 9: Annelida
+  earthworm: {
+    title: "কেঁচো (Earthworm)",
+    tag: "পর্ব: অ্যানেলিডা (স্থলজ ও উপকারী)",
+    src: "img/earthworm.jpg",
+    siblings: ["earthworm", "leech"],
+    desc: "কেঁচো স্যাঁতসেঁতে মাটিতে বসবাসকারী খণ্ডায়িত ও নলাকার প্রাণী। এর প্রতিটি দেহখণ্ডে চলাচলের জন্য সূক্ষ্ম সিটা (setae) থাকে এবং রেচন অঙ্গ হিসেবে নেফ্রিডিয়া কাজ করে। মাটি আলগা ও উর্বর করতে কেঁচোকে কৃষকের বন্ধু বলা হয়।"
+  },
+  leech: {
+    title: "জোঁক (Leech)",
+    tag: "পর্ব: অ্যানেলিডা (রক্তচোষা পরজীবী)",
+    src: "img/leech.jpg",
+    siblings: ["earthworm", "leech"],
+    desc: "জোঁক খাল, বিল, পুকুর ও স্যাঁতসেঁতে পরিবেশে বাস করে। এর দেহ খণ্ডায়িত হলেও কেঁচোর মতো সিটা থাকে না। শিকার বা পোষকের সাথে লেগে থাকার জন্য দেহের দুই প্রান্তে শক্তিশালী চোষক থাকে।"
+  },
+  // Slide 10: Arthropoda
+  butterfly: {
+    title: "প্রজাপতি (Butterfly)",
+    tag: "পর্ব: আর্থ্রোপোডা (পতঙ্গ শ্রেণি)",
+    src: "img/butterfly.jpg",
+    siblings: ["butterfly", "shrimp", "cockroach", "crab"],
+    desc: "প্রজাপতি প্রাণিজগতের বৃহত্তম পর্ব আর্থ্রোপোডার একটি পরিচিত পতঙ্গ। এর দেহ মস্তক, বক্ষ ও উদর—এই তিন অংশে বিভক্ত। মাথায় একজোড়া পুঞ্জাক্ষি ও অ্যান্টেনা, বক্ষে তিন জোড়া সন্ধিযুক্ত পা এবং রঙিন আঁশযুক্ত দুই জোড়া ডানা থাকে।"
+  },
+  shrimp: {
+    title: "চিংড়ি (Macrobrachium rosenbergii)",
+    tag: "পর্ব: আর্থ্রোপোডা (জলজ ক্রাস্টাশিয়ান)",
+    src: "img/shrimp.jpg",
+    siblings: ["butterfly", "shrimp", "cockroach", "crab"],
+    desc: "চিংড়ি মাছ নয়—এটি আর্থ্রোপোডা পর্বের প্রাণী! এর নরম দেহ কাইটিন সমৃদ্ধ শক্ত খোলস দ্বারা আবৃত এবং দেহে সন্ধিযুক্ত উপাঙ্গ ও লম্বা অ্যান্টেনা রয়েছে। বাংলাদেশের অর্থনীতিতে চিংড়ি অত্যন্ত গুরুত্বপূর্ণ রপ্তানি পণ্য।"
+  },
+  cockroach: {
+    title: "আরশোলা (Cockroach)",
+    tag: "পর্ব: আর্থ্রোপোডা (পতঙ্গ শ্রেণি)",
+    src: "img/cockroach.jpg",
+    siblings: ["butterfly", "shrimp", "cockroach", "crab"],
+    desc: "আরশোলা একটি অতি পরিচিত পতঙ্গ। এর দেহ কাইটিনময় বহিঃকঙ্কাল দ্বারা আবৃত এবং রক্তপূর্ণ দেহগহ্বরকে হেমোসিল বলে। মাথায় দীর্ঘ সংবেদনশীল একজোড়া অ্যান্টেনা ও পুঞ্জাক্ষি রয়েছে।"
+  },
+  crab: {
+    title: "কাঁকড়া (Crab)",
+    tag: "পর্ব: আর্থ্রোপোডা (বাস্তুতন্ত্রে উপকারী)",
+    src: "img/crab.jpg",
+    siblings: ["butterfly", "shrimp", "cockroach", "crab"],
+    desc: "কাঁকড়া আর্থ্রোপোডা পর্বের অন্তর্ভুক্ত। এর শক্ত কাইটিনময় খোলস ও সন্ধিযুক্ত পা রয়েছে। এরা মৃত জীবজন্তু খেয়ে জলজ বাস্তুতন্ত্রের ভারসাম্য রক্ষা করে এবং খাদ্য ও রপ্তানি বাণিজ্যে গুরুত্বপূর্ণ ভূমিকা রাখে।"
+  },
+  // Slide 11: Mollusca
+  snail: {
+    title: "শামুক (Pila globosa)",
+    tag: "পর্ব: মলাস্কা (সর্পিল খোলসযুক্ত)",
+    src: "img/snail.jpg",
+    siblings: ["snail", "clam"],
+    desc: "শামুক স্বাদু পানি ও স্যাঁতসেঁতে পরিবেশে বাস করে। এর নরম দেহ শক্ত সর্পিল ক্যালসিয়ামসমৃদ্ধ খোলস দ্বারা আবৃত থাকে। এটি পেশিবহুল পা দিয়ে ধীরে চলাচল করে এবং ফুলকা বা ফুসফুসের সাহায্যে শ্বাস নেয়।"
+  },
+  clam: {
+    title: "ঝিনুক (Freshwater Mussel)",
+    tag: "পর্ব: মলাস্কা (দুই-পাল্লা খোলস)",
+    src: "img/clam.jpg",
+    siblings: ["snail", "clam"],
+    desc: "ঝিনুকের নরম দেহ দুটি শক্ত কব্জাযুক্ত খোলস (বাইভালভ শেল) দ্বারা সুরক্ষিত থাকে। এরা জলজ তলদেশে বাস করে এবং ফুলকার সাহায্যে শ্বসন ও খাদ্য ছাঁকন সম্পন্ন করে। অনেক ঝিনুকের ভেতর মুক্তা তৈরি হয়।"
+  },
+  // Slide 12: Echinodermata
+  starfish: {
+    title: "তারামাছ (Starfish / Sea Star)",
+    tag: "পর্ব: একাইনোডারমাটা (সামুদ্রিক)",
+    src: "img/starfish.png",
+    siblings: ["starfish", "sea_cucumber"],
+    desc: "তারামাছ সম্পূর্ণ সামুদ্রিক প্রাণী। এর দেহ পাঁচটি সমান বাহুতে বিভক্ত এবং দেহত্বক কাঁটাযুক্ত। এতে পানি সংবহনতন্ত্র থাকে এবং অসংখ্য নালীপদের (tube feet) সাহায্যে সমুদ্রতলে চলাচল করে। পূর্ণাঙ্গ অবস্থায় সুস্পষ্ট মাথা চিহ্নিত করা যায় না।"
+  },
+  sea_cucumber: {
+    title: "সমুদ্র শশা (Sea Cucumber)",
+    tag: "পর্ব: একাইনোডারমাটা (সামুদ্রিক)",
+    src: "img/sea_cucumber.jpg",
+    siblings: ["starfish", "sea_cucumber"],
+    desc: "সমুদ্র শশা সমুদ্রতলের বালু বা পাথরের ওপর বসবাসকারী লম্বাটে, নলাকার ও কাঁটাযুক্ত ত্বকের প্রাণী। এরাও একাইনোডারমাটা পর্বের অন্তর্ভুক্ত এবং নালীপদের সাহায্যে চলাচল ও পানি সংবহনতন্ত্রের মাধ্যমে শ্বসন সম্পন্ন করে।"
+  },
+  // Slide 13: Chordata & Subphyla
+  human: {
+    title: "মানুষ (Homo sapiens)",
+    tag: "পর্ব: কর্ডাটা · শ্রেণি: স্তন্যপায়ী",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Da_Vinci_Vitruve_Luc_Viatour.jpg?width=960",
+    siblings: ["human", "toad", "rohu", "camel", "tiger"],
+    desc: "মানুষ কর্ডাটা পর্বের ভার্টিব্রাটা উপপর্ব এবং স্তন্যপায়ী (Mammalia) শ্রেণির উন্নত প্রাণী। ভ্রূণ অবস্থায় নটোকর্ড থাকে, যা পরে মেরুদণ্ডে প্রতিস্থাপিত হয়। মানুষ উষ্ণ রক্তবিশিষ্ট এবং হৃৎপিণ্ড চার প্রকোষ্ঠযুক্ত।"
+  },
+  toad: {
+    title: "কোনোব্যাঙ (Duttaphrynus melanostictus)",
+    tag: "পর্ব: কর্ডাটা · শ্রেণি: উভচর",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Duttaphrynus_melanostictus.jpg?width=960",
+    siblings: ["bullfrog", "toad"],
+    desc: "কোনোব্যাঙ কর্ডাটা পর্বের উভচর শ্রেণির প্রাণী। জীবনের প্রথম অবস্থায় পানিতে ফুলকার সাহায্যে এবং পরিণত বয়সে ডাঙ্গায় শ্বসন চালায়। এদের ত্বক আঁইশবিহীন ও খসখসে।"
+  },
+  rohu: {
+    title: "রুই মাছ (Labeo rohita)",
+    tag: "পর্ব: কর্ডাটা · শ্রেণি: অস্টিকথিস",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Labeo_rohita.JPG?width=960",
+    siblings: ["human", "toad", "rohu"],
+    desc: "রুই মাছ বাংলাদেশের পরিচিত স্বাদু পানির মেরুদণ্ডী মাছ। এর দেহ সাইক্লয়েড আঁইশ দ্বারা আবৃত এবং মাথার দুই পাশে চার জোড়া ফুলকা কানকো দিয়ে ঢাকা থাকে।"
+  },
+  ascidia: {
+    title: "Ascidia (অ্যাসিডিয়া)",
+    tag: "উপপর্ব: ইউরোকর্ডাটা (Urochordata)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Ascidia.JPG?width=960",
+    siblings: ["ascidia", "branchiostoma"],
+    desc: "অ্যাসিডিয়া ইউরোকর্ডাটা উপপর্বের একটি সামুদ্রিক প্রাণী। এদের প্রাথমিক বা লার্ভা অবস্থায় কেবল লেজে নটোকর্ড থাকে। পূর্ণাঙ্গ অবস্থায় পাথর বা শক্ত তলে যুক্ত হয়ে বসবাস করে।"
+  },
+  branchiostoma: {
+    title: "Branchiostoma (ব্রাঙ্কিওস্টোমা)",
+    tag: "উপপর্ব: সেফালোকর্ডাটা (Cephalochordata)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Branchiostoma_(I1342)_(29014085923).jpg?width=960",
+    siblings: ["ascidia", "branchiostoma"],
+    desc: "ব্রাঙ্কিওস্টোমা সেফালোকর্ডাটা উপপর্বের প্রাণী, যা অ্যামফিঅক্সাস নামেও পরিচিত। এদের সারাজীবন দেহে নটোকর্ড উপস্থিত থাকে এবং দেখতে অনেকটা ছোট মাছের মতো।"
+  },
+  // Slide 14: Vertebrata Classes 1-4
+  petromyzon: {
+    title: "Petromyzon (পেট্রোমাইজন / সি-ল্যাম্প্রে)",
+    tag: "শ্রেণি: সাইক্লোস্টোমাটা (Cyclostomata)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Sea_lamprey_invasive_animal_petromyzon_marinus.jpg?width=960",
+    siblings: ["petromyzon"],
+    desc: "পেট্রোমাইজন লম্বাটে দেহবিশিষ্ট চোয়ালহীন মেরুদণ্ডী প্রাণী। এদের মুখছিদ্র গোলাকার এবং দেহে আঁইশ বা যুগ্ম পাখনা অনুপস্থিত। ফুলকাছিদ্রের সাহায্যে শ্বাস নেয়।"
+  },
+  shark: {
+    title: "হাঙ্গর (Shark)",
+    tag: "শ্রেণি: কনড্রিকথিস (Chondrichthyes)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/White_shark.jpg?width=960",
+    siblings: ["shark", "sawfish", "hammerhead"],
+    desc: "হাঙ্গর সামুদ্রিক তরুণাস্থিময় কঙ্কালযুক্ত মাছ। এদের দেহ প্লাকয়েড আঁইশ দ্বারা আবৃত এবং মাথার দুই পাশে ৫–৭ জোড়া উন্মুক্ত ফুলকাছিদ্র থাকে (কানকো থাকে না)।"
+  },
+  sawfish: {
+    title: "করাত মাছ (Sawfish / Pristis)",
+    tag: "শ্রেণি: কনড্রিকথিস (Chondrichthyes)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Pristis_sp.jpg?width=960",
+    siblings: ["shark", "sawfish", "hammerhead"],
+    desc: "করাত মাছের মুখের সামনের অংশ করাতের মতো লম্বা ও দাঁতযুক্ত। এর কঙ্কাল তরুণাস্থিময় এবং এটি কনড্রিকথিস শ্রেণির অন্তর্ভুক্ত।"
+  },
+  hammerhead: {
+    title: "হাতুড়ি মাছ (Hammerhead Shark)",
+    tag: "শ্রেণি: কনড্রিকথিস (Chondrichthyes)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Scalloped_Hammerhead_Shark_Sphyrna_Lewini_(226845659).jpeg?width=960",
+    siblings: ["shark", "sawfish", "hammerhead"],
+    desc: "হাতুড়ি মাছের মাথা দুই পাশে হাতুড়ির মতো প্রসারিত, যার প্রান্তে চোখ দুটি অবস্থিত। এটি তরুণাস্থিময় কঙ্কালযুক্ত সামুদ্রিক প্রাণী।"
+  },
+  hilsa: {
+    title: "ইলিশ মাছ (Tenualosa ilisha)",
+    tag: "শ্রেণি: অস্টিকথিস (Osteichthyes)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Tenualosa_ilisha_(%E0%A6%87%E0%A6%B2%E0%A6%BF%E0%A6%B6),_taken_from_Chandpur_Fish_Market_(4).jpg?width=960",
+    siblings: ["hilsa", "seahorse"],
+    desc: "ইলিশ বাংলাদেশের জাতীয় মাছ এবং অস্টিকথিস শ্রেণির অন্তর্ভুক্ত। এর অস্থিময় কঙ্কাল রয়েছে, দেহ সাইক্লয়েড আঁইশে ঢাকা এবং ফুলকা কানকো দিয়ে আবৃত।"
+  },
+  seahorse: {
+    title: "সি-হর্স (Seahorse / Hippocampus)",
+    tag: "শ্রেণি: অস্টিকথিস (Osteichthyes)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Hippocampus_kuda_-_Common_seahorse_(%E0%A6%9C%E0%A6%B2%E0%A6%98%E0%A7%8B%E0%A6%A1%E0%A6%BC%E0%A6%BE)_02.jpg?width=960",
+    siblings: ["hilsa", "seahorse"],
+    desc: "সি-হর্স বা জলঘোড়া দেখতে ঘোড়ার মতো হলেও এটি আসলে অস্টিকথিস শ্রেণির একটি সামুদ্রিক মাছ। এরা ফুলকার সাহায্যে শ্বাস নেয়।"
+  },
+  bullfrog: {
+    title: "সোনাব্যাঙ (Hoplobatrachus tigerinus)",
+    tag: "শ্রেণি: উভচর (Amphibia)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Hoplobatrachus_tigerinus.jpg?width=960",
+    siblings: ["bullfrog", "toad"],
+    desc: "সোনাব্যাঙ একটি পরিচিত উভচর প্রাণী। এদের ত্বক নরম, পাতলা, ভেজা ও গ্রন্থিযুক্ত। এরা শীতল রক্তের প্রাণী এবং পানিতে ডিম পাড়ে।"
+  },
+  // Slide 15: Vertebrata Classes 5-7
+  gecko: {
+    title: "টিকটিকি (Hemidactylus frenatus)",
+    tag: "শ্রেণি: সরীসৃপ (Reptilia)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Hemidactylus_frenatus.jpg?width=960",
+    siblings: ["gecko", "crocodile", "snake"],
+    desc: "টিকটিকি আমাদের ঘরের পরিচিত সরীসৃপ। এদের ত্বক শুষ্ক ও আঁইশযুক্ত এবং চার পায়ে নখরযুক্ত আঙ্গুল রয়েছে। এরা বুকে ভর করে চলাচল করে।"
+  },
+  crocodile: {
+    title: "কুমির (Crocodylus porosus)",
+    tag: "শ্রেণি: সরীসৃপ (Reptilia)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Large_Crocodylus_porosus.jpg?width=960",
+    siblings: ["gecko", "crocodile", "snake"],
+    desc: "কুমির একটি বৃহৎ সরীসৃপ প্রাণী। এদের দেহ শক্ত আঁইশ দ্বারা আবৃত, বুকে ভর করে চলে এবং চার পায়ে নখরযুক্ত আঙ্গুল থাকে।"
+  },
+  snake: {
+    title: "সাপ (Naja naja / গোখরা)",
+    tag: "শ্রেণি: সরীসৃপ (Reptilia)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Naja_naja_-_Wilhelma_01.jpg?width=960",
+    siblings: ["gecko", "crocodile", "snake"],
+    desc: "সাপ পা-বিহীন সরীসৃপ প্রাণী, যা বুকে ভর করে চলে। এদের দেহ শুষ্ক আঁইশ দ্বারা আবৃত এবং এরা শীতল রক্তের প্রাণী।"
+  },
+  crow: {
+    title: "কাক (Corvus splendens)",
+    tag: "শ্রেণি: পক্ষীকূল (Aves)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Corvus_splendens.jpg?width=960",
+    siblings: ["crow", "doel", "duck"],
+    desc: "কাক পক্ষীকূল শ্রেণির একটি পরিচিত উষ্ণ রক্তের প্রাণী। এর দেহ পালকে আবৃত, দুটি ডানা, দুটি পা ও একটি চঞ্চু আছে। হাড় শক্ত, হালকা ও ফাঁপা।"
+  },
+  doel: {
+    title: "দোয়েল (Copsychus saularis)",
+    tag: "শ্রেণি: পক্ষীকূল (Aves)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Oriental_Magpie_Robin_Copsychus_saularis.jpg?width=960",
+    siblings: ["crow", "doel", "duck"],
+    desc: "দোয়েল বাংলাদেশের জাতীয় পাখি। এর দেহ সাদাকালো পালকে আবৃত এবং ফুসফুসের সাথে বায়ুখলি থাকায় এটি সহজে উড়তে পারে।"
+  },
+  duck: {
+    title: "হাঁস (Anas platyrhynchos)",
+    tag: "শ্রেণি: পক্ষীকূল (Aves)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Anas_Platyrhynchos_Male.jpg?width=960",
+    siblings: ["crow", "doel", "duck"],
+    desc: "হাঁস জলচর পক্ষীকূল শ্রেণির প্রাণী। এর দেহ পালকে আবৃত, দুটি ডানা ও একটি চ্যাপ্টা চঞ্চু আছে। পায়ের আঙ্গুলগুলো পাতলা পর্দাযুক্ত হওয়ায় সহজে সাঁতার কাটতে পারে।"
+  },
+  camel: {
+    title: "উট (Camelus dromedarius)",
+    tag: "শ্রেণি: স্তন্যপায়ী (Mammalia)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Camelus_dromedarius_portrait.jpg?width=960",
+    siblings: ["human", "camel", "tiger"],
+    desc: "উট মরুভূমির পরিবেশে খাপ খাওয়ানো স্তন্যপায়ী প্রাণী। এদের দেহ লোমে আবৃত, সন্তান প্রসব করে এবং শিশুরা মাতৃদুগ্ধ পান করে বড় হয়।"
+  },
+  tiger: {
+    title: "বাঘ (Panthera tigris tigris)",
+    tag: "শ্রেণি: স্তন্যপায়ী (Mammalia)",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Panthera_tigris_tigris.jpg?width=960",
+    siblings: ["human", "camel", "tiger"],
+    desc: "রয়েল বেঙ্গল টাইগার বাংলাদেশের জাতীয় পশু এবং স্তন্যপায়ী শ্রেণির প্রাণী। এরা উষ্ণ রক্তবিশিষ্ট, চোয়ালে বিভিন্ন ধরনের দাঁত থাকে এবং হৃৎপিণ্ড চার প্রকোষ্ঠযুক্ত।"
+  }
+};
+
+function openImgModal(key) {
+  const item = IMG_DATA[key];
+  if (!item) return;
+  document.getElementById("im-title").textContent = item.title;
+  document.getElementById("im-tag").textContent = item.tag;
+  document.getElementById("im-desc").textContent = item.desc;
+  const imgEl = document.getElementById("im-img");
+  imgEl.src = item.src;
+  imgEl.alt = item.title;
+
+  // Quick sibling switcher buttons inside modal
+  const nav = document.getElementById("im-nav");
+  nav.innerHTML = "";
+  if (item.siblings && item.siblings.length > 1) {
+    item.siblings.forEach(sk => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sbtn" + (sk === key ? " active" : "");
+      if (sk === key) { b.style.background = "var(--blue)"; b.style.borderColor = "var(--blue)"; }
+      b.textContent = IMG_DATA[sk].title.split(" ")[0];
+      b.onclick = () => openImgModal(sk);
+      nav.appendChild(b);
+    });
+  }
+  document.getElementById("img-modal").classList.add("open");
+}
+
+function closeImgModal() {
+  document.getElementById("img-modal").classList.remove("open");
+}
+
+/* 3D Fullscreen Overlay */
+function openSimFullscreen(src, title) {
+  document.getElementById("sm-title").textContent = title || "3D সিমুলেশন";
+  document.getElementById("sm-iframe").src = src;
+  document.getElementById("sim-modal").classList.add("open");
+}
+
+function closeSimFullscreen() {
+  document.getElementById("sim-modal").classList.remove("open");
+  document.getElementById("sm-iframe").src = "";
+}
+
+/* Boot */
+update3DToggleVisibility();
+syncSlideIframe(0);
+</script>
+</body>
+</html>

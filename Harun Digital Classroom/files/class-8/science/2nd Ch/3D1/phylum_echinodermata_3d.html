@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>একাইনোডারমাটা পর্ব (Phylum Echinodermata) — 3D ইন্টারেক্টিভ সিমুলেশন</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #212121;
+      --bg-panel: rgba(26, 29, 34, 0.88);
+      --bg-card: rgba(34, 38, 45, 0.92);
+      --bg-chip: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #0a8ed9;
+      --accent-orange: #f38a16;
+      --accent-navy: #072b54;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font-bn: 'Hind Siliguri', sans-serif;
+      --font-en: 'Montserrat', sans-serif;
+    }
+
+    body.light-theme {
+      --bg: #edf4f8;
+      --bg-panel: rgba(255, 255, 255, 0.90);
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --bg-chip: rgba(7, 43, 84, 0.07);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(7, 43, 84, 0.16);
+      --shadow: 0 10px 28px rgba(7, 43, 84, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-bn);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Title Badge */
+    .title-badge {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      max-width: 390px;
+      pointer-events: auto;
+    }
+
+    .title-badge h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .title-badge .subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .species-tag {
+      background: rgba(10, 142, 217, 0.2);
+      color: #38bdf8;
+      border: 1px solid rgba(10, 142, 217, 0.45);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    body.light-theme .species-tag {
+      color: var(--accent-navy);
+      background: rgba(10, 142, 217, 0.14);
+    }
+
+    /* Quick Top-Right Action Bar */
+    .top-actions {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 25;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-family: var(--font-bn);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+    .icon-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Collapsible Control Panel */
+    .control-panel {
+      position: fixed;
+      top: 62px;
+      right: 14px;
+      z-index: 22;
+      width: 288px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform-origin: top right;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+    }
+
+    .control-panel.collapsed {
+      opacity: 0;
+      transform: scale(0.92) translateY(-8px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ctrl-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-chip);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-bn);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.18s;
+      line-height: 1.25;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(10, 142, 217, 0.35);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    input[type="checkbox"]:checked + .switch {
+      background: var(--accent);
+    }
+    input[type="checkbox"]:checked + .switch::after {
+      transform: translateX(18px);
+    }
+    .sr-only {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text);
+      font-family: var(--font-bn);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .action-btn:hover {
+      border-color: var(--accent);
+      background: rgba(10, 142, 217, 0.15);
+    }
+    .action-btn.orange {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: var(--accent-orange);
+    }
+
+    /* Bottom Legend + Quick Part Pills + Info Card */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .part-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: auto;
+      justify-content: center;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-family: var(--font-bn);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .pill-btn:hover {
+      border-color: var(--accent);
+    }
+    .pill-btn.active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #fff;
+    }
+
+    .info-card {
+      pointer-events: auto;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-orange);
+      border-radius: 16px;
+      padding: 11px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .info-main {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .info-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+
+    .info-bn {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .info-en {
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    body.light-theme .info-en {
+      color: var(--accent);
+    }
+
+    .info-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .flow-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+    }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 3D Floating Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(7, 43, 84, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.2s;
+    }
+    .label-3d:hover, .label-3d.active {
+      background: var(--accent-orange);
+      border-color: #fff;
+    }
+    .label-3d.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 680px) {
+      .title-badge {
+        max-width: 230px;
+        padding: 8px 12px;
+      }
+      .title-badge h1 { font-size: 14.5px; }
+      .flow-legend {
+        border-left: none;
+        padding-left: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .control-panel { width: 256px; }
+    }
+  </style>
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Title Badge -->
+  <div class="title-badge">
+    <h1>একাইনোডারমাটা পর্ব (Phylum Echinodermata)</h1>
+    <div class="subtitle">
+      <span>3D ইন্টারেক্টিভ সিমুলেশন</span>
+      <span class="species-tag" id="species-badge">তারামাছ (সামুদ্রিক)</span>
+    </div>
+  </div>
+
+  <!-- Top Right Quick Actions -->
+  <div class="top-actions">
+    <button class="icon-btn" id="theme-toggle" title="থিম পরিবর্তন">☀️ লাইট</button>
+    <button class="icon-btn active" id="panel-toggle">⚙️ কন্ট্রোল</button>
+  </div>
+
+  <!-- Collapsible Control Panel -->
+  <aside class="control-panel" id="control-panel">
+    <div>
+      <div class="ctrl-label"><span>প্রজাতি নির্বাচন</span></div>
+      <div class="seg-group">
+        <button class="seg-btn active" id="btn-starfish">তারামাছ<br/><span style="font-size:10.5px; opacity:0.85;">(Starfish)</span></button>
+        <button class="seg-btn" id="btn-cucumber">সমুদ্র শশা<br/><span style="font-size:10.5px; opacity:0.85;">(Sea Cucumber)</span></button>
+      </div>
+    </div>
+
+    <label class="toggle-row">
+      <span>প্রস্থচ্ছেদ (Cutaway)</span>
+      <input type="checkbox" id="chk-cutaway" class="sr-only" checked />
+      <span class="switch"></span>
+    </label>
+
+    <label class="toggle-row">
+      <span>3D লেবেল প্রদর্শন</span>
+      <input type="checkbox" id="chk-labels" class="sr-only" checked />
+      <span class="switch"></span>
+    </label>
+
+    <div>
+      <div class="ctrl-label">
+        <span>পানি প্রবাহের গতি</span>
+        <span id="speed-val" style="color: var(--accent-orange); font-family: var(--font-en);">1.2x</span>
+      </div>
+      <input type="range" id="flow-speed" min="0.2" max="2.5" step="0.1" value="1.2" />
+    </div>
+
+    <div class="btn-row">
+      <button class="action-btn orange" id="btn-play">⏸ পজ</button>
+      <button class="action-btn" id="btn-reset">↺ রিসেট</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Dock: Quick Select Pills + Info Card -->
+  <div class="bottom-dock">
+    <div class="part-pills" id="part-pills"></div>
+    <div class="info-card">
+      <div class="info-main">
+        <div class="info-head">
+          <span class="info-bn" id="info-bn">পানি সংবহনতন্ত্র</span>
+          <span class="info-en" id="info-en">Water Vascular System</span>
+        </div>
+        <div class="info-desc" id="info-desc">
+          একাইনোডারমাটা পর্বের অনন্য বৈশিষ্ট্য। ম্যাড্রেপোরাইট দিয়ে পানি প্রবেশ করে বৃত্তাকার ও অরীয় নালীর মাধ্যমে নালীপদে প্রবাহিত হয়।
+        </div>
+      </div>
+      <div class="flow-legend">
+        <div class="leg-item"><span class="dot" style="background:#38bdf8;"></span> পানি সংবহন প্রবাহ</div>
+        <div class="leg-item"><span class="dot" style="background:#f38a16;"></span> নালীপদ ও চলন</div>
+        <div class="leg-item"><span class="dot" style="background:#facc15;"></span> কঙ্কাল ও কাঁটা</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Anatomical Data (NCTB Class 8 Aligned) ---
+    function getPartsData() {
+      const isStar = state.species === 'starfish';
+      return {
+        spiny_skin: {
+          bn: 'কাঁটাযুক্ত দেহত্বক',
+          en: 'Spiny Skin & Ossicles',
+          desc: isStar
+            ? 'তারামাছের দেহত্বক চুনময় কাঁটা ও ছোট অসিকল দ্বারা আবৃত থাকে, যা দেহকে সুরক্ষা প্রদান করে।'
+            : 'সমুদ্র শশার পুরু ও চামড়ার মতো দেহত্বকে ক্ষুদ্র চুনময় কাঁটা ও গুটি (Ossicles) পাঁচটি সারিতে বিন্যস্ত থাকে।',
+          labelPos: isStar ? [-1.55, 0.85, -1.25] : [0.0, 1.38, -0.35]
+        },
+        water_vascular: {
+          bn: 'পানি সংবহনতন্ত্র',
+          en: 'Water Vascular System',
+          desc: isStar
+            ? 'ম্যাড্রেপোরাইট, পাথুরে নালী, বৃত্তাকার নালী ও ৫টি অরীয় নালী নিয়ে গঠিত। এর ভেতরের পানির চাপে নালীপদ সক্রিয় হয়।'
+            : 'মুখের চারপাশে অবস্থিত বৃত্তাকার নালী ও দেহজুড়ে বিস্তৃত ৫টি অনুদৈর্ঘ্য অরীয় নালী নিয়ে পানি সংবহনতন্ত্র গঠিত।',
+          labelPos: isStar ? [0.15, 0.72, 0.1] : [0.25, 0.82, 0.25]
+        },
+        tube_feet: {
+          bn: 'নালীপদ',
+          en: 'Tube Feet (Podia)',
+          desc: 'অঙ্কীয় দেশে সারি সারি চোষকযুক্ত নরম নালীপদ থাকে। পানি সংবহনতন্ত্রের চাপে এগুলোর সাহায্যে প্রাণীটি সমুদ্রের তলদেশে চলাচল করে।',
+          labelPos: isStar ? [1.25, 0.22, 1.65] : [0.85, 0.22, 0.95]
+        },
+        madreporite: {
+          bn: 'ম্যাড্রেপোরাইট',
+          en: 'Madreporite (Sieve Plate)',
+          desc: isStar
+            ? 'তারামাছের পৃষ্ঠদেশের কেন্দ্রীয় চাকতিতে থাকা ছাঁকনির মতো বোতামসদৃশ ছিদ্র। এই পথেই সমুদ্রের পানি সংবহনতন্ত্রে প্রবেশ করে।'
+            : 'সমুদ্র শশায় ম্যাড্রেপোরাইট সাধারণত দেহের ভেতরে থাকে এবং দেহগহ্বরের তরল থেকে পানি গ্রহণ করে।',
+          labelPos: isStar ? [0.35, 1.05, -0.35] : [-1.25, 0.98, 0.05]
+        },
+        symmetry: {
+          bn: 'পঞ্চ-অরীয় প্রতিসাম্য',
+          en: 'Five-Part Symmetry',
+          desc: 'একাইনোডারমাটা পর্বের প্রাণীদের দেহ পাঁচটি সমান ভাগে বিভক্ত (পঞ্চ-অরীয় প্রতিসাম্য), যেমন তারামাছের ৫টি বাহু।',
+          labelPos: isStar ? [-2.15, 0.72, 0.95] : [1.35, 0.92, -0.55]
+        },
+        surfaces: {
+          bn: 'অংকীয় ও পৃষ্ঠদেশ',
+          en: 'Dorsal & Ventral Surfaces',
+          desc: 'পূর্ণাঙ্গ প্রাণীতে অংকীয় (নিচের) ও পৃষ্ঠদেশ (উপরের) স্পষ্টভাবে নির্ণয় করা যায়, কিন্তু কোনো মাথা চিহ্নিত করা যায় না।',
+          labelPos: isStar ? [1.95, 0.85, -0.95] : [1.85, 1.25, 0.25]
+        },
+        mouth: {
+          bn: 'মুখছিদ্র',
+          en: isStar ? 'Oral Mouth (Ventral)' : 'Oral Mouth & Tentacles',
+          desc: isStar
+            ? 'অংকীয় (নিচের) দেশের ঠিক কেন্দ্রে মুখছিদ্র অবস্থিত, যা দিয়ে খাদ্য গ্রহণ করে।'
+            : 'দেহের সামনের প্রান্তে মুখছিদ্র এবং তার চারপাশে শাখান্বিত সংবেদী কর্ষিকা (Tentacles) থাকে, যা দিয়ে খাদ্য সংগ্রহ করে।',
+          labelPos: isStar ? [0.0, 0.15, 0.58] : [-2.45, 0.95, 0.25]
+        }
+      };
+    }
+
+    // --- State ---
+    const state = {
+      species: 'starfish',
+      cutaway: true,
+      showLabels: true,
+      flowSpeed: 1.2,
+      playing: true,
+      dark: true,
+      selectedPart: 'water_vascular'
+    };
+
+    // --- Procedural Canvas Textures ---
+    function createBumpyTexture(baseHex, spotHex, darkHex) {
+      const cv = document.createElement('canvas');
+      cv.width = 256;
+      cv.height = 256;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let i = 0; i < 220; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const r = 2 + Math.random() * 5;
+        ctx.fillStyle = i % 3 === 0 ? darkHex : spotHex;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    // --- Three.js Core Variables ---
+    let scene, camera, renderer, controls, clock;
+    let organismRoot, baseDisc, baseGrid;
+    let partMeshes = {};
+    let labelEls = {};
+    let tubeFeetMeshes = [];
+    let tentaclePivots = [];
+    let waterParticles = [];
+    let waterPoints;
+    let nutrientParticles = [];
+    let nutrientPoints;
+    let marineParticles = [];
+    let marinePoints;
+    const WATER_COUNT = 180;
+    const NUTRIENT_COUNT = 75;
+    const MARINE_COUNT = 80;
+
+    function init() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x212121);
+      scene.fog = new THREE.FogExp2(0x212121, 0.032);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0.2, 4.3, 6.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(0, 0.45, 0);
+      controls.minDistance = 2.6;
+      controls.maxDistance = 14;
+      controls.maxPolarAngle = Math.PI * 0.56;
+
+      // Lights
+      const amb = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(amb);
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.98);
+      dir1.position.set(6, 11, 7);
+      scene.add(dir1);
+      const dir2 = new THREE.DirectionalLight(0x0a8ed9, 0.6);
+      dir2.position.set(-6, 4, -6);
+      scene.add(dir2);
+
+      // Subtle seabed circle disc
+      baseDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(5.2, 48),
+        new THREE.MeshStandardMaterial({ color: 0x16222c, roughness: 0.96, metalness: 0.04 })
+      );
+      baseDisc.rotation.x = -Math.PI / 2;
+      baseDisc.position.y = -0.05;
+      scene.add(baseDisc);
+
+      baseGrid = new THREE.GridHelper(9.2, 18, 0x0a8ed9, 0x263442);
+      baseGrid.position.y = -0.04;
+      baseGrid.material.transparent = true;
+      baseGrid.material.opacity = 0.2;
+      scene.add(baseGrid);
+
+      organismRoot = new THREE.Group();
+      scene.add(organismRoot);
+
+      clock = new THREE.Clock();
+
+      buildOrganism();
+      initParticles();
+      buildUI();
+      setupEvents();
+      selectPart(state.selectedPart);
+
+      window.addEventListener('resize', onResize);
+      animate();
+    }
+
+    function clearGroup(grp) {
+      while (grp.children.length > 0) {
+        const obj = grp.children[0];
+        if (obj.children && obj.children.length) clearGroup(obj);
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+        grp.remove(obj);
+      }
+    }
+
+    function registerPart(partKey, mesh) {
+      mesh.userData.part = partKey;
+      if (!partMeshes[partKey]) partMeshes[partKey] = [];
+      partMeshes[partKey].push(mesh);
+    }
+
+    function buildOrganism() {
+      clearGroup(organismRoot);
+      tubeFeetMeshes = [];
+      tentaclePivots = [];
+      partMeshes = {
+        spiny_skin: [], water_vascular: [], tube_feet: [],
+        madreporite: [], symmetry: [], surfaces: [], mouth: []
+      };
+
+      if (state.species === 'starfish') {
+        buildStarfish();
+      } else {
+        buildSeaCucumber();
+      }
+    }
+
+    // --- Model 1: Starfish (তারামাছ / Asterias) ---
+    function buildStarfish() {
+      const grp = new THREE.Group();
+      grp.position.y = 0.42;
+      organismRoot.add(grp);
+
+      const skinTex = createBumpyTexture('#d96b43', 'rgba(255,215,180,0.35)', 'rgba(120,40,15,0.28)');
+      const skinMat = new THREE.MeshStandardMaterial({
+        map: skinTex,
+        bumpMap: skinTex,
+        bumpScale: 0.03,
+        roughness: 0.62,
+        metalness: 0.05
+      });
+      const cutSkinMat = new THREE.MeshStandardMaterial({
+        map: skinTex,
+        roughness: 0.55,
+        transparent: true,
+        opacity: 0.24,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const spineMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+      const canalMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8, emissive: 0x0a8ed9, emissiveIntensity: 0.55, roughness: 0.25
+      });
+      const ampullaMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.3
+      });
+      const footMat = new THREE.MeshStandardMaterial({ color: 0xf38a16, roughness: 0.45 });
+
+      // Central Disc
+      const discGeo = new THREE.CylinderGeometry(0.92, 1.05, 0.46, 20);
+      const discMesh = new THREE.Mesh(discGeo, state.cutaway ? cutSkinMat : skinMat);
+      discMesh.position.y = 0.05;
+      registerPart('surfaces', discMesh);
+      registerPart('spiny_skin', discMesh);
+      grp.add(discMesh);
+
+      // Ventral Mouth opening underneath center
+      const mouthMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.24, 0.065, 10, 20),
+        new THREE.MeshStandardMaterial({ color: 0xf38a16, roughness: 0.4 })
+      );
+      mouthMesh.rotation.x = Math.PI / 2;
+      mouthMesh.position.y = -0.18;
+      registerPart('mouth', mouthMesh);
+      grp.add(mouthMesh);
+
+      // Internal Water Vascular Ring Canal (Glowing Cyan)
+      const ringCanal = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.065, 12, 32), canalMat);
+      ringCanal.rotation.x = Math.PI / 2;
+      ringCanal.position.y = 0.14;
+      registerPart('water_vascular', ringCanal);
+      grp.add(ringCanal);
+
+      // Stone canal rising to Madreporite (Sieve button on dorsal disc)
+      const stoneCanal = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.32, 10), canalMat);
+      stoneCanal.position.set(0.32, 0.28, -0.28);
+      registerPart('water_vascular', stoneCanal);
+      grp.add(stoneCanal);
+
+      const madreporite = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.16, 0.11, 16),
+        new THREE.MeshStandardMaterial({
+          color: 0xfacc15, emissive: 0xf38a16, emissiveIntensity: 0.5, roughness: 0.35
+        })
+      );
+      madreporite.position.set(0.32, 0.44, -0.28);
+      registerPart('madreporite', madreporite);
+      grp.add(madreporite);
+
+      // 5 Pentaradial Arms
+      const armCount = 5;
+      for (let i = 0; i < armCount; i++) {
+        const ang = (i / armCount) * Math.PI * 2 + 0.18;
+        const isCutArm = state.cutaway && (i === 0 || i === 1);
+
+        const armGrp = new THREE.Group();
+        armGrp.rotation.y = ang;
+
+        // Arm outer shell (tapering along +X)
+        const armGeo = new THREE.ConeGeometry(0.56, 2.35, 14);
+        armGeo.rotateZ(-Math.PI / 2);
+        armGeo.scale(1.0, 0.52, 0.92);
+        const armMesh = new THREE.Mesh(armGeo, isCutArm ? cutSkinMat : skinMat);
+        armMesh.position.set(1.58, 0.06, 0);
+        registerPart('symmetry', armMesh);
+        registerPart('spiny_skin', armMesh);
+        armGrp.add(armMesh);
+
+        // Calcified dorsal spines (কাঁটা) along arm
+        for (let s = 0; s < 10; s++) {
+          const sx = 0.72 + (s / 9) * 1.68;
+          const sr = (1 - s / 10) * 0.36;
+          [-1, 0, 1].forEach(row => {
+            if (isCutArm && s < 7) return; // keep cutaway window clean
+            const sp = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.14, 6), spineMat);
+            sp.position.set(sx, 0.24 + (row === 0 ? 0.05 : -0.04) * (1 - s / 12), row * sr * 0.55);
+            registerPart('spiny_skin', sp);
+            armGrp.add(sp);
+          });
+        }
+
+        // Radial Canal running inside arm
+        const radCanal = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.048, 2.05, 8), canalMat);
+        radCanal.rotation.z = Math.PI / 2;
+        radCanal.position.set(1.42, 0.12, 0);
+        registerPart('water_vascular', radCanal);
+        armGrp.add(radCanal);
+
+        // Paired Ampullae bulbs + downward animated Tube Feet (নালীপদ)
+        for (let f = 0; f < 6; f++) {
+          const fx = 0.75 + f * 0.28;
+          [-0.14, 0.14].forEach(fz => {
+            // Ampulla bulb
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 8), ampullaMat);
+            bulb.position.set(fx, 0.14, fz);
+            registerPart('water_vascular', bulb);
+            armGrp.add(bulb);
+
+            // Tube foot extending downward with tiny suction disc
+            const footGrp = new THREE.Group();
+            footGrp.position.set(fx, -0.02, fz);
+            footGrp.userData.phase = i * 1.1 + f * 0.65 + (fz > 0 ? 0.5 : 0);
+
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.34, 7), footMat);
+            stem.position.y = -0.17;
+            registerPart('tube_feet', stem);
+
+            const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.03, 8), footMat);
+            disc.position.y = -0.34;
+            registerPart('tube_feet', disc);
+
+            footGrp.add(stem, disc);
+            armGrp.add(footGrp);
+            tubeFeetMeshes.push(footGrp);
+          });
+        }
+
+        grp.add(armGrp);
+      }
+    }
+
+    // --- Model 2: Sea Cucumber (সমুদ্র শশা / Holothuria) ---
+    function buildSeaCucumber() {
+      const grp = new THREE.Group();
+      grp.position.y = 0.65;
+      organismRoot.add(grp);
+
+      const skinTex = createBumpyTexture('#3b5249', 'rgba(100,145,120,0.28)', 'rgba(20,30,25,0.4)');
+      const bodyCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-2.15, 0.05, 0.05),
+        new THREE.Vector3(-0.75, 0.12, -0.18),
+        new THREE.Vector3(0.75, 0.06, 0.18),
+        new THREE.Vector3(2.15, 0.0, 0.0)
+      ]);
+
+      const outerGeo = new THREE.TubeGeometry(bodyCurve, 44, 0.68, 22, false);
+      const outerMat = new THREE.MeshStandardMaterial({
+        map: skinTex,
+        bumpMap: skinTex,
+        bumpScale: 0.035,
+        roughness: 0.58,
+        transparent: state.cutaway,
+        opacity: state.cutaway ? 0.34 : 1.0,
+        side: THREE.DoubleSide
+      });
+      const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+      registerPart('spiny_skin', outerMesh);
+      registerPart('surfaces', outerMesh);
+      grp.add(outerMesh);
+
+      const canalMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8, emissive: 0x0a8ed9, emissiveIntensity: 0.55, roughness: 0.25
+      });
+      const spineMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.4 });
+      const footMat = new THREE.MeshStandardMaterial({ color: 0xf38a16, roughness: 0.45 });
+
+      // Internal Water Vascular Ring Canal near anterior mouth
+      const mouthPos = bodyCurve.getPoint(0);
+      const ringCanal = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.055, 10, 24), canalMat);
+      ringCanal.position.set(mouthPos.x + 0.18, mouthPos.y, mouthPos.z);
+      ringCanal.rotation.y = Math.PI / 2;
+      registerPart('water_vascular', ringCanal);
+      grp.add(ringCanal);
+
+      // Internal Madreporite attached to ring canal
+      const madr = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf38a16, emissiveIntensity: 0.5 })
+      );
+      madr.position.set(mouthPos.x + 0.28, mouthPos.y + 0.25, mouthPos.z);
+      registerPart('madreporite', madr);
+      grp.add(madr);
+
+      // 5 Longitudinal Rows (Pentaradial symmetry): radial canals, spiny bumps, and ventral tube feet
+      for (let r = 0; r < 5; r++) {
+        const theta = (r / 5) * Math.PI * 2;
+        const canalPts = [];
+        for (let i = 0; i <= 20; i++) {
+          const t = i / 20;
+          const pt = bodyCurve.getPoint(t);
+          canalPts.push(new THREE.Vector3(pt.x, pt.y + Math.sin(theta) * 0.46, pt.z + Math.cos(theta) * 0.46));
+
+          // Bumps / Ossicles on outer skin
+          if (i % 3 === 1) {
+            const bump = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 6), spineMat);
+            bump.position.set(pt.x, pt.y + Math.sin(theta) * 0.68, pt.z + Math.cos(theta) * 0.68);
+            bump.rotation.x = Math.cos(theta) * Math.PI * 0.5;
+            registerPart('spiny_skin', bump);
+            grp.add(bump);
+          }
+
+          // Animated Tube Feet along ventral rows
+          if (Math.sin(theta) < -0.2 && i > 1 && i < 19 && i % 2 === 0) {
+            const footGrp = new THREE.Group();
+            footGrp.position.set(pt.x, pt.y - 0.48, pt.z + Math.cos(theta) * 0.35);
+            footGrp.userData.phase = r + i * 0.6;
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.28, 7), footMat);
+            stem.position.y = -0.12;
+            registerPart('tube_feet', stem);
+            footGrp.add(stem);
+            grp.add(footGrp);
+            tubeFeetMeshes.push(footGrp);
+          }
+        }
+        const radCanal = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(canalPts), 32, 0.032, 7, false),
+          canalMat
+        );
+        registerPart('water_vascular', radCanal);
+        grp.add(radCanal);
+      }
+
+      // Translucent Branching Respiratory Trees inside posterior cutaway
+      if (state.cutaway) {
+        const treeMat = new THREE.MeshStandardMaterial({
+          color: 0x7dd3fc, transparent: true, opacity: 0.42, roughness: 0.3
+        });
+        for (let b = 0; b < 4; b++) {
+          const branch = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.35, 8), treeMat);
+          branch.position.set(1.25, 0.08 + (b % 2 === 0 ? 0.14 : -0.14), (b < 2 ? 0.18 : -0.18));
+          branch.rotation.z = Math.PI * 0.48;
+          registerPart('surfaces', branch);
+          grp.add(branch);
+        }
+      }
+
+      // Anterior Crown of Branching Feeding Tentacles around Mouth
+      const mouthMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.26, 0.06, 10, 18),
+        new THREE.MeshStandardMaterial({ color: 0xf38a16 })
+      );
+      mouthMesh.position.copy(mouthPos);
+      mouthMesh.rotation.y = Math.PI / 2;
+      registerPart('mouth', mouthMesh);
+      grp.add(mouthMesh);
+
+      const tentMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.5 });
+      for (let t = 0; t < 10; t++) {
+        const ta = (t / 10) * Math.PI * 2;
+        const piv = new THREE.Group();
+        piv.position.set(mouthPos.x, mouthPos.y + Math.sin(ta) * 0.28, mouthPos.z + Math.cos(ta) * 0.28);
+        piv.userData.phase = t * 0.7;
+
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.58, 7), tentMat);
+        arm.position.set(-0.26, Math.sin(ta) * 0.18, Math.cos(ta) * 0.18);
+        arm.rotation.z = Math.PI * 0.35;
+        registerPart('mouth', arm);
+        piv.add(arm);
+        grp.add(piv);
+        tentaclePivots.push(piv);
+      }
+    }
+
+    // --- Particle Simulations ---
+    function initParticles() {
+      // 1. Sky-blue Water Vascular Flow Particles
+      const wGeo = new THREE.BufferGeometry();
+      const wPos = new Float32Array(WATER_COUNT * 3);
+      waterParticles = [];
+      for (let i = 0; i < WATER_COUNT; i++) {
+        const p = {
+          arm: i % 5,
+          t: Math.random(),
+          speed: 0.22 + Math.random() * 0.14
+        };
+        waterParticles.push(p);
+        wPos[i * 3] = 0; wPos[i * 3 + 1] = 0.56; wPos[i * 3 + 2] = 0;
+      }
+      wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3));
+      waterPoints = new THREE.Points(wGeo, new THREE.PointsMaterial({
+        color: 0x38bdf8, size: 0.095, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      scene.add(waterPoints);
+
+      // 2. Amber Nutrient/Seawater Particles around tentacles / ventral surface
+      const nGeo = new THREE.BufferGeometry();
+      const nPos = new Float32Array(NUTRIENT_COUNT * 3);
+      nutrientParticles = [];
+      for (let i = 0; i < NUTRIENT_COUNT; i++) {
+        const p = {
+          ang: Math.random() * Math.PI * 2,
+          r: 0.5 + Math.random() * 1.9,
+          y: 0.08 + Math.random() * 0.85,
+          speed: 0.3 + Math.random() * 0.35
+        };
+        nutrientParticles.push(p);
+        nPos[i * 3] = Math.cos(p.ang) * p.r;
+        nPos[i * 3 + 1] = p.y;
+        nPos[i * 3 + 2] = Math.sin(p.ang) * p.r;
+      }
+      nGeo.setAttribute('position', new THREE.BufferAttribute(nPos, 3));
+      nutrientPoints = new THREE.Points(nGeo, new THREE.PointsMaterial({
+        color: 0xf38a16, size: 0.075, transparent: true, opacity: 0.72, depthWrite: false
+      }));
+      scene.add(nutrientPoints);
+
+      // 3. Ambient Rising Marine Particles
+      const mGeo = new THREE.BufferGeometry();
+      const mPos = new Float32Array(MARINE_COUNT * 3);
+      marineParticles = [];
+      for (let i = 0; i < MARINE_COUNT; i++) {
+        const p = {
+          x: (Math.random() - 0.5) * 9.5,
+          y: Math.random() * 5.2,
+          z: (Math.random() - 0.5) * 9.5,
+          speed: 0.16 + Math.random() * 0.25,
+          phase: Math.random() * Math.PI * 2
+        };
+        marineParticles.push(p);
+        mPos[i * 3] = p.x; mPos[i * 3 + 1] = p.y; mPos[i * 3 + 2] = p.z;
+      }
+      mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
+      marinePoints = new THREE.Points(mGeo, new THREE.PointsMaterial({
+        color: 0xbae6fd, size: 0.06, transparent: true, opacity: 0.35, depthWrite: false
+      }));
+      scene.add(marinePoints);
+    }
+
+    function updateParticles(dt, t) {
+      const spd = dt * state.flowSpeed;
+      const wPos = waterPoints.geometry.attributes.position.array;
+
+      if (state.species === 'starfish') {
+        for (let i = 0; i < WATER_COUNT; i++) {
+          const p = waterParticles[i];
+          p.t += spd * p.speed;
+          if (p.t > 1) p.t -= 1;
+
+          const ang = (p.arm / 5) * Math.PI * 2 + 0.18;
+          if (p.t < 0.25) {
+            // Circulate around Ring Canal
+            const rt = (p.t / 0.25) * Math.PI * 2;
+            wPos[i * 3] = Math.cos(rt) * 0.46;
+            wPos[i * 3 + 1] = 0.56;
+            wPos[i * 3 + 2] = Math.sin(rt) * 0.46;
+          } else {
+            // Flow outward along Radial Canal into Tube Feet
+            const lt = (p.t - 0.25) / 0.75;
+            const r = 0.48 + lt * 1.95;
+            wPos[i * 3] = Math.cos(ang) * r;
+            wPos[i * 3 + 1] = 0.54 - (lt > 0.8 ? (lt - 0.8) * 1.1 : 0);
+            wPos[i * 3 + 2] = -Math.sin(ang) * r;
+          }
+        }
+      } else {
+        for (let i = 0; i < WATER_COUNT; i++) {
+          const p = waterParticles[i];
+          p.t += spd * p.speed;
+          if (p.t > 1) p.t -= 1;
+          const theta = (p.arm / 5) * Math.PI * 2;
+          const x = -1.95 + p.t * 4.0;
+          wPos[i * 3] = x;
+          wPos[i * 3 + 1] = 0.72 + Math.sin(theta) * 0.46;
+          wPos[i * 3 + 2] = Math.cos(theta) * 0.46;
+        }
+      }
+      waterPoints.geometry.attributes.position.needsUpdate = true;
+
+      // Amber nutrient drift
+      const nPos = nutrientPoints.geometry.attributes.position.array;
+      for (let i = 0; i < NUTRIENT_COUNT; i++) {
+        const p = nutrientParticles[i];
+        p.ang += spd * p.speed * 0.5;
+        nPos[i * 3] = Math.cos(p.ang) * p.r + (state.species === 'cucumber' ? -1.4 : 0);
+        nPos[i * 3 + 1] = p.y + Math.sin(t * 1.5 + i) * 0.08;
+        nPos[i * 3 + 2] = Math.sin(p.ang) * p.r;
+      }
+      nutrientPoints.geometry.attributes.position.needsUpdate = true;
+
+      // Rising marine particles
+      const mPos = marinePoints.geometry.attributes.position.array;
+      for (let i = 0; i < MARINE_COUNT; i++) {
+        const p = marineParticles[i];
+        p.y += spd * p.speed;
+        p.x += Math.sin(t + p.phase) * dt * 0.08;
+        if (p.y > 5.2) p.y = 0.0;
+        mPos[i * 3] = p.x;
+        mPos[i * 3 + 1] = p.y;
+        mPos[i * 3 + 2] = p.z;
+      }
+      marinePoints.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // --- UI: Pills & 3D Floating Labels ---
+    function buildUI() {
+      const data = getPartsData();
+      const pills = document.getElementById('part-pills');
+      const layer = document.getElementById('labels-layer');
+      pills.innerHTML = '';
+      layer.innerHTML = '';
+      labelEls = {};
+
+      Object.keys(data).forEach(key => {
+        const info = data[key];
+        const b = document.createElement('button');
+        b.className = 'pill-btn' + (key === state.selectedPart ? ' active' : '');
+        b.textContent = info.bn;
+        b.dataset.part = key;
+        b.onclick = () => selectPart(key);
+        pills.appendChild(b);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'label-3d' + (key === state.selectedPart ? ' active' : '');
+        lbl.textContent = info.bn;
+        lbl.onclick = () => selectPart(key);
+        layer.appendChild(lbl);
+        labelEls[key] = lbl;
+      });
+    }
+
+    function selectPart(key) {
+      const data = getPartsData();
+      if (!data[key]) return;
+      state.selectedPart = key;
+      const p = data[key];
+      document.getElementById('info-bn').textContent = p.bn;
+      document.getElementById('info-en').textContent = p.en;
+      document.getElementById('info-desc').textContent = p.desc;
+
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.part === key));
+      Object.keys(labelEls).forEach(k => labelEls[k].classList.toggle('active', k === key));
+
+      Object.keys(partMeshes).forEach(k => {
+        partMeshes[k].forEach(mesh => {
+          if (mesh.material && mesh.material.emissive) {
+            if (k === 'water_vascular') {
+              mesh.material.emissive.setHex(0x0a8ed9);
+              mesh.material.emissiveIntensity = k === key ? 1.25 : 0.45;
+            } else if (k === 'madreporite') {
+              mesh.material.emissive.setHex(0xf38a16);
+              mesh.material.emissiveIntensity = k === key ? 1.15 : 0.45;
+            } else {
+              mesh.material.emissive.setHex(k === key ? 0xf38a16 : 0x000000);
+              mesh.material.emissiveIntensity = k === key ? 0.35 : 0;
+            }
+          }
+        });
+      });
+    }
+
+    function updateLabels() {
+      const data = getPartsData();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const vec = new THREE.Vector3();
+      Object.keys(data).forEach(key => {
+        const el = labelEls[key];
+        if (!el) return;
+        if (!state.showLabels) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        const p = data[key].labelPos;
+        vec.set(p[0], p[1], p[2]);
+        vec.applyMatrix4(organismRoot.matrixWorld);
+        vec.project(camera);
+        if (vec.z > 1) {
+          el.style.opacity = '0';
+        } else {
+          el.style.opacity = '1';
+          el.style.left = `${(vec.x * 0.5 + 0.5) * w}px`;
+          el.style.top = `${(-vec.y * 0.5 + 0.5) * h}px`;
+        }
+      });
+    }
+
+    // --- Event Listeners ---
+    function setupEvents() {
+      const panel = document.getElementById('control-panel');
+      const panelBtn = document.getElementById('panel-toggle');
+      panelBtn.onclick = () => {
+        panel.classList.toggle('collapsed');
+        panelBtn.classList.toggle('active', !panel.classList.contains('collapsed'));
+      };
+
+      const themeBtn = document.getElementById('theme-toggle');
+      themeBtn.onclick = () => {
+        state.dark = !state.dark;
+        document.body.classList.toggle('light-theme', !state.dark);
+        themeBtn.textContent = state.dark ? '☀️ লাইট' : '🌙 ডার্ক';
+        const col = state.dark ? 0x212121 : 0xedf4f8;
+        scene.background.setHex(col);
+        scene.fog.color.setHex(col);
+        baseDisc.material.color.setHex(state.dark ? 0x16222c : 0xcbd5e1);
+      };
+
+      const btnStar = document.getElementById('btn-starfish');
+      const btnCuc = document.getElementById('btn-cucumber');
+      const badge = document.getElementById('species-badge');
+
+      btnStar.onclick = () => {
+        state.species = 'starfish';
+        btnStar.classList.add('active');
+        btnCuc.classList.remove('active');
+        badge.textContent = 'তারামাছ (সামুদ্রিক)';
+        buildOrganism();
+        buildUI();
+        selectPart(state.selectedPart);
+      };
+      btnCuc.onclick = () => {
+        state.species = 'cucumber';
+        btnCuc.classList.add('active');
+        btnStar.classList.remove('active');
+        badge.textContent = 'সমুদ্র শশা (সামুদ্রিক)';
+        buildOrganism();
+        buildUI();
+        selectPart(state.selectedPart);
+      };
+
+      document.getElementById('chk-cutaway').onchange = e => {
+        state.cutaway = e.target.checked;
+        buildOrganism();
+        selectPart(state.selectedPart);
+      };
+      document.getElementById('chk-labels').onchange = e => {
+        state.showLabels = e.target.checked;
+      };
+
+      const slider = document.getElementById('flow-speed');
+      const speedVal = document.getElementById('speed-val');
+      slider.oninput = e => {
+        state.flowSpeed = parseFloat(e.target.value);
+        speedVal.textContent = state.flowSpeed.toFixed(1) + 'x';
+      };
+
+      const playBtn = document.getElementById('btn-play');
+      playBtn.onclick = () => {
+        state.playing = !state.playing;
+        playBtn.textContent = state.playing ? '⏸ পজ' : '▶ প্লে';
+      };
+
+      document.getElementById('btn-reset').onclick = () => {
+        camera.position.set(0.2, 4.3, 6.2);
+        controls.target.set(0, 0.45, 0);
+        controls.update();
+      };
+
+      // Raycasting (Click to Learn)
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      renderer.domElement.addEventListener('pointerdown', e => {
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(organismRoot.children, true);
+        if (hits.length > 0) {
+          const hit = hits.find(h => h.object.userData && h.object.userData.part);
+          if (hit) selectPart(hit.object.userData.part);
+        }
+      });
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // --- Animation Loop ---
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      if (state.playing) {
+        // Gentle slow rotation for spatial inspection
+        organismRoot.rotation.y += dt * 0.08;
+
+        // Sequentially stepping Tube Feet (নালীপদ)
+        for (let i = 0; i < tubeFeetMeshes.length; i++) {
+          const f = tubeFeetMeshes[i];
+          const ph = f.userData.phase;
+          f.rotation.z = Math.sin(t * 3.8 * state.flowSpeed + ph) * 0.18;
+          f.scale.y = 0.92 + Math.cos(t * 3.8 * state.flowSpeed + ph) * 0.12;
+        }
+
+        // Gently waving feeding tentacles on Sea Cucumber
+        for (let i = 0; i < tentaclePivots.length; i++) {
+          const piv = tentaclePivots[i];
+          piv.rotation.z = Math.sin(t * 2.2 * state.flowSpeed + piv.userData.phase) * 0.14;
+          piv.rotation.y = Math.cos(t * 1.6 * state.flowSpeed + piv.userData.phase) * 0.12;
+        }
+
+        updateParticles(dt, t);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateLabels();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

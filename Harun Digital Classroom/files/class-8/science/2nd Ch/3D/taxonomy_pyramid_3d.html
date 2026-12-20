@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no" />
+<title>3D শ্রেণিবিন্যাসের ৭টি ধাপ (পিরামিড)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 42%,#142a4a 0%,#08101c 82%);color:#f4efe6;font-family:'Noto Sans Bengali','Segoe UI',sans-serif}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+  .badge{background:rgba(10,16,29,.84);border:1px solid rgba(124,196,232,.48);border-radius:10px;padding:6px 11px;font-size:12px}
+  .badge b{color:#dfaa5b;font-size:13px}
+  .bar{position:fixed;bottom:10px;left:10px;right:10px;background:rgba(14,22,38,.9);border:1px solid #384d73;border-radius:12px;padding:7px 11px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .btn{background:#17243c;border:1px solid #384d73;color:#f4efe6;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.active{background:rgba(223,170,91,.22);border-color:#dfaa5b;color:#dfaa5b}
+  .sld{display:flex;align-items:center;gap:6px;flex:1;min-width:110px;font-size:11.5px;color:#b4c0d4}
+  .sld input{flex:1;accent-color:#dfaa5b}
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="badge"><b>শ্রেণিবিন্যাসের ৭টি ধাপ (Animalia)</b><div style="font-size:11px;color:#b4c0d4;margin-top:2px">জগৎ → পর্ব → শ্রেণি → বর্গ → গোত্র → গণ → প্রজাতি</div></div>
+  <div class="badge" style="color:#7cc4e8;font-size:11px">ড্র্যাগ · জুম</div>
+</div>
+<div class="bar">
+  <button class="btn active" id="bRot" onclick="autoRot=!autoRot;this.classList.toggle('active')">⟳ ঘূর্ণন</button>
+  <div class="sld"><span>ফাঁকা</span><input type="range" min="0" max="1" step="0.05" value="0.2" oninput="gap=+this.value"></div>
+  <button class="btn" onclick="resetCam()">↺ রিসেট</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
+scene.add(new THREE.AmbientLight(0xdbe8ff,.72));
+const l1=new THREE.DirectionalLight(0xfff1d6,1.0);l1.position.set(7,12,7);scene.add(l1);
+scene.add(new THREE.GridHelper(12,12,0x2c476e,0x14223a));
+
+const LEVELS=[
+  {n:'১. জগৎ (Kingdom)',c:'#0a8ed9',w:4.4},
+  {n:'২. পর্ব (Phylum)',c:'#0284c7',w:3.8},
+  {n:'৩. শ্রেণি (Class)',c:'#14b8a6',w:3.2},
+  {n:'৪. বর্গ (Order)',c:'#22c55e',w:2.6},
+  {n:'৫. গোত্র (Family)',c:'#eab308',w:2.0},
+  {n:'৬. গণ (Genus)',c:'#f38a16',w:1.45},
+  {n:'৭. প্রজাতি (Species)',c:'#ef4444',w:.9}
+];
+
+function mkLbl(t,c='#fff'){const cv=document.createElement('canvas');cv.width=420;cv.height=84;const x=cv.getContext('2d');x.font='700 32px "Noto Sans Bengali",sans-serif';const w=Math.min(400,Math.max(120,x.measureText(t).width+38));x.fillStyle='rgba(10,16,29,.88)';x.strokeStyle=c;x.lineWidth=4;x.beginPath();x.roundRect?x.roundRect((420-w)/2,12,w,60,14):x.rect((420-w)/2,12,w,60);x.fill();x.stroke();x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,210,43);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));sp.scale.set(2.3,.46,1);return sp;}
+
+const layers=[];
+LEVELS.forEach((lv,i)=>{
+  const grp=new THREE.Group();
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(lv.w,.46,lv.w),new THREE.MeshStandardMaterial({color:lv.c,roughness:.3,metalness:.25,transparent:true,opacity:.88}));
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(lv.w+.02,.48,lv.w+.02)),new THREE.LineBasicMaterial({color:0xffffff}));
+  const lbl=mkLbl(lv.n,lv.c);lbl.position.set(lv.w/2+1.25,0,0);
+  grp.add(slab,edges,lbl);scene.add(grp);layers.push(grp);
+});
+
+let autoRot=true,gap=.2,orb={th:.42,ph:.3,rad:10.5};
+function upCam(){orb.ph=Math.max(.02,Math.min(1.3,orb.ph));orb.rad=Math.max(5.5,Math.min(18,orb.rad));cam.position.set(orb.rad*Math.cos(orb.ph)*Math.sin(orb.th),2.4+orb.rad*Math.sin(orb.ph),orb.rad*Math.cos(orb.ph)*Math.cos(orb.th));cam.lookAt(.5,2.3,0);}
+upCam();
+let dr=false,lx=0,ly=0,pd=0;
+ren.domElement.addEventListener('pointerdown',e=>{if(e.isPrimary){dr=true;lx=e.clientX;ly=e.clientY;}});
+addEventListener('pointermove',e=>{if(!dr||!e.isPrimary)return;orb.th-=(e.clientX-lx)*.008;orb.ph+=(e.clientY-ly)*.006;lx=e.clientX;ly=e.clientY;upCam();});
+addEventListener('pointerup',()=>dr=false);
+ren.domElement.addEventListener('wheel',e=>{e.preventDefault();orb.rad+=e.deltaY*.008;upCam();},{passive:false});
+ren.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){dr=false;pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
+ren.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);orb.rad+=(pd-d)*.025;pd=d;upCam();}},{passive:false});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+function resetCam(){orb={th:.42,ph:.3,rad:10.5};upCam();}
+
+let lt=performance.now();
+function anim(now){
+  requestAnimationFrame(anim);const dt=Math.min(.05,(now-lt)/1000);lt=now;
+  if(autoRot&&!dr){orb.th+=dt*.22;upCam();}
+  layers.forEach((g,i)=>{g.position.y=.4+i*(.52+gap*.55);});
+  ren.render(scene,cam);
+}
+requestAnimationFrame(anim);
+</script>
+</body>
+</html>
