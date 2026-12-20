@@ -1065,11 +1065,17 @@ function toast(msg) {
 document.addEventListener("contextmenu", e => { e.preventDefault(); toast(); });
 
 /* 16:9 Auto Scale */
+/* 16:9 Auto Scale */
 function scaleStage() {
   const st = document.getElementById("stage");
-  st.style.transform = `scale(${Math.min(window.innerWidth / 1280, window.innerHeight / 720)})`;
+  const w = document.documentElement.clientWidth || window.innerWidth;
+  const h = document.documentElement.clientHeight || window.innerHeight;
+  const scale = Math.min(w / 1280, h / 720);
+  st.style.transform = `scale(${scale})`;
 }
 window.addEventListener("resize", scaleStage);
+document.addEventListener("fullscreenchange", () => setTimeout(scaleStage, 80));
+window.addEventListener("orientationchange", () => setTimeout(scaleStage, 120));
 scaleStage();
 
 /* Fullscreen */
