@@ -105,6 +105,9 @@ ul.note-list{list-style:none;font-size:clamp(16px,1.9vw,25px);line-height:2}
 #content.big-text ul.note-list{font-size:clamp(22px,2.6vw,36px);line-height:2.1}
 #content.big-text .blank{min-width:180px}
 #content.big-text .blank.lg{min-width:300px}
+
+/* হেডারে একমাত্র ফুলস্ক্রিন বাটন */
+#fullscreen-btn{position:absolute;right:18px;top:50%;transform:translateY(-50%);border-radius:10px;padding:9px 16px;font-family:inherit;font-weight:800;font-size:clamp(12px,1.2vw,16px);cursor:pointer;min-height:42px;z-index:5}
 </style></head><body>
 <div id="stage">
 <header>
@@ -113,6 +116,7 @@ ul.note-list{list-style:none;font-size:clamp(16px,1.9vw,25px);line-height:2}
 <p class="brand">Harun Digital Classroom (HDC)</p>
 <h1>গতি — <span>রাশি, দূরত্ব, সরণ, দ্রুতি, বেগ, ত্বরণ</span></h1>
 <p class="sub">নবম শ্রেণি • পদার্থ বিজ্ঞান • Lecture-3 ও Lecture-4 • Harun Sir</p>
+<button id="fullscreen-btn" title="পূর্ণস্ক্রিন">⛶ পূর্ণস্ক্রিন</button>
 </header>
 <div id="main"><section id="content"></section>
 <aside id="sim-panel"><div id="sim-head">● 3D সিমুলেশন — <span id="sim-title"></span></div><div id="sim-wrap"><div id="sim-box" title="টেনে ঘোরান"></div><div id="sim-hud"></div></div><div id="sim-caption"></div><div id="sim-controls"><button id="sim-play-btn" title="3D চালু/বিরতি">⏸ বিরতি</button><button id="sim-restart-btn" title="আবার শুরু">↺ আবার শুরু</button><label style="font-size:13px;color:#94a3b8;font-weight:700">গতি <select id="sim-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label><span id="sim-steps" style="display:flex;gap:6px;flex-wrap:wrap"></span></div></aside></div>
@@ -131,11 +135,10 @@ ul.note-list{list-style:none;font-size:clamp(16px,1.9vw,25px);line-height:2}
 <button id="undo-btn" title="শেষ লেখা মুছুন (Undo)">↩️</button>
 <button id="palette-close" title="টুলস লুকান">✕ লুকান</button><button id="clear-btn" title="এই স্লাইডের সব লেখা মুছুন">🗑️</button>
 </div>
-<div id="fs-menu"><button id="fs-stage-btn">⛶ পুরো স্লাইড ফুলস্ক্রিন</button><button id="fs-sim-btn">🧊 শুধু 3D সিমুলেশন ফুলস্ক্রিন</button><button id="fs-content-btn">📄 শুধু লেখা/কনটেন্ট ফুলস্ক্রিন</button><button id="fs-exit-btn">✕ ফুলস্ক্রিন থেকে বের হন</button></div>
 <footer>
 <nav id="tabs"></nav>
 <div id="pager"><button id="slide-prev-btn" title="আগের স্লাইড">&#8249;</button><button id="slide-overview-btn" title="সব স্লাইড একসাথে দেখুন"><span id="slide-overview-btn-text">১</span></button><button id="slide-next-btn" title="পরের স্লাইড">&#8250;</button></div>
-<div class="util"><button id="pen-btn" title="কলম চালু/বন্ধ">✏️ কলম</button><button id="eraser-btn" title="ইরেজার">🧽 ইরেজার</button><button id="tools-btn" title="কলমের টুলস দেখান/লুকান">🎨 টুলস</button><button id="sim-fullscreen-btn" title="শুধু 3D সিমুলেশন ফুলস্ক্রিন">🧊 3D ফুলস্ক্রিন</button><button id="hide-sim-btn" title="3D সিমুলেশন লুকান/দেখান">3D লুকান</button><button id="fullscreen-btn" title="পূর্ণস্ক্রিন">পূর্ণস্ক্রিন</button></div>
+<div class="util"><button id="pen-btn" title="কলম চালু/বন্ধ">✏️ কলম</button><button id="eraser-btn" title="ইরেজার">🧽 ইরেজার</button><button id="tools-btn" title="কলমের টুলস দেখান/লুকান">🎨 টুলস</button><button id="sim-fullscreen-btn" title="শুধু 3D সিমুলেশন ফুলস্ক্রিন">🧊 3D ফুলস্ক্রিন</button><button id="hide-sim-btn" title="3D সিমুলেশন লুকান/দেখান">3D লুকান</button></div>
 </footer></div>
 <div id="overlay"><div id="overlay-head"><h3>সব স্লাইড</h3><div><button id="prev-slide-btn">‹ আগের</button> <button id="next-slide-btn">পরের ›</button> <button id="close-slide-overview-btn">বন্ধ করুন ✕</button></div></div><div id="slide-grid"></div></div>
 <script>
@@ -346,8 +349,11 @@ function fitContent(){
 document.getElementById('hide-sim-btn').addEventListener('click',function(){
  const st=document.getElementById('stage');const h=st.classList.toggle('sim-hidden');
  this.textContent=h?'3D দেখান':'3D লুকান';setTimeout(()=>{resizeCanvas();resizeSim();fitContent();},60);});
-const fsMenu=document.getElementById('fs-menu');
-document.getElementById('fullscreen-btn').addEventListener('click',()=>fsMenu.classList.toggle('open'));
+/* ফুলস্ক্রিন বাটন (হেডারে): চাপ দিলে ফুলস্ক্রিন, বাটন হবে ফিরে যান */
+const fsBtn=document.getElementById('fullscreen-btn');
+function syncFsBtn(){fsBtn.textContent=document.fullscreenElement?'↩ ফিরে যান':'⛶ পূর্ণস্ক্রিন';}
+fsBtn.addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}});
+document.addEventListener('fullscreenchange',syncFsBtn);
 function syncSimFsBtn(){
  const on=document.getElementById('stage').classList.contains('sim-full');
  const b=document.getElementById('sim-fullscreen-btn');
@@ -360,20 +366,11 @@ function fsMode(mode){
  if(mode==='sim')st.classList.add('sim-full');
  if(mode==='content')st.classList.add('content-full');
  document.getElementById('hide-sim-btn').textContent='3D লুকান';
- fsMenu.classList.remove('open');
  syncSimFsBtn();
  /* 3D fullscreen only hides left content; no browser fullscreen for sim mode */
  if(mode!=='sim'){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();}catch(e){}}
  setTimeout(()=>{resizeCanvas();resizeSim();fitContent();},180);
 }
-document.getElementById('fs-stage-btn').addEventListener('click',()=>fsMode('stage'));
-document.getElementById('fs-sim-btn').addEventListener('click',()=>fsMode('sim'));
-document.getElementById('fs-content-btn').addEventListener('click',()=>fsMode('content'));
-document.getElementById('fs-exit-btn').addEventListener('click',()=>{
- const st=document.getElementById('stage');st.classList.remove('sim-full','content-full');
- fsMenu.classList.remove('open');syncSimFsBtn();
- try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
- setTimeout(()=>{resizeCanvas();resizeSim();fitContent();},180);});
 document.getElementById('sim-fullscreen-btn').addEventListener('click',()=>{
  const st=document.getElementById('stage');
  if(st.classList.contains('sim-full')){
