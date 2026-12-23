@@ -55,7 +55,7 @@ footer button.active{background:#0284c7;color:#fff;font-weight:800}
 #score{color:#fde68a;font-weight:800;font-size:13px;white-space:nowrap}
 #palette{position:absolute;right:12px;bottom:38px;z-index:20;background:#0f274e;border:1px solid #38bdf8;border-radius:14px;padding:12px;display:none;gap:8px;align-items:center}
 #palette.open{display:flex}.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;cursor:pointer}
-#pen{position:absolute;left:0;right:0;z-index:15;touch-action:none;display:none}
+#pen{position:absolute;left:0;top:0;z-index:15;touch-action:none;display:block;visibility:visible;opacity:1;pointer-events:none}
 #all{position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:50;display:none;padding:30px;overflow:auto}
 #all.open{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .acard{background:#0f274e;border:1px solid #38bdf8;border-radius:14px;padding:18px;cursor:pointer;font-size:18px}
@@ -240,10 +240,10 @@ document.getElementById('pnum').onclick=()=>{
 document.getElementById('all').onclick=e=>{if(e.target.id==='all')e.currentTarget.classList.remove('open')};
 document.getElementById('notes-btn').onclick=e=>{
  document.body.classList.toggle('notes-hidden');document.body.classList.remove('viz-hidden');
- e.target.textContent=document.body.classList.contains('notes-hidden')?'📖 নোটস দেখান':'📖 নোটস লুকান';resizePen();};
+ e.target.textContent=document.body.classList.contains('notes-hidden')?'📖 নোটস দেখান':'📖 নোটস লুকান';cancelStroke();scheduleResizePen();};
 document.getElementById('viz-btn').onclick=e=>{
  document.body.classList.toggle('viz-hidden');document.body.classList.remove('notes-hidden');
- e.target.textContent=document.body.classList.contains('viz-hidden')?'👁 ভিজ্যুয়াল দেখান':'👁 ভিজ্যুয়াল লুকান';resizePen();};
+ e.target.textContent=document.body.classList.contains('viz-hidden')?'👁 ভিজ্যুয়াল দেখান':'👁 ভিজ্যুয়াল লুকান';cancelStroke();scheduleResizePen();};
 /* logo */
 const logoImg=document.getElementById('logo');
 logoImg.src=localStorage.getItem('hdc-logo')||LOGO;
@@ -263,30 +263,54 @@ fsBtn.onclick=()=>{stage.classList.add('fading');
   else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();},180);};
 document.addEventListener('fullscreenchange',()=>{
  fsBtn.textContent=document.fullscreenElement?'↩ ফিরে যান':'⛶ পূর্ণস্ক্রিন';
- setTimeout(()=>{stage.classList.remove('fading');resizePen()},260);});
-/* pen / box eraser, ink anchored to scroll */
+ setTimeout(()=>{stage.classList.remove('fading');scheduleResizePen()},260);});
+/* pen / box eraser, ink anchored to scroll.
+   Ink is a CHRONOLOGICAL op list (strokes and erases in the order made),
+   so ink drawn after erasing is never re-erased by an old erase rect. */
 const pen=document.getElementById('pen'),pctx=pen.getContext('2d'),main=document.getElementById('main');
-let mode=null,color='#fde047',width=4,drawing=false,curStroke=null;
-const ink={}; // slideId -> {strokes:[{color,width,pts:[[x,yContent]]}],erases:[[x,y,w,h]]}
-function store(){const id=slides[cur].id;if(!ink[id])ink[id]={strokes:[],erases:[]};return ink[id]}
+let mode=null,color='#fde047',width=4,drawing=false,curStroke=null,activePtr=null;
+const ink={}; // slideId -> {ops:[{type:'stroke',color,width,pts:[[x,yContent]]}|{type:'erase',rects:[[x,y,w,h]]}]}
+function store(){const id=slides[cur].id;if(!ink[id])ink[id]={ops:[]};return ink[id]}
 function resizePen(){
  const r=main.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- pen.style.top='0px';pen.style.height=r.height+'px';
- pen.width=r.width*dpr;pen.height=r.height*dpr;pctx.setTransform(dpr,0,0,dpr,0,0);redraw();}
+ if(r.width<1||r.height<1)return;
+ pen.style.left='0px';pen.style.top='0px';
+ pen.style.width=r.width+'px';pen.style.height=r.height+'px';
+ pen.width=Math.round(r.width*dpr);pen.height=Math.round(r.height*dpr);
+ pctx.setTransform(dpr,0,0,dpr,0,0);redraw();}
+let _rzT=null;
+function scheduleResizePen(){ /* after hide/show/fullscreen reflow settles */
+ resizePen();
+ requestAnimationFrame(()=>requestAnimationFrame(resizePen));
+ if(_rzT)clearTimeout(_rzT);_rzT=setTimeout(resizePen,220);}
 function redraw(){
  if(!pen.width)return;const r=main.getBoundingClientRect();
  pctx.clearRect(0,0,r.width,r.height);
  const st=store(),sy=content.scrollTop;
- st.strokes.forEach(s=>{pctx.strokeStyle=s.color;pctx.lineWidth=s.width;pctx.lineCap='round';pctx.lineJoin='round';
-  pctx.beginPath();s.pts.forEach((p,i)=>{const y=p[1]-sy;i?pctx.lineTo(p[0],y):pctx.moveTo(p[0],y)});pctx.stroke();});
- pctx.save();pctx.globalCompositeOperation='destination-out';
- st.erases.forEach(e=>pctx.fillRect(e[0],e[1]-sy,e[2],e[3]));pctx.restore();}
+ st.ops.forEach(op=>{
+  if(op.type==='stroke'){
+   pctx.save();pctx.globalCompositeOperation='source-over';
+   pctx.strokeStyle=op.color;pctx.lineWidth=op.width;pctx.lineCap='round';pctx.lineJoin='round';
+   pctx.beginPath();
+   op.pts.forEach((pt,i)=>{const y=pt[1]-sy;i?pctx.lineTo(pt[0],y):pctx.moveTo(pt[0],y)});
+   if(op.pts.length===1)pctx.lineTo(op.pts[0][0]+0.01,op.pts[0][1]-sy);
+   pctx.stroke();pctx.restore();
+  }else{
+   pctx.save();pctx.globalCompositeOperation='destination-out';
+   op.rects.forEach(e=>pctx.fillRect(e[0],e[1]-sy,e[2],e[3]));pctx.restore();
+  }});}
 content.addEventListener('scroll',()=>requestAnimationFrame(redraw));
+function cancelStroke(){drawing=false;curStroke=null;activePtr=null;redraw();}
 function setMode(m){
+ cancelStroke();
  mode=(mode===m)?null:m;
  document.getElementById('pen-btn').classList.toggle('active',mode==='pen');
  document.getElementById('eraser-btn').classList.toggle('active',mode==='eraser');
- pen.style.display=mode?'block':'none'; if(mode)resizePen();}
+ /* Ink canvas stays VISIBLE in every mode; only touch capture toggles.
+    Tap mode: pointer-events none so buttons/scroll work, ink still shown. */
+ pen.style.display='block';pen.style.visibility='visible';pen.style.opacity='1';
+ pen.style.pointerEvents=mode?'auto':'none';
+ if(mode)scheduleResizePen();else redraw();}
 document.getElementById('pen-btn').onclick=()=>setMode('pen');
 document.getElementById('eraser-btn').onclick=()=>setMode('eraser');
 const palette=document.getElementById('palette');
@@ -298,21 +322,37 @@ document.getElementById('tools-btn').onclick=()=>{
  const open=palette.classList.toggle('open');
  if(!open){mode=null;setMode('pen');}};
 function pos(e){const r=main.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-pen.addEventListener('pointerdown',e=>{if(!mode)return;drawing=true;pen.setPointerCapture(e.pointerId);
+let curErase=null;
+function eraseAt(x,y){const s=width*9;
+ if(!curErase){curErase={type:'erase',rects:[]};store().ops.push(curErase);}
+ curErase.rects.push([x-s/2,y+content.scrollTop-s/2,s,s]);}
+pen.addEventListener('pointerdown',e=>{
+ if(!mode||drawing)return;e.preventDefault();
+ drawing=true;activePtr=e.pointerId;curErase=null;
+ try{pen.setPointerCapture(e.pointerId);}catch(_){}
  const[x,y]=pos(e);
- if(mode==='pen'){curStroke={color,width,pts:[[x,y+content.scrollTop]]};store().strokes.push(curStroke);}
- else eraseAt(x,y);});
-pen.addEventListener('pointermove',e=>{if(!drawing||!mode)return;
+ if(mode==='pen'){curStroke={type:'stroke',color,width,pts:[[x,y+content.scrollTop]]};store().ops.push(curStroke);}
+ else eraseAt(x,y);
+ redraw();});
+pen.addEventListener('pointermove',e=>{
+ if(!drawing||!mode||e.pointerId!==activePtr)return;e.preventDefault();
  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  evs.forEach(ev=>{const[x,y]=pos(ev);
   if(mode==='pen'&&curStroke)curStroke.pts.push([x,y+content.scrollTop]);
   else if(mode==='eraser')eraseAt(x,y);});
  redraw();
  if(mode==='eraser'){const[x,y]=pos(e);const s=width*9;
-  pctx.strokeStyle='#f87171';pctx.setLineDash([6,4]);pctx.lineWidth=2;
-  pctx.strokeRect(x-s/2,y-s/2,s,s);pctx.setLineDash([]);}});
-function eraseAt(x,y){const s=width*9;store().erases.push([x-s/2,y+content.scrollTop-s/2,s,s]);}
-pen.addEventListener('pointerup',()=>{drawing=false;curStroke=null;redraw()});
-window.addEventListener('resize',()=>setTimeout(resizePen,120));
+  pctx.save();pctx.strokeStyle='#f87171';pctx.setLineDash([6,4]);pctx.lineWidth=2;
+  pctx.strokeRect(x-s/2,y-s/2,s,s);pctx.restore();}});
+function endStroke(e){
+ if(e&&activePtr!==null&&e.pointerId!==undefined&&e.pointerId!==activePtr)return;
+ drawing=false;curStroke=null;curErase=null;activePtr=null;
+ try{if(e&&pen.hasPointerCapture&&pen.hasPointerCapture(e.pointerId))pen.releasePointerCapture(e.pointerId);}catch(_){}
+ redraw();}
+pen.addEventListener('pointerup',endStroke);
+pen.addEventListener('pointercancel',endStroke);
+pen.addEventListener('lostpointercapture',endStroke);
+window.addEventListener('resize',scheduleResizePen);
+if(window.ResizeObserver)new ResizeObserver(()=>{resizePen();}).observe(main);
 show(0);resizePen();
 </script></body></html>
