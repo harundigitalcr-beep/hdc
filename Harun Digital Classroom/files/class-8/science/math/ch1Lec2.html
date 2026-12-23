@@ -48,11 +48,14 @@ input[type=range]{width:88%;accent-color:#f59e0b;height:34px}
 .bars{display:flex;align-items:flex-end;gap:8px;height:210px}
 .bar{width:38px;background:linear-gradient(#38bdf8,#2563eb);border-radius:7px 7px 0 0;position:relative}
 .bar i{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:800;color:#bae6fd}
-footer{position:relative;z-index:6;display:flex;align-items:center;gap:5px;padding:4px 8px;background:rgba(3,8,22,.96);border-top:1px solid rgba(56,189,248,.3);overflow-x:auto}
+footer{position:relative;z-index:6;display:flex;align-items:center;gap:5px;padding:4px 8px;background:rgba(3,8,22,.96);border-top:1px solid rgba(56,189,248,.3);overflow:hidden}
+#tabs{display:flex;gap:5px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0}
+#tabs::-webkit-scrollbar{display:none}
+#toolbar{display:flex;gap:5px;align-items:center;flex:0 0 auto}
 footer button{background:#12294f;color:#dbeafe;border:1px solid rgba(125,211,252,.35);border-radius:8px;padding:4px 9px;font-size:12.5px;height:24px;cursor:pointer;white-space:nowrap}
 footer button.active{background:#0284c7;color:#fff;font-weight:800}
-#pager{display:flex;gap:3px;margin-left:auto}
-#score{color:#fde68a;font-weight:800;font-size:13px;white-space:nowrap}
+#pager{display:flex;gap:3px;flex:0 0 auto}
+#score{display:inline-block;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);border-radius:10px;padding:5px 14px;font-weight:800;font-size:16px;white-space:nowrap;margin-bottom:10px}
 #palette{position:absolute;right:12px;bottom:38px;z-index:20;background:#0f274e;border:1px solid #38bdf8;border-radius:14px;padding:12px;display:none;gap:8px;align-items:center}
 #palette.open{display:flex}.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;cursor:pointer}
 #pen{position:absolute;left:0;top:0;z-index:15;touch-action:none;display:block;visibility:visible;opacity:1;pointer-events:none}
@@ -202,7 +205,7 @@ function renderViz(kind){
 }
 function show(i){
  cur=Math.max(0,Math.min(slides.length-1,i)); const s=slides[cur];
- content.innerHTML=s.html; content.scrollTop=0;
+ content.innerHTML=(s.id.indexOf('mcq')===0?'<div><span id="score">স্কোর: '+bn(score)+'/৫</span></div>':'')+s.html; content.scrollTop=0;
  banner.innerHTML=s.banner; vcap.textContent=s.cap; renderViz(s.viz);
  const cq=document.getElementById('cq6fig');
  if(cq)cq.innerHTML=fig(1,'১ম চিত্র')+fig(2,'২য় চিত্র')+fig(3,'৩য় চিত্র')+'<div class="fig" style="font-size:18px">… … … ক তম চিত্র</div>';
@@ -217,18 +220,16 @@ function show(i){
      box.children[answers[qi]].classList.add('correct');
      if(oi===answers[qi])score++;
      const sol=box.parentElement.querySelector('.sol'); if(sol)sol.classList.add('open');
-     document.getElementById('score').textContent=`স্কোর: ${bn(score)}/৫`;
+     const _sc=document.getElementById('score'); if(_sc)_sc.textContent=`স্কোর: ${bn(score)}/৫`;
    });});
- document.querySelectorAll('#footer .tab').forEach((t,j)=>t.classList.toggle('active',j===cur));
+ document.querySelectorAll('#footer .tab').forEach((t,j)=>{t.classList.toggle('active',j===cur);if(j===cur)t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});});
  document.getElementById('pnum').textContent=bn(cur+1);
  redraw();
 }
 /* footer */
-footer.innerHTML=slides.map((s,i)=>`<button class="tab" data-i="${i}">${s.tab}</button>`).join('')+
-`<span id="score">স্কোর: ০/৫</span>
-<button id="pen-btn">✎ কলম</button><button id="eraser-btn">🧽 ইরেজার</button><button id="tools-btn">🎨 টুলস</button>
-<button id="notes-btn">📖 নোটস লুকান</button><button id="viz-btn">👁 ভিজ্যুয়াল লুকান</button>
-<span id="pager"><button id="prev">‹</button><button id="pnum">১</button><button id="next">›</button></span>`;
+footer.innerHTML='<div id="tabs">'+slides.map((s,i)=>`<button class="tab" data-i="${i}">${s.tab}</button>`).join('')+'</div>'+
+`<div id="toolbar"><span id="pager"><button id="prev">‹</button><button id="pnum">১</button><button id="next">›</button></span><button id="pen-btn">✎ কলম</button><button id="eraser-btn">🧽 ইরেজার</button><button id="tools-btn">🎨 টুলস</button>
+<button id="notes-btn">📖 নোটস লুকান</button><button id="viz-btn">👁 ভিজ্যুয়াল লুকান</button></div>`;
 footer.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(+t.dataset.i));
 document.getElementById('prev').onclick=()=>show(cur-1);
 document.getElementById('next').onclick=()=>show(cur+1);
