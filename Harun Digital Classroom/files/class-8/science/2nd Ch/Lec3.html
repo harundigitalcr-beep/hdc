@@ -290,6 +290,20 @@ table.mini th{background:rgba(12,74,110,.7);color:#bae6fd}
 #fig-toggle.show~#hud{top:54px}
 /* fix 2026-12-23: figure starts below toggle+hud banner, banner never covers figure top */
 #fig-box{padding-top:var(--fig-top,132px)}
+
+/* ===== side-swap system 2026-12-23: 3D/figure LEFT 35%, text/notes RIGHT 65% ===== */
+#sim-panel{order:1;flex:0 0 35%;max-width:35%}
+#notes-panel{order:2;flex:0 0 65%;max-width:none;border-right:none;border-left:1px solid rgba(56,189,248,.25)}
+#stage.sim-hidden #notes-panel{flex:1 1 auto;max-width:none;border-left:none}
+#stage.notes-hidden #sim-panel{flex:1 1 auto;max-width:none}
+#stage.figure-mode #sim-panel{order:1;flex:1 1 auto;max-width:none}
+#stage.overlay-mode #notes-panel{order:1;flex:0 0 35%;max-width:35%;border-left:none;border-right:1px solid rgba(56,189,248,.25)}
+#stage.overlay-mode #sim-panel{order:2;flex:0 0 65%;max-width:65%}
+#stage.sim-hidden.overlay-mode #notes-panel{order:1;flex:0 0 35%;max-width:35%}
+#stage.sim-hidden.overlay-mode #sim-panel{order:2;flex:0 0 65%;max-width:65%}
+#stage.notes-hidden.overlay-mode #sim-panel{flex:1 1 auto;max-width:none}
+#stage.figure-mode.overlay-mode #sim-panel{order:1;flex:1 1 auto;max-width:none}
+@media(max-width:900px){#sim-panel{flex-basis:38%;max-width:38%}#notes-panel{flex-basis:62%}#stage.overlay-mode #notes-panel{flex-basis:38%;max-width:38%}#stage.overlay-mode #sim-panel{flex-basis:62%;max-width:62%}}
 </style></head><body>
 <div id="stage">
 <header>
@@ -1217,7 +1231,7 @@ function applyLayout(){
   stage.classList.toggle('overlay-mode',!!state.overlayMode);
   syncLayoutButtons();
   requestAnimationFrame(()=>{resizeSim();resizeCanvas();fitNotes();requestAnimationFrame(resizeSim);});
-  setTimeout(resizeSim,200);
+  setTimeout(()=>{resizeSim();resizeCanvas();},220);
 }
 /* 3D লুকালে বিষয়বস্তু বড় লেখায় (20px/24px) পুরো পেজ ভরাট (zoom fit) */
 function fitNotes(){
@@ -1612,10 +1626,13 @@ canvas.addEventListener('pointermove',e=>{
   }
   ctx.globalCompositeOperation='source-over';
 });
-function endStroke(){drawing=false;currentStroke=null;}
+function endStroke(e){drawing=false;currentStroke=null;
+  try{if(e&&canvas.hasPointerCapture&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch(err){}
+  redrawSlide();}
 canvas.addEventListener('pointerup',endStroke);
 canvas.addEventListener('pointerleave',()=>{eraserBoxEl.style.display='none';});
 canvas.addEventListener('pointercancel',endStroke);
+canvas.addEventListener('lostpointercapture',endStroke);
 /* ink moves with scrolled text: redraw anchored strokes on scroll */
 let scrollRaf=0;
 function onContentScroll(){if(scrollRaf)return;
@@ -1632,6 +1649,8 @@ function syncToolButtons(){
 }
 function setPenMode(on){
   penMode=on;stage.classList.toggle('pen-on',on);
+  drawing=false;currentStroke=null;
+  if(on)requestAnimationFrame(()=>requestAnimationFrame(resizeCanvas));
   if(!on||tool!=='eraser')eraserBoxEl.style.display='none';
   if(!on)stage.classList.remove('palette-open');
   syncToolButtons();
