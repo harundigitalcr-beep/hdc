@@ -17,33 +17,33 @@ header .sub{color:#94a3b8;font-size:14px}
 main{flex:1;display:flex;min-height:0;position:relative;z-index:2}
 #content{flex:0 0 65%;overflow-y:auto;padding:20px 26px 34px;border-right:1px solid rgba(56,189,248,.25);scrollbar-width:thin}
 #visual{flex:0 0 35%;display:flex;flex-direction:column;min-width:0;background:rgba(8,20,44,.65)}
-#banner{padding:10px 14px;border-bottom:1px solid rgba(56,189,248,.25);font-size:15px;line-height:1.45;color:#bae6fd;white-space:normal;word-break:break-word}
+#banner{padding:5px 9px;border-bottom:1px solid rgba(56,189,248,.25);font-size:10.5px;line-height:1.35;color:#bae6fd;white-space:normal;word-break:break-word}
 #banner b{color:#fde68a}
-#controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(56,189,248,.2)}
-#controls button{background:#12294f;color:#dbeafe;border:1px solid rgba(125,211,252,.4);border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;cursor:pointer}
+#controls{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:4px 6px;border-bottom:1px solid rgba(56,189,248,.2)}
+#controls button{background:#12294f;color:#dbeafe;border:1px solid rgba(125,211,252,.4);border-radius:6px;padding:2px 6px;font-size:7.5px;font-weight:700;cursor:pointer}
 #controls button.active{background:#0284c7;color:#fff;border-color:#38bdf8}
 #controls button.figbtn{background:#713f12;color:#fde68a;border-color:#f59e0b}
 #controls button.figbtn.active{background:#d97706;color:#fff}
-#controls .sl{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:#bae6fd;font-size:14px;font-weight:700}
-#controls input[type=range]{flex:1;accent-color:#f59e0b;height:30px;min-width:80px}
-#hudval{background:#082f49;color:#7dd3fc;border:1px solid rgba(56,189,248,.5);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
+#controls .sl{display:flex;align-items:center;gap:4px;flex:1 1 100%;color:#bae6fd;font-size:7.5px;font-weight:700}
+#controls input[type=range]{flex:1;accent-color:#f59e0b;height:14px;min-width:80px}
+#hudval{background:#082f49;color:#7dd3fc;border:1px solid rgba(56,189,248,.5);border-radius:999px;padding:1px 6px;font-size:7px;white-space:nowrap}
 #vstage{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
 #vstage:active{cursor:grabbing}
 #gl{position:absolute;inset:0}
 #gl canvas{display:block}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lbl{position:absolute;transform:translate(-50%,-130%);background:rgba(2,20,40,.88);color:#e0f2fe;border:1px solid rgba(125,211,252,.75);border-radius:999px;padding:2px 10px;font-size:13.5px;font-weight:800;white-space:nowrap;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-130%);background:rgba(2,20,40,.88);color:#e0f2fe;border:1px solid rgba(125,211,252,.75);border-radius:999px;padding:1px 6px;font-size:9px;font-weight:800;white-space:nowrap;pointer-events:none}
 #figbox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#f8fafc;padding:6px}
 #figbox img{width:100%;height:100%;object-fit:contain}
-#hud{position:absolute;top:8px;right:8px;z-index:4;background:rgba(2,20,40,.85);color:#fde68a;border:1px solid rgba(251,191,36,.55);border-radius:10px;padding:4px 11px;font-size:13.5px;font-weight:800;pointer-events:none;max-width:92%}
-#vcap{padding:8px;text-align:center;color:#fde68a;font-size:14.5px;font-weight:700;border-top:1px solid rgba(56,189,248,.2)}
+#hud{position:absolute;top:4px;right:4px;z-index:4;background:rgba(2,20,40,.85);color:#fde68a;border:1px solid rgba(251,191,36,.55);border-radius:7px;padding:2px 7px;font-size:9px;font-weight:800;pointer-events:none;max-width:92%}
+#vcap{padding:4px;text-align:center;color:#fde68a;font-size:10px;font-weight:700;border-top:1px solid rgba(56,189,248,.2)}
 body.viz-hidden #visual{display:none} body.viz-hidden #content{flex:1 1 100%}
 body.viz-hidden .q,body.viz-hidden li{font-size:28px;line-height:1.7}
 body.viz-hidden h2{font-size:44px} body.viz-hidden h3{font-size:32px}
 body.viz-hidden .opt{font-size:26px;padding:16px} body.viz-hidden .kicker{font-size:22px}
 body.viz-hidden .bigline{font-size:40px} body.viz-hidden table.cmp{font-size:24px}
 body.notes-hidden #content{display:none} body.notes-hidden #visual{flex:1 1 100%}
-body.notes-hidden #banner{font-size:19px} body.notes-hidden .lbl{font-size:17px}
+body.notes-hidden #banner{font-size:13px} body.notes-hidden .lbl{font-size:11px} body.notes-hidden #controls button{font-size:9px} body.notes-hidden #controls .sl{font-size:9px}
 .kicker{color:#38bdf8;font-weight:800;font-size:16px;margin-bottom:8px}
 h2{font-size:30px;margin-bottom:14px;color:#fff}
 h3{font-size:22px;margin:10px 0 8px;color:#7dd3fc}
@@ -906,12 +906,12 @@ const camera=new THREE.PerspectiveCamera(42,1,.1,100);
 scene3.add(new THREE.AmbientLight(0xffffff,.85));
 const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(4,7,6);scene3.add(key);
 const fill=new THREE.DirectionalLight(0x93c5fd,.45);fill.position.set(-5,3,-4);scene3.add(fill);
-let S=null,sceneGroup=null,figMode=false;
+let S=null,sceneGroup=null,figMode=false,labelsOn=true;
 const cam={az:.45,pol:1.12,zoom:1,panX:0,panY:0,vAz:0,vPol:0};
 function fitDist(){const r=(S&&S.radius)||3.3,w=vstage.clientWidth||400,h=vstage.clientHeight||300;
  const fov=camera.fov*Math.PI/180,aspect=w/h;
  const dH=r/Math.tan(fov/2),dW=r/(Math.tan(fov/2)*aspect);
- return Math.max(dH,dW)*1.04}
+ return Math.max(dH,dW)*1.20}
 function placeCamera(){const d=fitDist()/cam.zoom;
  camera.aspect=(vstage.clientWidth||400)/(vstage.clientHeight||300);
  camera.updateProjectionMatrix();
@@ -952,7 +952,7 @@ function renderControls(slide){
 function applyFigMode(slide){
  figbox.style.display=figMode?'flex':'none';
  glBox.style.visibility=figMode?'hidden':'visible';
- labelsBox.style.display=figMode?'none':'block';
+ labelsBox.style.display=(figMode||!labelsOn)?'none':'block';
  hud.style.display=figMode?'none':'block';
  vcap.textContent=figMode?slide.cap:("3D : "+slide.tab);
  renderControls(slide);resizeGL()}
@@ -963,7 +963,7 @@ function drawLabels(){
  const list=(S&&S.labels)||[];
  while(labelsBox.children.length<list.length){const d=document.createElement('div');d.className='lbl';labelsBox.appendChild(d)}
  [...labelsBox.children].forEach((d,i)=>{
-  if(i>=list.length||figMode){d.style.display='none';return}
+  if(i>=list.length||figMode||!labelsOn){d.style.display='none';return}
   projV.copy(list[i][1]);
   if(sceneGroup)projV.applyMatrix4(sceneGroup.matrixWorld);
   projV.project(camera);
@@ -1049,7 +1049,7 @@ function show(i){
  redraw()}
 footer.innerHTML='<div id="tabs-scroll">'+slides.map((s,i)=>`<button class="tab" data-i="${i}">${s.tab}</button>`).join('')+'</div>'+
 `<div id="toolbar"><span id="pager"><button id="prev">‹</button><button id="pnum">১</button><button id="next">›</button></span><button id="pen-btn">✎ কলম</button><button id="eraser-btn">🧽 ইরেজার</button><button id="tools-btn">🎨 টুলস</button>
-<button id="notes-btn">📖 নোটস লুকান</button><button id="viz-btn">👁 3D লুকান</button></div>`;
+<button id="label-btn" class="active">🏷 লেবেল</button><button id="notes-btn">📖 নোটস লুকান</button><button id="viz-btn">👁 3D লুকান</button></div>`;
 footer.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(+t.dataset.i));
 document.getElementById('prev').onclick=()=>show(cur-1);
 document.getElementById('next').onclick=()=>show(cur+1);
@@ -1069,6 +1069,11 @@ document.getElementById('viz-btn').onclick=e=>{
  e.target.textContent=document.body.classList.contains('viz-hidden')?'👁 3D দেখান':'👁 3D লুকান';
  document.getElementById('notes-btn').textContent='📖 নোটস লুকান';
  cancelStroke();scheduleResizePen();setTimeout(resizeGL,60)};
+document.getElementById('label-btn').onclick=e=>{
+ labelsOn=!labelsOn;
+ e.currentTarget.classList.toggle('active',labelsOn);
+ labelsBox.style.display=(figMode||!labelsOn)?'none':'block';
+ if(labelsOn)drawLabels()};
 document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')show(cur+1);
  if(e.key==='ArrowLeft')show(cur-1)});
